@@ -1,5 +1,11 @@
 # Math Hyperdrive console studies
 
+## Round 4 · Aurora and Solstice
+
+[Compare phone and board layouts](round4/index.html), then scroll through both designs. The left tower shows shields. The right tower shows a four-digit score and a two-digit level. The raised center screen holds the question.
+
+Run `node docs/mockups/console/export.mjs --round4` from the repository root with Node 22 and local Chrome or Edge. The exporter reuses the current and round 3 F images. Keep the six new PNGs beside `round4/index.html` for offline review.
+
 ## D and E · Wraparound cockpits
 
 [Review all six images](redo.html) or compare [phones](phone-redo.png) and [portrait boards](board-redo.png).

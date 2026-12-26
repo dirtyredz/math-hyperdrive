@@ -1,6 +1,7 @@
 import { deck } from './deck.mjs'
 import { panel } from './panels.mjs'
 import { cockpit } from './round3/cockpit.mjs'
+import { raisedCockpit } from './round4/cockpit.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import {
@@ -15,9 +16,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const round3 = process.argv.includes('--round3')
-const redo = !round3 && process.argv.includes('--redo')
-if (round3) process.chdir('round3')
+const round4 = process.argv.includes('--round4')
+const round3 = !round4 && process.argv.includes('--round3')
+const reviewRound = round4 || round3
+const redo = !reviewRound && process.argv.includes('--redo')
+if (reviewRound) process.chdir(round4 ? 'round4' : 'round3')
 const frames = new Map()
 function page(id, width, height, body) {
   frames.set(id, [width, height])
@@ -32,20 +35,24 @@ for (const [device, w, h] of [
   ['phone', 412, 915],
   ['board', 1080, 1920],
 ]) {
-  const names = round3
-    ? ['Current / v0.1.7', 'F / Aurora', 'G / Solstice', 'E / Eclipse']
-    : redo
-      ? ['D / Titanium', 'E / Eclipse']
-      : ['A / Avionics', 'B / Panoramic', 'C / Salvage']
+  const names = round4
+    ? ['Current / v0.1.7', 'Round 3 / F', 'F / Aurora', 'G / Solstice']
+    : round3
+      ? ['Current / v0.1.7', 'F / Aurora', 'G / Solstice', 'E / Eclipse']
+      : redo
+        ? ['D / Titanium', 'E / Eclipse']
+        : ['A / Avionics', 'B / Panoramic', 'C / Salvage']
   const columns = names.map((name, i) => {
     const id = device + '-' + name[0].toLowerCase()
     const src =
-      round3 && i === 0
+      reviewRound && i === 0
         ? '../../' + device + '-flight-ready.png'
-        : round3 && i === 3
-          ? '../' + id + '.png'
-          : id + '.png'
-    const draw = round3 ? cockpit : redo ? deck : panel
+        : round4 && i === 1
+          ? '../round3/' + device + '-f.png'
+          : round3 && i === 3
+            ? '../' + id + '.png'
+            : id + '.png'
+    const draw = round4 ? raisedCockpit : round3 ? cockpit : redo ? deck : panel
     if (!src.startsWith('../'))
       page(
         id,
@@ -53,7 +60,9 @@ for (const [device, w, h] of [
         h,
         `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 412 ${(412 * h) / w}" role="img" aria-label="${name}">${draw((412 * h) / w, i)}</svg>`,
       )
-    const style = round3 ? ` style="font-size:${Math.min(42, w / 19)}px"` : ''
+    const style = reviewRound
+      ? ` style="font-size:${Math.min(42, w / 19)}px"`
+      : ''
     return `<section><header${style}>${name.toUpperCase()}</header><img width="${w}" height="${h}" src="${src}" alt="${name}"></section>`
   })
   page(
@@ -64,8 +73,8 @@ for (const [device, w, h] of [
   )
 }
 
-if (redo || round3) {
-  const file = round3 ? 'index.html' : 'redo.html'
+if (redo || reviewRound) {
+  const file = reviewRound ? 'index.html' : 'redo.html'
   const review = readFileSync(file, 'utf8')
   const images = Array.from(
     review.matchAll(/<img\s+src="([^"]+)"/g),
@@ -74,8 +83,8 @@ if (redo || round3) {
   const expected = Array.from(frames.keys(), (id) => id + '.png')
   if (
     /<script/i.test(review) ||
-    images[0] !== (round3 ? 'phone-comparison.png' : 'phone-redo.png') ||
-    images[1] !== (round3 ? 'board-comparison.png' : 'board-redo.png') ||
+    images[0] !== (reviewRound ? 'phone-comparison.png' : 'phone-redo.png') ||
+    images[1] !== (reviewRound ? 'board-comparison.png' : 'board-redo.png') ||
     images.length !== expected.length ||
     expected.some((id) => !images.includes(id))
   )
@@ -166,5 +175,5 @@ try {
   await stopped
   clearTimeout(timer)
   rmSync(profile, { recursive: true, maxRetries: 8, retryDelay: 250 })
-  if (round3) for (const id of frames.keys()) rmSync(id + '.html')
+  if (reviewRound) for (const id of frames.keys()) rmSync(id + '.html')
 }

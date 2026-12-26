@@ -1,4 +1,4 @@
-﻿import {
+import {
   box,
   defs,
   dot,
@@ -99,26 +99,30 @@ function canopy(y, c) {
   )
 }
 
-function tower(g) {
-  const r = g ? 13 : 26
-  return lift(
-    (g
-      ? path(
-          'M8 63L34 18Q40 9 56 10H69Q79 10 87 23L111 65V219L48 230Z',
-          paint('body'),
-          dark,
-          2,
-        ) +
+function shoulder(g) {
+  return g
+    ? path(
+        'M8 63L34 18Q40 9 56 10H69Q79 10 87 23L111 65V219L48 230Z',
+        paint('body'),
+        dark,
+        2,
+      ) +
         path('M9 60L34 18Q40 9 56 10H69L78 53Z', paint('cap')) +
         repeat(4, (i) =>
           line('M' + (37 - i * 4) + ' ' + (19 + i * 7) + 'h31', '#473746', 4),
         )
-      : path(
-          'M13 64Q14 47 33 28Q47 11 65 23L98 60L89 200L56 230Q13 224 12 206Z',
-          paint('body'),
-          dark,
-          2,
-        ) + path('M15 57L38 29Q49 16 65 26L87 54L76 86Z', paint('cap'))) +
+    : path(
+        'M13 64Q14 47 33 28Q47 11 65 23L98 60L89 200L56 230Q13 224 12 206Z',
+        paint('body'),
+        dark,
+        2,
+      ) + path('M15 57L38 29Q49 16 65 26L87 54L76 86Z', paint('cap'))
+}
+
+function tower(g) {
+  const r = g ? 13 : 26
+  return lift(
+    shoulder(g) +
       box(9, 48, 66, 181, paint('enamel'), r) +
       box(12, 51, 60, 171, paint('body'), r - 2) +
       box(17, 57, 50, 158, paint('edge'), r - 4) +
@@ -145,7 +149,10 @@ function tower(g) {
   )
 }
 
-function wings(g, c) {
+function wings(g, c, singleShield) {
+  const left = g
+    ? '<g transform="translate(-4 0) scale(.88 1)">' + tower(g) + '</g>'
+    : tower(g)
   return (
     mirror(
       path('M-4 43L112 97L111 365H-4Z', paint('body'), dark, 4) +
@@ -163,11 +170,72 @@ function wings(g, c) {
         '</g>' +
         repeat(3, (i) => line(`M0 ${312 + 11 * i}l72 23`, dark, 6)),
     ) +
-    mirror(
-      g
-        ? '<g transform="translate(-4 0) scale(.88 1)">' + tower(g) + '</g>'
-        : tower(g),
+    (singleShield
+      ? left +
+        '<g transform="translate(412 0) scale(-1 1)">' +
+        shoulder(g) +
+        '</g>'
+      : mirror(left))
+  )
+}
+
+function display(r, c, y, h) {
+  return (
+    box(83, y, 246, h, paint('edge'), r) +
+    box(87, y + 4, 238, h - 9, paint('well'), r - 4, c, 1.3) +
+    path(
+      `M100 ${y + 32}Q100 ${y + 11} 123 ${y + 11}H294Q310 ${y + 11} 312 ${y + 23}Z`,
+      '#ffffff0d',
     )
+  )
+}
+
+function housing(g, c, r) {
+  return (
+    (g
+      ? path(
+          'M57 232L67 80L117 16Q122 9 137 9H275Q290 9 295 16L345 80L355 232L309 338H103Z',
+          paint('body'),
+          dark,
+          3,
+        ) +
+        path(
+          'M73 80L117 16Q122 9 137 9H275Q290 9 295 16L339 80Z',
+          paint('enamel'),
+        ) +
+        path('M102 64L132 16H280L310 64Z', dark) +
+        repeat(6, (i) =>
+          line(
+            'M' + (138 - i * 4) + ' ' + (22 + i * 7) + 'h' + (136 + i * 8),
+            '#62586a',
+            3,
+          ),
+        ) +
+        mirror(line('M119 27L99 54', c, 3))
+      : path(
+          'M74 81L101 31Q107 18 132 18H280Q305 18 311 31L338 81V332H74Z',
+          paint('cap'),
+          dark,
+          2,
+        ) +
+        path('M99 53L117 28H295L313 53Z', dark) +
+        lit(line('M146 35H266', c, 4))) +
+    box(73, g ? 59 : 44, 266, g ? 270 : 285, paint('enamel'), r + 8) +
+    box(76, g ? 65 : 50, 260, g ? 257 : 272, paint('body'), r + 6)
+  )
+}
+
+function base(c) {
+  return lift(
+    path(
+      'M58 360L80 321Q85 310 107 310H305Q327 310 332 321L354 360Z',
+      paint('enamel'),
+    ) +
+      mirror(
+        repeat(3, (i) => line(`M${98 - i * 5} ${322 + i * 10}h69`, dark, 5)),
+      ) +
+      path('M164 311H248L235 355H177Z', paint('body')) +
+      lit(path('M206 318L225 340L206 332L187 340Z', c)),
   )
 }
 
@@ -188,69 +256,25 @@ function center(g, c, sy) {
       word(-55, 26, '040', 36, g ? ice : '#ffdc66') +
       word(55, 26, '40', 36),
   )
-  const display = (y, h) =>
-    box(83, y, 246, h, paint('edge'), r) +
-    box(87, y + 4, 238, h - 9, paint('well'), r - 4, c, 1.3) +
-    path(
-      `M100 ${y + 32}Q100 ${y + 11} 123 ${y + 11}H294Q310 ${y + 11} 312 ${y + 23}Z`,
-      '#ffffff0d',
-    )
   return (
     lift(
-      (g
-        ? path(
-            'M57 232L67 80L117 16Q122 9 137 9H275Q290 9 295 16L345 80L355 232L309 338H103Z',
-            paint('body'),
-            dark,
-            3,
-          ) +
-          path(
-            'M73 80L117 16Q122 9 137 9H275Q290 9 295 16L339 80Z',
-            paint('enamel'),
-          ) +
-          path('M102 64L132 16H280L310 64Z', dark) +
-          repeat(6, (i) =>
-            line(
-              'M' + (138 - i * 4) + ' ' + (22 + i * 7) + 'h' + (136 + i * 8),
-              '#62586a',
-              3,
-            ),
-          ) +
-          mirror(line('M119 27L99 54', c, 3))
-        : path(
-            'M74 81L101 31Q107 18 132 18H280Q305 18 311 31L338 81V332H74Z',
-            paint('cap'),
-            dark,
-            2,
-          ) +
-          path('M99 53L117 28H295L313 53Z', dark) +
-          lit(line('M146 35H266', c, 4))) +
-        box(73, g ? 59 : 44, 266, g ? 270 : 285, paint('enamel'), r + 8) +
-        box(76, g ? 65 : 50, 260, g ? 257 : 272, paint('body'), r + 6) +
+      housing(g, c, r) +
         (g
-          ? display(73, 199) +
+          ? display(r, c, 73, 199) +
             line('M105 157H307', '#8dd8e46b', 1.5) +
             repeat(7, (i) => dot(161 + i * 15, 290, 4, i === 3 ? ice : c))
-          : display(59, 119) + display(190, 111)) +
+          : display(r, c, 59, 119) + display(r, c, 190, 111)) +
         prompt +
         stats,
-    ) +
-    lift(
-      path(
-        'M58 360L80 321Q85 310 107 310H305Q327 310 332 321L354 360Z',
-        paint('enamel'),
-      ) +
-        mirror(
-          repeat(3, (i) => line(`M${98 - i * 5} ${322 + i * 10}h69`, dark, 5)),
-        ) +
-        path('M164 311H248L235 355H177Z', paint('body')) +
-        lit(path('M206 318L225 340L206 332L187 340Z', c)),
-    )
+    ) + base(c)
   )
 }
 export function cockpit(h, i) {
-  const g = i === 2,
-    c = g ? '#ffcd89' : '#62ffec'
+  return frame(h, i === 2, center)
+}
+
+export function frame(h, g, drawCenter, rightTower) {
+  const c = g ? '#ffcd89' : '#62ffec'
   const y = h * 0.6,
     sy = (h - y) / 350
   return (
@@ -260,8 +284,11 @@ export function cockpit(h, i) {
     canopy(y, c) +
     `<g transform="translate(0 ${y}) scale(1 ${sy})">` +
     path('M0 64L104 31H308L412 64V350H0Z', dark) +
-    wings(g, c) +
-    center(g, c, sy) +
+    wings(g, c, !!rightTower) +
+    drawCenter(g, c, sy) +
+    (rightTower ? rightTower(g, c, sy) : '') +
     '</g></g>'
   )
 }
+
+export { base, dark, display, housing, lift, lit, word }
