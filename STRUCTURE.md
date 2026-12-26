@@ -35,7 +35,10 @@ src/android/      Gradle setup, catalog and wrapper
         cockpit/Miss.kt              missed shot path and incoming asteroid timing
         cockpit/jump/                passage, arrival timing and art
         settings/                    release check, verified download and Android install handoff
-        session/, storage/, audio/   PlayerSession, RunCommit, SQLite saves and sound
+        players/Player.kt            earned rank and saved patrol count per pilot
+        session/                     ranked launches, promotion results and session refresh
+        storage/GameDatabase.kt      SQLite v2 profiles, history and ranked receipts
+        audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook

@@ -5,7 +5,11 @@
 - SQLite v2 imports `cadet` preferences even if patrol.db never existed. Ignore the old
   `eyes` colour. Map `emoji` to hearts or dots. Preserve legacy palette indices when
   changing display order. Only `muted` and `reduced` stay live in preferences.
-  Never seed completion receipts from legacy bests.
+  Import v1 bests as rules 1. Never seed receipts from them. Existing pilot.grade
+  is historical and immutable. New rows use -1 when there was no grade preference.
+  Count rules-2 receipts per pilot. A failed count must fail loading.
+  Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
+  in insertion order so a late retry can recover its original promotion.
 - Tempo occupies the sidekick slot.
 - In flight, scale both axes from the 412-unit width. The 246-unit offset belongs only
   to the incoming projection. Aurora starts its 350-unit grid at 60% of the safe height.

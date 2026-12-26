@@ -5,9 +5,10 @@
 - MainActivity hosts MathApp. GameViewModel routes the hub, locker, flight, pause, save and results.
   The resumed lifecycle gates input, elapsed time and synthesized AudioTrack cues.
   The Sound switch controls effects in both the locker and pause menu.
-- ProblemGenerator creates six distinct prompts by grade. RunEngine owns answers and points.
-  RunEngine tracks a missed attempt separately from the optional wrong number.
-- The [ranked rules](plans/astro-math-ranks.md#chosen-scope) are separate from live flights.
+- Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
+  RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
+  a missed attempt even without a wrong number. The correction card uses dots for small
+  sums and differences and expression steps for the other families.
   RankCatalog maps completed questions to 52 levels and calculates the 25–20 second approach.
   ProblemGenerator.rankedPatrol takes the number of already saved patrols. PatrolMix reserves
   slots 1 and 4 for review and introduces the new band in 0, 0, 1, 3, 4, 4 progression slots.
@@ -16,7 +17,7 @@
 - ShipHub draws Tempo, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
-  Settlement opens AIM with 25 seconds of resumed time. Only AIM accepts a new press.
+  Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.
   The AIM clock holds until that view is on screen. PresentedFrame listens to the window's
   FrameMetrics, finds the frame that drew AIM and reports when the renderer finished it
   (intended vsync plus total duration, the same path on every supported API). The engine
@@ -52,12 +53,14 @@
 - GameDatabase opens patrol.db v2 on the IO dispatcher. Creation and upgrade both seed one
   guest from cadet preferences. Upgrade transfers v1 bests in the same SQLiteOpenHelper
   transaction. Sound and Motion remain device preferences.
-- PlayerSession holds the selected pilot, roster and bests for the selected grade. A pilot
-  write or switch loads this snapshot in the same transaction. Navigation waits for it.
-- PatrolLaunch freezes the pilot, grade, activity, mission, rules and run ID. On DONE,
-  RunCommit adds the score. A transaction stores a unique receipt and updates the best.
-  Results read the committed snapshot. Retry reuses the run ID. Active and failed runs
-  remain in memory only.
+- PlayerSession loads each pilot’s rules-2 receipt count, ranked bests for the active
+  earned grade and a separate list of rules-1 bests. Each receipt earns six questions.
+  A profile edit or switch refreshes the roster and records before navigation resumes.
+- PatrolLaunch freezes the pilot, saved count, grade, activity, mission, rules and run ID.
+  DONE attaches the score. One transaction checks the starting count, inserts the receipt,
+  updates the launch-grade best and reloads the session for replay. CommittedRun exposes
+  the original before/after ranks, grade change and first ladder completion. An exact
+  retry returns the original result with the latest session. Pending saves live in memory.
 
 ## In-app updates
 

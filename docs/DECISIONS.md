@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-26 - Earned grades
+
+The [ranks decision](plans/astro-math-ranks.md#chosen-scope) supersedes Grade 1 starts,
+grade selection and uniform 25-second attempts. Every pilot begins at Cadet I. Six
+saved patrols earn one rank regardless of score. Four ranks earn a grade. Approach
+time falls by 100 ms per level to a 20-second minimum in both motion modes.
+Rules 2 separates earned play from selectable-grade records within SQLite v2.
+
 ## 2026-12-26 - Aurora console
 
 The owner chose [round four F](mockups/console/round4/phone-f.png) for its rounded,
