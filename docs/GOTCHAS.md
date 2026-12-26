@@ -33,6 +33,11 @@
   devices before rollout (dk-18199fe3).
 - Raise versionCode above the last published code and update the floor in packaging.test.mjs.
   ANU owns Android verification. The Node gate does not compile Kotlin or validate an APK.
+- **Installed apps keep the repository name they were built with** -> release URLs must match it
+  exactly -> rename the repository before the first updater release (dk-81950d0c). Change `repo` in
+  `ReleaseUpdater.kt` and `releases/contract.mjs` together. packaging.test.mjs compares them.
+- **Android 9 and 10 return no signer for an APK file with `GET_SIGNING_CERTIFICATES` alone** ->
+  every update would be refused -> keep `GET_SIGNATURES` in PackageInspector.
 - **`src/script-run/` is a verbatim template copy** -> local edits are lost on the next copy -> change the
   canonical file in `~/.claude/templates/scripts`.
 - **A frame-commit callback registered inside `draw` misses that frame** -> Android captures the

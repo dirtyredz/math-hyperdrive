@@ -52,6 +52,18 @@
   Results read the committed snapshot. Retry reuses the run ID. Active and failed runs
   remain in memory only.
 
+## In-app updates
+
+The update classes in `settings/` have no screen yet, so the app makes no network request.
+
+- ReleaseUpdater reads the latest GitHub release and accepts only `vX.Y.Z` tags with the exact
+  APK and SHA256SUMS URLs. It follows HTTPS redirects to GitHub hosts only, limits sizes and
+  checks the hash. Development builds never check or download.
+- PackageInspector reads both packages. An update needs the permanent release ID, a higher
+  versionCode and the one active signer pinned from `releases/signing-certificate.json`.
+- UpdateInstaller asks for install permission, then hands the file to Android through a
+  FileProvider limited to `cache/updates/`. Android asks the user to confirm.
+
 ## Android releases
 
 On a `v*` tag push, the Windows `astro-math-ci` runner checks the tag, main ancestry and

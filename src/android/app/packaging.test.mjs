@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { repo, signed } from "../releases/contract.mjs";
 
 const app = (name) => readFileSync(new URL(name, import.meta.url));
 const gradle = app("build.gradle.kts").toString();
@@ -48,6 +49,36 @@ test("API 28 releases keep the published package and debug installs separately",
 
 test("no build type configures a committed signer", () => {
   assert.doesNotMatch(gradle, /signingConfig|storeFile/);
+});
+
+test("in-app updates match the publisher and share only their cache", () => {
+  const updater = app(
+    "src/main/kotlin/com/dirtyredz/astromath/settings/ReleaseUpdater.kt",
+  ).toString();
+  assert.ok(updater.includes(`const val repo = "${repo}"`), "repository");
+  assert.ok(updater.includes(`const val apk = "${signed}"`), "asset");
+  assert.match(gradle, /file\("releases\/signing-certificate\.json"\)/);
+  assert.match(gradle, /"SIGNER_SHA256", "\\"\$signer\\""/);
+
+  const manifest = app("src/main/AndroidManifest.xml").toString();
+  assert.deepEqual(
+    [...manifest.matchAll(/<uses-permission android:name="([^"]+)"/g)].map(
+      ([, name]) => name,
+    ),
+    [
+      "android.permission.INTERNET",
+      "android.permission.REQUEST_INSTALL_PACKAGES",
+    ],
+  );
+  const provider = /<provider [^>]*>/.exec(manifest)[0];
+  assert.ok(
+    provider.includes('android:authorities="${applicationId}.updates"'),
+  );
+  assert.ok(provider.includes('android:exported="false"'));
+  assert.equal(
+    app("src/main/res/xml/update_paths.xml").toString().replace(/\s+/g, " "),
+    '<paths> <cache-path name="updates" path="updates/" /> </paths> ',
+  );
 });
 
 test("both launcher entries use the adaptive icon", () => {
