@@ -7,6 +7,12 @@
   The Sound switch controls effects in both the locker and pause menu.
 - ProblemGenerator creates six distinct prompts by grade. RunEngine owns answers and points.
   RunEngine tracks a missed attempt separately from the optional wrong number.
+- The [ranked rules](plans/astro-math-ranks.md#chosen-scope) are separate from live flights.
+  RankCatalog maps completed questions to 52 levels and calculates the 25–20 second approach.
+  ProblemGenerator.rankedPatrol takes the number of already saved patrols. PatrolMix reserves
+  slots 1 and 4 for review and introduces the new band in 0, 0, 1, 3, 4, 4 progression slots.
+  Curriculum supplies bounded integer expressions for each band. Keep the generated patrol
+  for retries so questions and choices stay fixed.
 - ShipHub draws Tempo, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.

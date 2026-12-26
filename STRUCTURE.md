@@ -22,6 +22,9 @@ src/android/      Gradle setup, catalog and wrapper
         MainActivity.kt, MathApp.kt   lifecycle and navigation
         hub/, players/, results/      ship and Tempo motion, pilot picker/editor, locker and debrief
         math/, game/                 curriculum and run rules
+        game/RankCatalog.kt          earned levels, grade titles and ranked approach duration
+        math/PatrolMix.kt            six ordered review and progression slots
+        math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
