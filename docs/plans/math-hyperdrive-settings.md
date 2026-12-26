@@ -11,7 +11,7 @@ Owner asks, both rows: "missing a settings page and update buttons"; "Math hyper
 | Item | Decision | Why |
 | --- | --- | --- |
 | Mockups (phone, board), owner picks first | keep | ruling |
-| `Screen.SETTINGS` reached from the hub only; Back returns to the hub | keep | smallest shape that meets the ask |
+| `Screen.SETTINGS` with one entry point, the one in the mockup the owner picks (the draft mockup opens it from the Locker); Back returns there | keep | smallest shape that meets the ask |
 | `settings/SettingsScreen.kt`: existing Sound and Motion, installed version and code, Check for updates, Install update, message line | keep | the asks |
 | Port Star Sling's `ReleaseUpdater`, `PackageInspector`, `UpdateInstaller` into `settings/` with all their safety checks | keep | copy the sibling |
 | Manifest permissions, restricted FileProvider, pinned signer in BuildConfig | keep | required to install safely |
