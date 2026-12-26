@@ -2,7 +2,7 @@
 id: dk-f987fad0
 type: feature
 created: 2026-12-25
-status: done
+status: wip
 since: 2026-12-26
 area:
 priority: P1
