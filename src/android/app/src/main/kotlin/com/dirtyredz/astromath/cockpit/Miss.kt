@@ -1,8 +1,11 @@
 package com.dirtyredz.astromath.cockpit
 
+import kotlin.math.hypot
+
 internal const val PASS_MS = 1000L
 internal const val STILL_MISS_MS = 900L
-private const val REACH_MS = 450L
+private const val REACH_MS = 350L
+private const val TIP_RADIUS = 7f
 
 internal data class Bolt(val x: Float, val y: Float, val tailX: Float, val tailY: Float)
 
@@ -26,6 +29,20 @@ internal class Miss(private val age: Long, private val reduced: Boolean) {
         val end = 1f + 130f / -dy
         val progress = if (reduced) 1f else (age.toFloat() / REACH_MS).coerceAtMost(1f)
         val head = end * (.2f + .8f * progress)
+        // The rock closes on the shield across the bolt's path. End the bolt before they touch.
+        val rock = if (fired == 1) middle else outer
+        val gap = distance(along(rock.x, view.impact.x), along(rock.y, view.impact.y) - view.field,
+            dx * head, dy * head)
+        if (gap < along(rock.radius, view.impact.radius) + TIP_RADIUS) return null
         return Bolt(MUZZLE_X + dx * head, view.field + dy * head, MUZZLE_X, view.field)
+    }
+
+    fun along(start: Float, end: Float) = start + (end - start) * travel
+
+    // From a point to the bolt, with height measured from the muzzle.
+    private fun distance(x: Float, y: Float, dx: Float, dy: Float): Float {
+        val across = x - MUZZLE_X
+        val nearest = ((across * dx + y * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+        return hypot(across - dx * nearest, y - dy * nearest)
     }
 }

@@ -71,16 +71,44 @@ class FlightGeometryTest {
         }
     }
 
+    @Test fun missedBoltNeverTouchesTheAcceleratingAsteroid() {
+        val screens = listOf(FlightGeometry(412f, 867f), FlightGeometry(1049f, 1864f))
+        for (view in views + screens) for (step in 0..20) for (fired in 0..2) {
+            val t = step / 20f
+            val start = view.project(fired, t, false)
+            val full = checkNotNull(Miss(350, false).bolt(view, fired, t))
+            var gone = false
+            for (age in 0L until PASS_MS) {
+                val miss = Miss(age, false)
+                val bolt = miss.bolt(view, fired, t)
+                if (bolt == null) {
+                    assertTrue("bolt gone at $age ms", age > 350)
+                    gone = true
+                    continue
+                }
+                assertFalse("bolt returned at $age ms", gone)
+                if (age >= 350) assertEquals(full, bolt)
+                val x = miss.along(start.x, view.impact.x) - bolt.tailX
+                val y = miss.along(start.y, view.impact.y) - bolt.tailY
+                val radius = miss.along(start.radius, view.impact.radius)
+                val dx = bolt.x - bolt.tailX
+                val dy = bolt.y - bolt.tailY
+                val near = ((x * dx + y * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+                assertTrue("hit at $age ms", hypot(x - dx * near, y - dy * near) > radius + 5f)
+            }
+            assertTrue("bolt never ended", gone)
+        }
+    }
+
     @Test fun everyShotClearsTheEntireFrozenField() {
         for (view in views) for (step in 0..100) for (i in 0..2) {
             val t = step / 100f
             fun bolt(ms: Long, off: Boolean = false) = Miss(ms, off).bolt(view, i, t)
             val launch = checkNotNull(bolt(0))
-            val pass = checkNotNull(bolt(450))
+            val pass = checkNotNull(bolt(350))
             val still = checkNotNull(bolt(0, true))
             assertTrue(launch.y > view.project(i, t, false).y)
             assertTrue(checkNotNull(bolt(225)).y in pass.y..launch.y)
-            assertEquals(pass, bolt(999))
             assertEquals(still, bolt(899, true))
             assertNull(bolt(1000))
             assertNull(bolt(900, true))

@@ -102,15 +102,13 @@ internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Bool
     val impact = f.phase != Phase.MISS
     val miss = Miss(f.age, reduced)
     val start = view.project(f.fired, f.approach, reduced)
-    val travel = if (impact) 1f else miss.travel
     // The rocks the shot passed between stay while the bolt is up.
     if (!impact && f.age <= PASS_MS) {
         for (i in 0..2) if (i != f.fired) numbered(view.project(i, f.approach, reduced), f.run.current.choices[i])
     }
-    fun move(a: Float, b: Float) = a + (b - a) * travel
     val end = view.impact
-    val pos = Asteroid(move(start.x, end.x), move(start.y, end.y),
-        move(start.scale, end.scale), move(start.tilt, end.tilt))
+    val pos = if (impact) end else Asteroid(miss.along(start.x, end.x), miss.along(start.y, end.y),
+        miss.along(start.scale, end.scale), miss.along(start.tilt, end.tilt))
     if (impact) group(end.x, end.y, 1.65f) { flightBurst(CORAL, 1f) }
     numbered(pos, f.run.current.choices[f.fired])
     if (impact) group(end.x, end.y) {
