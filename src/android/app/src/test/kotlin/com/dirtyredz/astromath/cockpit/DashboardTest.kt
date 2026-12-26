@@ -94,6 +94,18 @@ class DashboardTest {
         }
     }
 
+    @Test fun repeatedFramesReuseLabelsAndPreservePixelsAcrossResizes() {
+        val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).patrol(5)), 5, true)
+        draw { flightView(engine, false, views.first(), 5) }
+        val initial = pixels.copyOf()
+        draw { flightView(engine, false, views.last(), 5) }
+        assertFalse(initial.contentEquals(pixels))
+        println("Aurora pixels ${initial.contentHashCode()} ${pixels.contentHashCode()}")
+        draw { flightView(engine, false, views.first(), 5) }
+        assertArrayEquals(initial, pixels)
+        assertSame(engine.wave(), engine.wave())
+    }
+
     @Test fun statusAndPauseHaveSeparateWindows() {
         val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).patrol(5)), 5, true)
         draw { statusStrip(engine) }
