@@ -26,7 +26,8 @@
   for the same grade. Failed saves keep the pilot and score together for retry.
 - Customize grade (K–5), hair style and colour, skin tone and emoji eyes.
   The selected cadet and Tempo appear in the hub. The locker and pause menu
-  share Sound and Motion switches. Sound controls effects only. Motion OFF cuts
+  share Sound and Motion switches. Sound controls effects only. The sky keeps
+  moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).

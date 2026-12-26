@@ -97,12 +97,25 @@ private fun Art.dust(view: FlightGeometry, scale: Float, opacity: Float) {
     }
 }
 
-internal data class SkyDrift(val x: Float, val y: Float)
+private const val TRAIL_SPAN = 221f
+
+internal data class SkyDrift(val x: Float, val y: Float, val trailOffset: Float?)
+
+private fun Art.trails(view: FlightGeometry, offset: Float) {
+    repeat(46) { i ->
+        val distance = 55 + (i * 73 + offset) % TRAIL_SPAN
+        group(206f, view.focus, angle = i * 137.5f) {
+            c.drawLine(0f, -distance, 0f, -distance * 1.15f,
+                brush(if (i % 3 == 0) 0xaf52ffeb.toInt() else 0x80b9ceff.toInt(), 1.5f))
+        }
+    }
+}
 
 internal fun CockpitEngine.skyDrift(reduced: Boolean): SkyDrift {
-    if (reduced) return SkyDrift(0f, 0f)
+    if (reduced) return SkyDrift(0f, 0f, null)
     val angle = elapsed * (2 * PI / 12_000)
-    return SkyDrift(18f * sin(angle).toFloat(), 12f * cos(angle).toFloat())
+    return SkyDrift(18f * sin(angle).toFloat(), 12f * cos(angle).toFloat(),
+        (elapsed * 134.0 / 25_000 % TRAIL_SPAN).toFloat())
 }
 
 internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump, drift: SkyDrift) {
@@ -121,6 +134,7 @@ internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump, drift
         planet(index + 1, view, jump.far, jump.travel)
         planet(index, view, jump.near, 1f - blend)
     }
+    drift.trailOffset?.let { trails(view, it) }
     rush(view, jump)
     mirror {
         val hull = "M0 0H105L37 41L9 121V${view.field - 72}L48 ${view.field + 28}H0Z"

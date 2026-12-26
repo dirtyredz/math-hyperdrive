@@ -16,10 +16,12 @@ class CockpitEngineTest {
 
     @Test fun skyKeepsMovingThroughMissAndTeachingButStopsOnPause() = with(patrol()) {
         val still = skyDrift(true)
+        assertNull(still.trailOffset)
         fun moving(now: Long) {
             val before = skyDrift(false)
             tick(now)
             assertNotEquals(before, skyDrift(false))
+            assertEquals(elapsed * 134f / 25_000, checkNotNull(skyDrift(false).trailOffset), .001f)
             assertEquals(still, skyDrift(true))
         }
         moving(390)
@@ -38,6 +40,7 @@ class CockpitEngineTest {
             moving(elapsed + 100)
         }
         assertEquals(PASS_MS, age)
+        missDrawn(elapsed)
         moving(2500)
         assertEquals(Phase.MISS, phase)
         moving(2800)
@@ -67,6 +70,7 @@ class CockpitEngineTest {
             tick(elapsed + ms)
             uninterrupted.tick(elapsed)
             assertNotEquals(before, skyDrift(false))
+            assertEquals(elapsed * 134f / 25_000 % 221f, checkNotNull(skyDrift(false).trailOffset), .001f)
             assertEquals(uninterrupted.skyDrift(false), skyDrift(false))
         }
         advanceBy(390)
