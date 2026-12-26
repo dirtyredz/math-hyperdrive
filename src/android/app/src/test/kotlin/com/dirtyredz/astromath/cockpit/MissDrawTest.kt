@@ -23,12 +23,13 @@ class MissDrawTest {
     @Test fun missedBoltRunsBehindTheAsteroidForAtLeast800Ms() {
         val engine = CockpitEngine(RunEngine(List(6) {
             RankedProblem(PatrolMix.forPatrol(0)[it], Arithmetic(3, Op.ADD, 4), listOf(8, 7, 5))
-        }), 1, false)
+        }), 1, true) // Motion OFF here only skips ARRIVAL.
         engine.resume(0)
         engine.tick(0)
         engine.aimPresented(engine.aimToken, 0)
         engine.down(1, 0)
         engine.up(1)
+        assertEquals(Phase.MISS, engine.phase)
         val view = FlightGeometry(412f, 915f)
         val canvas = Recorder()
         Art().render(canvas) { shieldHit(engine, view, false) }
