@@ -117,7 +117,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
                 // Ticks between draws share one step. Discard stalls only from MISS.
                 if (drawn == null) since = elapsed
                 else if (drawn < PASS_MS) {
-                    val limit = minOf(drawn + 100, PASS_MS)
+                    val limit = drawn + 100
                     if (age > limit) since = elapsed - limit
                 }
                 if (age >= (if (reduced) STILL_MISS_MS else phase.duration)) impact()
