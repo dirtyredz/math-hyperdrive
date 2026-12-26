@@ -19,6 +19,8 @@ data class RankedProblem(val slot: PatrolMix.Slot, val expression: Expression, v
     fun display(solved: Boolean): String {
         val value = if (solved) answer.toString() else "?"
         return when {
+            expression is Affine || expression is Quadratic ->
+                if (solved) "$prompt = $value" else prompt.replace("\n", "\nFind ")
             expression is Equation || (expression is Power && expression.task == PowerTask.EXPONENT) ->
                 "$prompt\nx = $value"
             expression is Rate -> "${expression.distance} km in ${expression.hours} h\n$value km in 1 h"
@@ -27,6 +29,7 @@ data class RankedProblem(val slot: PatrolMix.Slot, val expression: Expression, v
     }
 }
 
+private fun signed(n: Int) = n.toString().replace('-', '−')
 private fun operand(n: Int) = if (n < 0) "(−${-n})" else n.toString()
 private fun offset(n: Int) = when {
     n < 0 -> " − ${-n}"
@@ -91,16 +94,16 @@ data class Equation(val a: Int, val b: Int, val rhs: Int, val grouped: Boolean) 
 }
 
 data class Affine(val a: Int, val b: Int, val x: Int) : Expression {
-    override val prompt = "f(x) = ${operand(a)}x${offset(b)}\nf(${operand(x)})"
+    override val prompt = "f(x) = ${operand(a)}x${offset(b)}\nf(${signed(x)})"
     override val answer = a * x + b
     override val steps get() = listOf("${operand(a)} × ${operand(x)} = ${a * x}", "${a * x}${offset(b)} = $answer")
 }
 
 data class Quadratic(val h: Int, val k: Int, val x: Int) : Expression {
     private val inner = x - h
-    override val prompt = "f(x) = ${if (h == 0) "x" else "(x${offset(-h)})"}²${offset(k)}\nf(${operand(x)})"
+    override val prompt = "f(x) = ${if (h == 0) "x" else "(x${offset(-h)})"}²${offset(k)}\nf(${signed(x)})"
     override val answer = inner * inner + k
-    override val steps get() = listOf("${operand(x)}${offset(-h)} = $inner",
+    override val steps get() = listOf("(${signed(x)}${offset(-h)})²${offset(k)}",
         "${operand(inner)}² = ${inner * inner}", "${inner * inner}${offset(k)} = $answer")
 }
 

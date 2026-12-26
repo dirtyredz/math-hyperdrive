@@ -70,7 +70,7 @@ fun CockpitScreen(vm: GameViewModel) {
             }
         }.semantics { contentDescription = description }, height = geometry.height) {
             vm.frame
-            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.grade)
+            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level)
             if (flight.phase == Phase.MISS) vm.missDrawn()
             if (flight.phase == Phase.AIM && !flight.aimShown) presented.drawn(flight.aimToken)
         }
@@ -101,7 +101,7 @@ internal fun CockpitEngine.description(reduced: Boolean): String {
         phase == Phase.GAME_OVER -> "Shields down! Restarting Sum Patrol."
         phase == Phase.MISS -> "Shot missed. Asteroid incoming!"
         impact -> if (run.wrong == null) "Time’s up! Shield hit!" else "Shield hit!"
-        teaching -> missMessage
+        teaching -> "$missMessage. ${question.steps.joinToString(". ")}"
         jump(reduced).incoming -> "Next question. ${checkNotNull(run.next).prompt}."
         success == null -> "Next question."
         else -> "All clear! ${question.display(true)}"

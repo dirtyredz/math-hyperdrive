@@ -21,7 +21,7 @@ internal class DashboardText {
     private var answered = false
     private var equation = ""
 
-    fun number(value: Int): String = numbers[value] ?: value.toString().also { numbers.put(value, it) }
+    fun number(value: Int): String = numbers[value] ?: value.toString().replace('-', '−').also { numbers.put(value, it) }
 
     fun prompt(problem: RankedProblem, solved: Boolean): String {
         if (problem !== question || answered != solved) {
@@ -95,7 +95,7 @@ private fun Art.questionWell(scaleY: Float, prompt: String, solved: Boolean) = g
 }
 
 internal fun Art.console(view: FlightGeometry, prompt: String, solved: Boolean,
-                         score: Int, shields: Int, grade: Int) = group(0f, view.deckY) {
+                         score: Int, shields: Int, level: Int) = group(0f, view.deckY) {
     c.scale(1f, view.deckScale)
     wings(shields)
     raisedDisplay()
@@ -108,11 +108,11 @@ internal fun Art.console(view: FlightGeometry, prompt: String, solved: Boolean,
         word(value, 0f, 19f, size, color, 52f)
     }
     row(99f, "SCORE", dashboardText.number(score), 23f, 0xffffdc66.toInt())
-    row(171f, "LEVEL", if (grade == 0) "K" else dashboardText.number(grade), 30f, ICE)
+    row(171f, "LEVEL", dashboardText.number(level), 30f, ICE)
 }
 
-internal fun Art.dashboard(f: CockpitEngine, view: FlightGeometry, grade: Int, jump: Jump) {
+internal fun Art.dashboard(f: CockpitEngine, view: FlightGeometry, level: Int, jump: Jump) {
     val question = if (jump.incoming) checkNotNull(f.run.next) else f.run.current
     val solved = f.teaching || f.chain() == Chain.CLEAR || (f.phase == Phase.JUMP && !jump.incoming)
-    console(view, dashboardText.prompt(question, solved), solved, f.displayScore, f.shield, grade)
+    console(view, dashboardText.prompt(question, solved), solved, f.displayScore, f.shield, level)
 }

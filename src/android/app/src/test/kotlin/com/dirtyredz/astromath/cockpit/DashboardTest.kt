@@ -69,12 +69,27 @@ class DashboardTest {
         }
     }
 
+    @Test fun longFunctionAndItsWorkedStepsFitEachViewport() {
+        val q = RankedProblem(PatrolMix.forPatrol(263)[4], Quadratic(4, -9, -5), listOf(90, 72, -8))
+        for (view in views) for (solved in listOf(false, true)) {
+            draw { console(view, q.display(solved), solved, 30, 1, 44) }
+            val top = view.deckY.toInt()
+            val upper = bounds(ICE, 80, 332)
+            val lower = bounds(AURORA, 90, 322, top, top + 90)
+            assertTrue(upper.bottom < lower.top)
+            assertTrue(lower.bottom < view.deckY + 122 * view.deckScale)
+            draw { correction(view, q, 90, solved, 1f) }
+            val rows = bounds(MINT, 40, 90, 65, view.actionY.toInt())
+            assertTrue(rows.top > view.cardTop && rows.bottom < view.actionY - 12)
+        }
+    }
+
     @Test fun countersStayInSeparateRowsAndShieldsDrainFromTheTop() {
         for (view in views) for (count in 0..3) {
             fun y(offset: Int) = (view.deckY + offset * view.deckScale).toInt()
-            val grade = listOf(0, 2, 5, 40)[count]
+            val level = listOf(1, 2, 44, 52)[count]
             val score = listOf(0, 60, 1240, 9999)[count]
-            draw { console(view, "3 + 4 = ?", false, score, count, grade) }
+            draw { console(view, "3 + 4 = ?", false, score, count, level) }
             val scoreText = bounds(0xffffdc66.toInt(), 335)
             val levelText = bounds(ICE, 335, 412, y(135), y(230))
             val titles = 0xffc7e3ff.toInt()

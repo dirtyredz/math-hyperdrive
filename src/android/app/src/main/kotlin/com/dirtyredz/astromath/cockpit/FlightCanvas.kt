@@ -5,7 +5,7 @@ import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
 
-internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, grade: Int) {
+internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
@@ -36,5 +36,5 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     }
     if (bolt != null) missedShot(bolt)
     statusStrip(f)
-    dashboard(f, view, grade, jump)
+    dashboard(f, view, level, jump)
 }
