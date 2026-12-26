@@ -101,8 +101,8 @@ class FlightGeometryTest {
                 }
             }
         }
-        assertEquals(0f, Miss(1000, false).travel, 0f)
-        assertEquals(.25f, Miss(1300, false).travel, .001f)
+        assertEquals(0f, Miss(0, false).travel, 0f)
+        assertEquals(.25f, Miss(800, false).travel, .001f)
         assertEquals(1f, Miss(1600, false).travel, 0f)
         assertEquals(0f, Miss(899, true).travel, 0f)
     }

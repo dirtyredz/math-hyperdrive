@@ -103,9 +103,9 @@ internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Bool
     val miss = Miss(f.age, reduced)
     val start = view.project(f.fired, f.approach, reduced)
     val travel = if (impact) 1f else miss.travel
-    if (travel == 0f) {
-        asteroids(f, view, reduced, null)
-        return miss.bolt(view, f.fired, f.approach)
+    // The rocks the shot passed between stay while the bolt is up.
+    if (!impact && f.age <= PASS_MS) {
+        for (i in 0..2) if (i != f.fired) numbered(view.project(i, f.approach, reduced), f.run.current.choices[i])
     }
     fun move(a: Float, b: Float) = a + (b - a) * travel
     val end = view.impact
@@ -118,5 +118,5 @@ internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Bool
         path(arc, MINT, 9f)
         path(arc, ICE, 3f)
     }
-    return null
+    return if (impact) null else miss.bolt(view, f.fired, f.approach)
 }

@@ -9,7 +9,8 @@ internal data class Bolt(val x: Float, val y: Float, val tailX: Float, val tailY
 internal class Miss(private val age: Long, private val reduced: Boolean) {
     val travel: Float get() {
         if (reduced) return 0f
-        val progress = ((age - PASS_MS).toFloat() / (Phase.MISS.duration - PASS_MS)).coerceIn(0f, 1f)
+        // Accelerates from the shot itself, while the bolt is still on screen.
+        val progress = (age.toFloat() / Phase.MISS.duration).coerceIn(0f, 1f)
         return progress * progress
     }
 

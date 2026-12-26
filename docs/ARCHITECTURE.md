@@ -34,7 +34,8 @@
   ARRIVAL and cuts directly between scenes after a 360 ms solved hold on success
   or immediately on Continue. Final resolution goes to DONE without a passage.
 - During MISS the beam stays on the console lip for 1,000 ms. Its tip reaches past the
-  frozen target at 450 ms. The asteroid then takes 600 ms to hit (1,600 ms total).
+  frozen target at 450 ms. The fired asteroid accelerates from the shot's start and hits
+  at 1,600 ms; the other two stay while the beam is up.
   Motion OFF holds a still beam for 900 ms before impact. Both start on the first
   MISS draw and allow at most 100 ms of shot time per draw, so stalls extend the shot.
   Expiry hits immediately without a shot. Both cost one shield at impact

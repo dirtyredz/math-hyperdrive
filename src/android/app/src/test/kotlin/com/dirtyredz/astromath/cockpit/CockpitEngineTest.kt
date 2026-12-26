@@ -372,7 +372,6 @@ class CockpitEngineTest {
             step(elapsed + 100)
         }
         assertEquals(1000L, age)
-        assertEquals(0f, Miss(age, false).travel, 0f)
         missDrawn(elapsed)
         step(elapsed + 599)
         assertEquals(3, shield)

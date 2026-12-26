@@ -15,8 +15,8 @@
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
   as the next three asteroids rush into range.
 - On a wrong answer the ship fires a one-second beam past the asteroid. The asteroid
-  then closes in over 600 ms and takes one shield. Motion OFF shows a still beam
-  for 900 ms before the hit.
+  starts accelerating toward you as the beam fires, hits at 1.6 seconds and takes one
+  shield. Motion OFF shows a still beam for 900 ms before the hit.
   A timeout costs one shield immediately and shows “Time’s up!”
   Shields never recharge during a patrol. With shields left, read the worked example and tap
   Try again for a fresh 25 seconds. A second miss on the same question highlights the answer
