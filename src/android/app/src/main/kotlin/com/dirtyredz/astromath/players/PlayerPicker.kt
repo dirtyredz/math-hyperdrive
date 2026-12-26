@@ -12,7 +12,7 @@ import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
 
-fun mission(cadet: Cadet) = "Sum Patrol  ·  ${cadet.level}  ·  ${RunEngine.QUESTION_COUNT} questions"
+fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RunEngine.QUESTION_COUNT} questions"
 
 @Composable
 fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
@@ -20,7 +20,7 @@ fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
     val pilots = if (bests) session.pilots.sortedByDescending { session.best(it) }
         else session.pilots.sortedByDescending { it.id == session.active.id }
     val title = if (bests) "Device bests" else "Recent pilots"
-    val hint = if (bests) mission(session.active.cadet) else "Tap a picture to switch or Fly to start."
+    val hint = if (bests) mission(session.active) else "Tap a picture to switch or Fly to start."
     PilotSheet(title, "$title. $hint") { y ->
         Illustration(place(0f, y + 54, 412f, 48f), 48f) {
             label(hint, 206f, 25f, 16f, outline = true)
@@ -38,7 +38,7 @@ fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
                     else -> ""
                 }
                 val detail = pilot.picture.title + when {
-                    !bests -> " · ${pilot.cadet.level}"
+                    !bests -> " · ${pilot.gradeLabel}"
                     active -> " · You"
                     else -> ""
                 }

@@ -20,7 +20,7 @@ class GameViewModelTest {
         override fun configure(settings: DeviceSettings) { device = settings }
         override fun load(): PlayerSession? {
             if (loadFailed) return null
-            val points = scores[profile.cadet.grade]
+            val points = scores[profile.rank.grade]
             val records = if (unavailable || points == null) emptyMap() else mapOf(profile.id to points)
             return PlayerSession(profile, listOf(profile), records)
         }
@@ -36,7 +36,8 @@ class GameViewModelTest {
             val previous = scores[grade] ?: 0
             val best = maxOf(run.score, previous)
             scores[grade] = best
-            return CommittedRun(run, best, best > previous)
+            profile = profile.copy(savedPatrols = profile.savedPatrols + 1)
+            return CommittedRun(run, best, best > previous, checkNotNull(load()))
         }
         override fun close() = Unit
     }
@@ -310,20 +311,33 @@ class GameViewModelTest {
     }
 
     @Test fun olderBestsDisplayInWholeHitsWithinThePatrolCeiling() {
-        store.scores[1] = 72
-        store.scores[2] = 48
+        assertEquals(60, displayBest(72))
+        assertEquals(40, displayBest(48))
+    }
+
+    @Test fun failedPromotionWaitsForRetryAndReplayUsesEarnedGrade() {
+        store.profile = store.profile.copy(savedPatrols = 23)
         val vm = session()
-        assertEquals(60, vm.best)
-        vm.customize(vm.cadet.copy(grade = 2))
-        assertEquals(40, vm.best)
         vm.visibility(true)
+        store.unavailable = true
         playPatrol(vm)
-        assertEquals(60, vm.best)
-        assertEquals(72, store.scores[1])
+        assertEquals(Screen.FAILED, vm.screen)
+        assertEquals(138, vm.player.completedQuestions)
+        assertEquals(24_700L, vm.flight.deadline)
+        store.unavailable = false
+        vm.retry()
+        assertTrue(vm.result.gradeChanged)
+        assertEquals(0, vm.result.receipt.launch.grade)
+        assertEquals(60, vm.result.best)
+        assertNull(vm.best)
+        assertEquals("Scout I", vm.player.rank.title)
+        vm.start()
+        assertEquals(24_600L, vm.flight.deadline)
+        assertEquals(1, vm.flight.run.current.slot.band)
     }
 
     @Test fun unavailableRecordsAllowPlayAndRetry() {
-        store.scores[1] = 10
+        store.scores[0] = 10
         store.unavailable = true
         val vm = session()
         assertEquals(Screen.HUB, vm.screen)
@@ -332,7 +346,7 @@ class GameViewModelTest {
         playPatrol(vm)
         assertEquals(Screen.FAILED, vm.screen)
         assertNull(vm.best)
-        assertEquals(10, store.scores[1])
+        assertEquals(10, store.scores[0])
 
         store.unavailable = false
         vm.hub()
@@ -343,32 +357,32 @@ class GameViewModelTest {
         assertSame(store.attempts.first(), store.attempts.last())
         assertEquals(Screen.RESULTS, vm.screen)
         assertEquals(60, vm.best)
-        assertEquals(60, store.scores[1])
+        assertEquals(60, store.scores[0])
     }
 
     @Test fun mutedPatrolReplayAndReopen() {
         val vm = session()
         vm.visibility(true)
         vm.navigate(Screen.LOCKER)
-        val pilot = Cadet(5, 2, 3, 3, eyes = 5)
+        val pilot = Cadet(2, 3, 3, eyes = 5)
         vm.configure(vm.settings.withMotion(false))
         vm.customize(pilot)
         vm.hub()
         assertEquals(Screen.HUB, vm.screen)
         playPatrol(vm)
         assertEquals(Screen.RESULTS, vm.screen)
-        assertEquals(60, store.scores[5])
+        assertEquals(60, store.scores[0])
         vm.start()
         assertEquals(Screen.FLIGHT, vm.screen)
         assertEquals(0, vm.flight.run.score)
         vm.pause()
         vm.hub()
         val restored = session()
-        assertEquals(pilot, restored.cadet)
+        assertEquals(pilot, restored.player.cadet)
         assertEquals(60, restored.best)
         assertFalse(restored.settings.motionOn)
-        restored.customize(pilot.copy(grade = 0))
-        assertNull(restored.best)
+        restored.customize(pilot.copy(style = 0))
+        assertEquals(60, restored.best)
     }
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {
@@ -390,7 +404,7 @@ class GameViewModelTest {
         val first = vm.player
         vm.navigate(Screen.PILOTS)
         vm.navigate(Screen.ADD)
-        val other = Player(first.nickname, Picture.MOON, Cadet(grade = 4))
+        val other = Player(first.nickname, Picture.MOON)
         vm.savePilot(other)
         vm.select(first, true)
         assertEquals(Screen.LOADING, vm.screen)
@@ -412,7 +426,7 @@ class GameViewModelTest {
         queue.removeFirst().run()
         assertEquals(Screen.RESULTS, vm.screen)
         assertEquals(other, vm.result.receipt.launch.player)
-        assertEquals(4, vm.result.receipt.launch.grade)
+        assertEquals(0, vm.result.receipt.launch.grade)
         assertEquals(1, store.attempts.size)
         playPatrol(vm)
         queue.removeFirst().run()

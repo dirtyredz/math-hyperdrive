@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
-import com.dirtyredz.astromath.math.ProblemGenerator
+import com.dirtyredz.astromath.math.*
 import kotlin.random.Random
 import org.junit.Assert.*
 import org.junit.Test
@@ -44,7 +44,7 @@ class DashboardTest {
     }
 
     @Test fun gradeFiveAndTwoLineQuestionsStayInsideTheRaisedDisplay() {
-        val questions = ProblemGenerator(Random(42)).patrol(5)
+        val questions = ProblemGenerator(Random(42)).rankedPatrol(120)
         for (view in views) {
             val y = view.deckY
             val sy = view.deckScale
@@ -95,7 +95,10 @@ class DashboardTest {
     }
 
     @Test fun repeatedFramesReuseLabelsAndPreservePixelsAcrossResizes() {
-        val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).patrol(5)), 5, true)
+        // Freeze the former seed-42 opening frame independently of curriculum changes.
+        val questions = ProblemGenerator(Random(42)).rankedPatrol(120).toMutableList()
+        questions[0] = RankedProblem(questions[0].slot, Arithmetic(8, Op.MUL, 1), listOf(8, 9, 6))
+        val engine = CockpitEngine(RunEngine(questions), 1, true)
         draw { flightView(engine, false, views.first(), 5) }
         val initial = pixels.copyOf()
         draw { flightView(engine, false, views.last(), 5) }
@@ -115,7 +118,7 @@ class DashboardTest {
     }
 
     @Test fun statusAndPauseHaveSeparateWindows() {
-        val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).patrol(5)), 5, true)
+        val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).rankedPatrol(120)), 5, true)
         draw { statusStrip(engine) }
         assertTrue(Rect(106, 1, 198, 47).contains(bounds(ICE, 0, 330)))
         assertTrue(Rect(202, 1, 306, 47).contains(bounds(AURORA)))
@@ -123,7 +126,7 @@ class DashboardTest {
     }
 
     @Test fun teachingAndActionFitBetweenStatusAndDeck() {
-        val q = ProblemGenerator(Random(17)).patrol(5).first()
+        val q = ProblemGenerator(Random(17)).rankedPatrol(120).first()
         for (view in views) for (reveal in listOf(false, true)) {
             draw { correction(view, q, null, reveal, 1f) }
             assertTrue(view.cardTop > 62f)

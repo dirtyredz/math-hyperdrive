@@ -64,7 +64,7 @@ fun Art.identity(picture: Picture, name: String, detail: String, tag: String, ac
 @Composable
 fun BoxWithConstraintsScope.ActivePilot(y: Float, player: Player, name: String, tag: String, detail: String, action: () -> Unit) {
     Illustration(place(0f, y, 412f, 90f).semantics {
-        contentDescription = "$name, ${player.picture.title}, ${player.cadet.level}, $tag"
+        contentDescription = "$name, ${player.picture.title}, ${player.gradeLabel}, $tag"
     }.clickable(role = Role.Button, onClick = action), 90f) {
         identity(player.picture, name, detail, tag, true)
     }

@@ -4,7 +4,7 @@ import com.dirtyredz.astromath.players.Player
 import java.util.UUID
 
 data class PatrolLaunch(val player: Player, val id: String = UUID.randomUUID().toString()) {
-    val grade = player.cadet.grade
+    val grade = player.rank.grade
     val activity = ACTIVITY
     val mission = MISSION
     val rules = RULES
@@ -12,9 +12,20 @@ data class PatrolLaunch(val player: Player, val id: String = UUID.randomUUID().t
     companion object {
         const val ACTIVITY = "sum-patrol"
         const val MISSION = "six"
-        const val RULES = 1
+        const val RULES = 2
     }
 }
 
 data class RunCommit(val launch: PatrolLaunch, val score: Int)
-data class CommittedRun(val receipt: RunCommit, val best: Int, val improved: Boolean)
+data class CommittedRun(
+    val receipt: RunCommit,
+    val best: Int,
+    val improved: Boolean,
+    val session: PlayerSession,
+) {
+    val before = receipt.launch.player
+    val after = before.copy(savedPatrols = before.savedPatrols + 1)
+    val promoted = before.rank != after.rank
+    val gradeChanged = before.rank.grade != after.rank.grade
+    val finishedLadder = !before.ladderComplete && after.ladderComplete
+}

@@ -17,8 +17,8 @@ fun Customize(vm: GameViewModel) {
         val h = maxHeight.value * 412f / maxWidth.value
         val wall = h < 800
         val panelTop = if (wall) 290f else 218f + (h - 915) * .72f
-        val rowY = if (wall) listOf(344f, 415f, 486f, 557f, 628f)
-            else listOf(288f, 380f, 532f, 684f, 776f).map { it + (h - 915) * (.6f + it / 1940f) }
+        val rowY = if (wall) listOf(344f, 415f, 486f, 557f)
+            else listOf(288f, 380f, 532f, 684f).map { it + (h - 915) * (.6f + it / 1940f) }
         Illustration(Modifier.fillMaxSize().semantics { contentDescription = pilot.identity }, h) {
             sky()
             group(0f, h - 915f) { city() }
@@ -42,8 +42,6 @@ fun Customize(vm: GameViewModel) {
             box(-22f, -15f, 44f, 30f, 14f, GOLD)
             group(0f, -2f, 1.28f) { expression(it) }
         }
-        Choices("Grade", rowY[4], (0..5).toList(), draft.grade, wall,
-            { draft = draft.copy(grade = it) }) { label(if (it == 0) "K" else "$it", 0f, 0f, 20f) }
         PilotButton(h - 72, "SAVE CADET", 46f, 320f, primary = true) { vm.savePilot(pilot.copy(cadet = draft)) }
     }
 }
@@ -67,7 +65,7 @@ private fun BoxWithConstraintsScope.Choices(title: String, y: Float, values: Lis
         val top = y - height / 2 + (i / columns) * 60
         Illustration(place(26f + step * (i % columns), top, step, height).semantics {
             selected = active
-            contentDescription = "$title " + if (title == "Grade") (if (value == 0) "K" else "$value") else "${i + 1}"
+            contentDescription = "$title ${i + 1}"
         }.clickable(role = Role.RadioButton) { select(value) }, height, step) {
             box(3f, 0f, step - 6, height, 12f, if (active) 0xff165279.toInt() else GLASS,
                 if (active) MINT else STEEL, if (active) 3f else 1.5f)

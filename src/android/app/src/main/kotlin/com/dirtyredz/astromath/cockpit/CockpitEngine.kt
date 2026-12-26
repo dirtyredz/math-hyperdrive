@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.cockpit
 
 import com.dirtyredz.astromath.game.Attempt
+import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
 
 enum class Phase(val duration: Long = Long.MAX_VALUE) {
@@ -8,12 +9,7 @@ enum class Phase(val duration: Long = Long.MAX_VALUE) {
     RETRY, REVEAL, CORRECTED(900), GAME_OVER(1500), DONE
 }
 
-fun approachDuration(grade: Int): Long = when (grade) {
-    in 0..5 -> 25_000L
-    else -> error("Unknown grade")
-}
-
-class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
+class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     companion object {
         const val MAX_SHIELDS = 3
         const val IMPACT_MS = 500L
@@ -30,7 +26,7 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
     val teaching get() = (phase == Phase.RETRY || phase == Phase.REVEAL) && age >= IMPACT_MS
     var fired = 1
         private set
-    val deadline = approachDuration(grade)
+    val deadline = RankCatalog.approachDuration(level)
     private var drawnMissAge: Long? = null
     // The answering clock holds until this AIM view is reported on screen.
     var aimShown = false
@@ -48,7 +44,7 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
     val age get() = elapsed - since
     val missMessage get() = with(run.current) {
         val reason = if (run.wrong == null) "Time’s up!" else "Missed!"
-        "$reason $prompt = $answer"
+        "$reason ${display(true)}"
     }
     var shield = MAX_SHIELDS
         private set

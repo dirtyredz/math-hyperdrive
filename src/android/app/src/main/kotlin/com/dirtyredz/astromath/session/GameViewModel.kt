@@ -30,7 +30,6 @@ class GameViewModel(
     private var current by mutableStateOf<PlayerSession?>(null)
     val session get() = checkNotNull(current)
     val player get() = session.active
-    val cadet get() = player.cadet
     val best get() = session.best(player)
     private lateinit var retryLoad: () -> Unit
     private lateinit var patrol: PatrolLaunch
@@ -139,7 +138,8 @@ class GameViewModel(
 
     private fun beginPatrol() {
         patrol = PatrolLaunch(player)
-        flight = CockpitEngine(RunEngine(ProblemGenerator().patrol(patrol.grade)), patrol.grade, settings.reduced)
+        val questions = ProblemGenerator().rankedPatrol(patrol.player.savedPatrols)
+        flight = CockpitEngine(RunEngine(questions), patrol.player.rank.level, settings.reduced)
         phase = flight.phase
         enterFlight()
         audio.play(Cue.START)
@@ -197,7 +197,7 @@ class GameViewModel(
                 return@launch
             }
             result = saved
-            current = session.completed(saved)
+            current = saved.session
             screen = Screen.RESULTS
             audio.play(Cue.COMPLETE)
         }

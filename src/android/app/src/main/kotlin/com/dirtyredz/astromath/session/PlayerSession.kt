@@ -6,10 +6,13 @@ import com.dirtyredz.astromath.players.Player
 fun displayBest(points: Int) =
     points.coerceAtMost(RunEngine.MAX_SCORE) / RunEngine.HIT_POINTS * RunEngine.HIT_POINTS
 
+data class HistoricalBest(val pilotId: String, val grade: Int, val points: Int)
+
 data class PlayerSession(
     val active: Player,
     val pilots: List<Player>,
     val records: Map<String, Int>,
+    val history: List<HistoricalBest> = emptyList(),
 ) {
     fun displayName(player: Player): String {
         val matching = pilots.filter { it.nickname == player.nickname && it.picture == player.picture }
@@ -18,9 +21,4 @@ data class PlayerSession(
     }
 
     fun best(player: Player): Int? = records[player.id]?.let(::displayBest)
-
-    fun completed(result: CommittedRun): PlayerSession {
-        require(result.receipt.launch.player == active)
-        return copy(records = records + (active.id to result.best))
-    }
 }

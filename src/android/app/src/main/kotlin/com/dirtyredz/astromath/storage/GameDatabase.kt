@@ -17,7 +17,6 @@ interface PlayerStore : AutoCloseable {
 }
 
 internal fun readCadet(saved: Map<String, *>) = Cadet(
-    grade = saved["grade"] as? Int ?: 1,
     style = saved["style"] as? Int ?: 0,
     hair = saved["hair"] as? Int ?: 0,
     skin = saved["skin"] as? Int ?: 1,
@@ -59,7 +58,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
             activity TEXT NOT NULL, mission TEXT NOT NULL, rules INTEGER NOT NULL, points INTEGER NOT NULL,
             improved INTEGER NOT NULL, result_best INTEGER NOT NULL)""")
         val guest = Player("Guest", Picture.SHIP, readCadet(prefs.all))
-        db.writePilot(guest)
+        db.writePilot(guest, prefs.all["grade"] as? Int)
         db.execSQL("INSERT INTO selection VALUES(1, ?)", arrayOf(guest.id))
         return guest
     }
@@ -69,7 +68,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         db.execSQL("ALTER TABLE best RENAME TO old_best")
         val guest = createProfiles(db)
         db.execSQL("INSERT INTO best SELECT ?, grade, ?, ?, ?, points FROM old_best",
-            arrayOf<Any>(guest.id, PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION, PatrolLaunch.RULES))
+            arrayOf<Any>(guest.id, "sum-patrol", "six", 1))
         db.execSQL("DROP TABLE old_best")
     }
 
@@ -88,11 +87,11 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         null
     }
 
-    private fun SQLiteDatabase.writePilot(player: Player) = with(player.cadet) {
-        val fields = arrayOf<Any>(player.nickname, player.picture.name, grade, style, hair, skin, eyes, player.id)
-        execSQL("""INSERT OR IGNORE INTO pilot(nickname,picture,grade,style,hair,skin,eyes,id)
-            VALUES(?,?,?,?,?,?,?,?)""", fields)
-        execSQL("""UPDATE pilot SET nickname=?,picture=?,grade=?,style=?,hair=?,skin=?,eyes=?
+    private fun SQLiteDatabase.writePilot(player: Player, importedGrade: Int? = null) = with(player.cadet) {
+        val fields = arrayOf<Any>(player.nickname, player.picture.name, style, hair, skin, eyes, player.id)
+        execSQL("""INSERT OR IGNORE INTO pilot(grade,nickname,picture,style,hair,skin,eyes,id)
+            VALUES(?,?,?,?,?,?,?,?)""", arrayOf<Any>(importedGrade ?: -1, *fields))
+        execSQL("""UPDATE pilot SET nickname=?,picture=?,style=?,hair=?,skin=?,eyes=?
             WHERE id=?""", fields)
     }
 
@@ -110,34 +109,40 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         return session()
     }
 
-    private fun SQLiteDatabase.session(): PlayerSession {
+    private fun SQLiteDatabase.session(requireRecords: Boolean = false): PlayerSession {
         val pilots = mutableListOf<Player>()
         val selected = rawQuery("SELECT pilot FROM selection", null).use {
             if (!it.moveToFirst()) throw SQLException("Missing pilot selection")
             it.getString(0)
         }
-        rawQuery("SELECT id,nickname,picture,grade,style,hair,skin,eyes FROM pilot ORDER BY rowid", null).use {
+        rawQuery("""SELECT id,nickname,picture,grade,style,hair,skin,eyes,coalesce(saved,0)
+            FROM pilot LEFT JOIN (
+                SELECT pilot,count(*) AS saved FROM receipt WHERE rules=? GROUP BY pilot
+            ) AS progress ON pilot.id=progress.pilot ORDER BY pilot.rowid""", arrayOf(PatrolLaunch.RULES.toString())).use {
             while (it.moveToNext()) {
-                val cadet = Cadet(it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7))
-                pilots.add(Player(it.getString(1), Picture.valueOf(it.getString(2)), cadet, it.getString(0)))
+                val cadet = Cadet(it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7))
+                pilots.add(Player(it.getString(1), Picture.valueOf(it.getString(2)), cadet, it.getString(0),
+                    savedPatrols = it.getInt(8), historicalGrade = it.getInt(3).takeIf { grade -> grade >= 0 }))
             }
         }
         val active = pilots.firstOrNull { it.id == selected } ?: throw SQLException("Missing pilot")
-        val scores = try {
-            records(active.cadet.grade)
-        } catch (_: SQLException) {
-            // A loaded pilot can still fly when only the leaderboard is unavailable.
-            emptyMap()
-        }
-        return PlayerSession(active, pilots, scores)
-    }
-
-    private fun SQLiteDatabase.records(grade: Int): Map<String, Int> {
-        val key = arrayOf(grade.toString(), PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION, PatrolLaunch.RULES.toString())
-        return rawQuery("SELECT pilot,points FROM best WHERE grade=? AND activity=? AND mission=? AND rules=?", key).use {
-            buildMap {
-                while (it.moveToNext()) put(it.getString(0), it.getInt(1))
+        return try {
+            val scores = mutableMapOf<String, Int>()
+            val history = mutableListOf<HistoricalBest>()
+            val key = arrayOf(PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION,
+                active.rank.grade.toString(), PatrolLaunch.RULES.toString())
+            rawQuery("""SELECT pilot,grade,points,rules FROM best WHERE activity=? AND mission=?
+                AND (rules=1 OR (grade=? AND rules=?)) ORDER BY pilot,grade""", key).use {
+                while (it.moveToNext()) {
+                    if (it.getInt(3) == 1) history.add(HistoricalBest(it.getString(0), it.getInt(1), it.getInt(2)))
+                    else scores[it.getString(0)] = it.getInt(2)
+                }
             }
+            PlayerSession(active, pilots, scores, history)
+        } catch (error: SQLException) {
+            if (requireRecords) throw error
+            // A loaded pilot can still fly when only the leaderboard is unavailable.
+            PlayerSession(active, pilots, emptyMap())
         }
     }
 
@@ -145,9 +150,21 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         val launch = run.launch
         val key = with(launch) { arrayOf(player.id, grade.toString(), activity, mission, rules.toString()) }
         val filter = "pilot=? AND grade=? AND activity=? AND mission=? AND rules=?"
-        rawQuery("SELECT improved,result_best FROM receipt WHERE run=? AND $filter AND points=?",
+        // Receipts are append-only. Match a retry against its original ordinal, even after promotion.
+        rawQuery("""SELECT improved,result_best,
+            (SELECT count(*) FROM receipt AS prior WHERE prior.pilot=r.pilot
+                AND prior.rules=r.rules AND prior.rowid<r.rowid)
+            FROM receipt AS r WHERE run=? AND $filter AND points=?""",
             arrayOf(launch.id, *key, run.score.toString())).use {
-            if (it.moveToFirst()) return@transaction CommittedRun(run, it.getInt(1), it.getInt(0) == 1)
+            if (it.moveToFirst()) {
+                if (it.getInt(2) != launch.player.savedPatrols) throw SQLException("Conflicting patrol")
+                return@transaction CommittedRun(run, it.getInt(1), it.getInt(0) == 1, session(requireRecords = true))
+            }
+        }
+        rawQuery("SELECT count(*) FROM receipt WHERE pilot=? AND rules=?",
+            arrayOf(launch.player.id, launch.rules.toString())).use {
+            it.moveToFirst()
+            if (it.getInt(0) != launch.player.savedPatrols) throw SQLException("Stale patrol")
         }
         val previous = rawQuery("SELECT points FROM best WHERE $filter", key).use {
             if (it.moveToFirst()) it.getInt(0) else null
@@ -159,6 +176,6 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         if (improved) {
             execSQL("INSERT OR REPLACE INTO best VALUES(?,?,?,?,?,?)", arrayOf<Any>(*key, best))
         }
-        CommittedRun(run, best, improved)
+        CommittedRun(run, best, improved, session(requireRecords = true))
     }
 }

@@ -2,15 +2,14 @@ package com.dirtyredz.astromath.cockpit
 
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
-import com.dirtyredz.astromath.math.Op
-import com.dirtyredz.astromath.math.Problem
+import com.dirtyredz.astromath.math.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class CockpitEngineTest {
-    private fun patrol(reduced: Boolean = false) = CockpitEngine(RunEngine(List(6) {
-        Problem(3, Op.ADD, 4, listOf(8, 7, 5))
-    }), 1, reduced).apply { resume(0) }
+    private fun patrol(reduced: Boolean = false, level: Int = 1) = CockpitEngine(RunEngine(List(6) {
+        RankedProblem(PatrolMix.forPatrol(0)[it], Arithmetic(3, Op.ADD, 4), listOf(8, 7, 5))
+    }), level, reduced).apply { resume(0) }
 
     // Tests that are not about drawing show every AIM view as soon as it exists.
     private fun CockpitEngine.shown() = aimPresented(aimToken, Long.MAX_VALUE)
@@ -532,8 +531,23 @@ class CockpitEngineTest {
         assertEquals(10, run.score)
     }
 
+    @Test fun eachRankExpiresAtItsDeadlineInBothMotionModes() {
+        for (level in 1..52) for (reduced in listOf(false, true)) {
+            with(patrol(reduced, level)) {
+                val start = if (reduced) 0L else Phase.ARRIVAL.duration
+                step(start, reduced)
+                val duration = maxOf(20_000L, 25_000L - 100L * (level - 1))
+                assertEquals(duration, deadline)
+                step(start + duration - 1, reduced)
+                assertEquals(Phase.AIM, phase)
+                step(start + duration, reduced)
+                assertEquals(Phase.RETRY, phase)
+                assertEquals(2, shield)
+            }
+        }
+    }
+
     @Test fun expiryCancelsReleaseAndRetryHasFullTime() = with(engine) {
-        for (grade in 0..5) assertEquals(25_000L, approachDuration(grade))
         step(24_999)
         down(1, 1)
         step(25_000)

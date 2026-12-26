@@ -11,14 +11,20 @@ enum class Op(val symbol: String) {
     }
 }
 
-data class Problem(val a: Int, val op: Op, val b: Int, val choices: List<Int>) {
-    val answer get() = op.evaluate(a, b)
-    val prompt get() = "$a ${op.symbol} $b"
-}
-
 data class RankedProblem(val slot: PatrolMix.Slot, val expression: Expression, val choices: List<Int>) {
     val prompt get() = expression.prompt
     val answer get() = expression.answer
+    val steps = expression.steps
+
+    fun display(solved: Boolean): String {
+        val value = if (solved) answer.toString() else "?"
+        return when {
+            expression is Equation || (expression is Power && expression.task == PowerTask.EXPONENT) ->
+                "$prompt\nx = $value"
+            expression is Rate -> "${expression.distance} km in ${expression.hours} h\n$value km in 1 h"
+            else -> "$prompt = $value"
+        }
+    }
 }
 
 private fun operand(n: Int) = if (n < 0) "(−${-n})" else n.toString()

@@ -1,12 +1,11 @@
 package com.dirtyredz.astromath.game
 
-import com.dirtyredz.astromath.math.Op
-import com.dirtyredz.astromath.math.Problem
+import com.dirtyredz.astromath.math.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class RunEngineTest {
-    private val patrol = RunEngine(List(6) { Problem(3, Op.ADD, 4, listOf(8, 7, 5)) })
+    private val patrol = RunEngine(List(6) { RankedProblem(PatrolMix.forPatrol(0)[it], Arithmetic(3, Op.ADD, 4), listOf(8, 7, 5)) })
 
     @Test fun unansweredAndWrongAttemptsShareOneRetry() = with(patrol) {
         for (first in listOf(null, 8)) for (second in listOf(null, 5)) {

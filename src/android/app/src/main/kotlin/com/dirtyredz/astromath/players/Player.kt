@@ -1,5 +1,7 @@
 package com.dirtyredz.astromath.players
 
+import com.dirtyredz.astromath.game.RankCatalog
+import com.dirtyredz.astromath.game.RunEngine
 import java.util.UUID
 
 enum class Picture(val title: String) {
@@ -11,6 +13,13 @@ data class Player(
     val picture: Picture,
     val cadet: Cadet = Cadet(),
     val id: String = UUID.randomUUID().toString(),
+    val savedPatrols: Int = 0,
+    val historicalGrade: Int? = null,
 ) {
+    val completedQuestions = savedPatrols * RunEngine.QUESTION_COUNT
+    val rank = RankCatalog.earned(completedQuestions)
+    val gradeLabel = if (rank.grade == 0) "Kindergarten" else "Grade ${rank.grade}"
+    val rankQuestions = minOf(completedQuestions - rank.entry, RankCatalog.QUESTIONS_PER_RANK)
+    val ladderComplete = completedQuestions >= RankCatalog.completion
     val identity get() = "$nickname · ${picture.title}"
 }

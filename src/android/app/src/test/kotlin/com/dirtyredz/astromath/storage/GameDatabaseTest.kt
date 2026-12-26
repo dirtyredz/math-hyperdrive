@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.dirtyredz.astromath.cockpit.CockpitEngine
 import com.dirtyredz.astromath.cockpit.Phase
+import com.dirtyredz.astromath.math.PatrolMix
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.*
 import kotlinx.coroutines.CoroutineScope
@@ -51,7 +52,9 @@ class GameDatabaseTest {
         legacyPreferences()
         val edited = GameDatabase(context).use { db ->
             val guest = db.load()!!.pilots.single()
-            assertEquals(Cadet(5, 2, 3, 0, 5), guest.cadet)
+            assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
+            assertEquals(5, guest.historicalGrade)
+            assertEquals("Cadet I", guest.rank.title)
             assertEquals(DeviceSettings(true, true), db.settings())
             db.save(guest.copy(cadet = Cadet()))!!.active
         }
@@ -66,17 +69,59 @@ class GameDatabaseTest {
         legacyDatabase {}
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active
-            assertEquals(Cadet(5, 2, 3, 0, 5), guest.cadet)
+            assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
+            assertEquals(5, guest.historicalGrade)
+            assertEquals("Cadet I", guest.rank.title)
             assertEquals(2, db.readableDatabase.version)
-            listOf(0, 72, 48, 30, 50, 60).forEachIndexed { grade, points ->
-                val session = db.save(guest.copy(cadet = guest.cadet.copy(grade = grade)))!!
-                assertEquals(mapOf(guest.id to points), session.records)
-                assertEquals(minOf(60, points / 10 * 10), session.best(guest))
+            val history = listOf(0, 72, 48, 30, 50, 60).mapIndexed { grade, points ->
+                HistoricalBest(guest.id, grade, points)
             }
+            assertEquals(history, db.load()!!.history)
+            assertTrue(db.load()!!.records.isEmpty())
             assertEquals(0, db.readableDatabase.countRows("receipt"))
-            val pilot = guest.copy(cadet = guest.cadet.copy(grade = 1))
-            assertEquals(72, db.complete(RunCommit(PatrolLaunch(pilot), 60))!!.best)
-            assertEquals(72, db.save(pilot)!!.records[pilot.id])
+            val result = db.complete(RunCommit(PatrolLaunch(guest), 40))!!
+            assertEquals(40, result.best)
+            assertEquals(history, result.session.history)
+            assertEquals(6, result.session.active.completedQuestions)
+        }
+    }
+
+    @Test fun populatedV2KeepsHistoricalGradesAndReceiptsAcrossRankedPlay() {
+        legacyPreferences()
+        GameDatabase(context).use { db ->
+            val sql = db.writableDatabase
+            sql.execSQL("INSERT INTO pilot VALUES('moon','Guest','MOON',3,1,2,3,4)")
+            sql.execSQL("UPDATE selection SET pilot='moon'")
+            sql.execSQL("INSERT INTO best SELECT id,grade,'sum-patrol','six',1,48 FROM pilot")
+            sql.execSQL("INSERT INTO receipt SELECT id,id,grade,'sum-patrol','six',1,48,1,48 FROM pilot")
+        }
+        GameDatabase(context).use { db ->
+            val loaded = db.load()!!
+            assertEquals(2, db.readableDatabase.version)
+            assertEquals(listOf(5, 3), loaded.pilots.map { it.historicalGrade })
+            assertTrue(loaded.pilots.all { it.completedQuestions == 0 && it.rank.title == "Cadet I" })
+            assertEquals(Player("Guest", Picture.MOON, Cadet(1, 2, 3, 4), "moon", historicalGrade = 3), loaded.active)
+            assertTrue(loaded.records.isEmpty())
+            assertEquals(2, loaded.history.size)
+            assertTrue(loaded.history.all { it.points == 48 })
+            assertEquals(DeviceSettings(true, true), db.settings())
+            db.complete(RunCommit(PatrolLaunch(loaded.active), 40))
+            db.save(loaded.active.copy(nickname = "Rio", historicalGrade = 0))
+        }
+        GameDatabase(context).use { db ->
+            val restored = db.load()!!
+            assertEquals("Rio", restored.active.nickname)
+            assertEquals(3, restored.active.historicalGrade)
+            assertEquals(listOf(0, 6), restored.pilots.map { it.completedQuestions })
+            assertEquals(40, restored.best(restored.active))
+            assertEquals(2, db.readableDatabase.countRows("receipt WHERE rules=1 AND points=48"))
+        }
+    }
+
+    @Test fun missingReceiptsCannotSilentlyResetProgress() {
+        GameDatabase(context).use { db ->
+            db.writableDatabase.execSQL("DROP TABLE receipt")
+            assertNull(db.load())
         }
     }
 
@@ -88,7 +133,7 @@ class GameDatabaseTest {
             assertEquals(6, it.countRows("best"))
             it.execSQL("DROP TABLE receipt")
         }
-        GameDatabase(context).use { assertEquals(72, it.load()!!.records.values.single()) }
+        GameDatabase(context).use { assertEquals(72, it.load()!!.history.single { score -> score.grade == 1 }.points) }
     }
 
     @Test fun sameNamesAndPicturesRemainIndependentAcrossRestartAndRename() {
@@ -104,20 +149,21 @@ class GameDatabaseTest {
             db.save(second)
             db.complete(RunCommit(PatrolLaunch(second), 30))
             db.complete(pending)
-            assertEquals(second, db.load()!!.active)
+            assertEquals(second.copy(savedPatrols = 1), db.load()!!.active)
             assertEquals(mapOf(first.id to 50, second.id to 30), db.load()!!.records)
             assertEquals("Maya #1", db.load()!!.displayName(first))
-            assertEquals(first, db.select(first.id)!!.active)
+            assertEquals(first.copy(savedPatrols = 1), db.select(first.id)!!.active)
             assertEquals("Maya #2", db.load()!!.displayName(second))
-            db.save(first.copy(nickname = "Rio", picture = Picture.ORBIT, cadet = Cadet(grade = 4)))
+            db.save(first.copy(nickname = "Rio", picture = Picture.ORBIT, savedPatrols = 99, historicalGrade = 4))
         }
         GameDatabase(context).use { db ->
             val session = db.load()!!
             assertEquals(3, session.pilots.size)
             assertEquals(first.id, session.active.id)
             assertEquals("Rio · Orbit", session.active.identity)
-            assertTrue(session.records.isEmpty())
-            assertEquals(second, db.select(second.id)!!.active)
+            assertEquals(1, session.active.savedPatrols)
+            assertNull(session.active.historicalGrade)
+            assertEquals(second.copy(savedPatrols = 1), db.select(second.id)!!.active)
             assertEquals(DeviceSettings(true, true), db.settings())
             assertEquals(mapOf(first.id to 50, second.id to 30), db.load()!!.records)
         }
@@ -131,14 +177,14 @@ class GameDatabaseTest {
             val vm = GameViewModel(db, { clock }, Dispatchers.Unconfined, CoroutineScope(Dispatchers.Unconfined))
             vm.visibility(true)
             val guest = vm.player
-            val other = Player(guest.nickname, Picture.MOON, Cadet(grade = 5))
+            val other = Player(guest.nickname, Picture.MOON)
             vm.navigate(Screen.PILOTS)
             vm.navigate(Screen.ADD)
             vm.savePilot(other)
             assertNull(vm.best)
             vm.navigate(Screen.PILOTS)
             vm.select(guest, false)
-            assertEquals(60, vm.best)
+            assertNull(vm.best)
             vm.navigate(Screen.PILOTS)
             vm.select(other, true)
             assertEquals(Screen.FLIGHT, vm.screen)
@@ -167,7 +213,7 @@ class GameDatabaseTest {
             assertEquals(Screen.RESULTS, vm.screen)
             assertEquals(other, vm.result.receipt.launch.player)
             assertEquals(50, vm.best)
-            assertEquals(60, vm.session.best(guest))
+            assertNull(vm.session.best(guest))
             vm.start()
             vm.pause()
             vm.hub()
@@ -177,7 +223,79 @@ class GameDatabaseTest {
             val restored = db.load()!!
             assertEquals(Picture.MOON, restored.active.picture)
             assertEquals(50, restored.best(restored.active))
-            assertEquals(60, restored.best(restored.pilots.single { it.picture == Picture.SHIP }))
+            assertEquals(1, restored.active.savedPatrols)
+            assertEquals(0, restored.pilots.single { it.picture == Picture.SHIP }.savedPatrols)
+            assertEquals(60, restored.history.single { it.grade == 5 }.points)
+        }
+    }
+
+    @Test fun sixSavesPromoteRegardlessOfScoreAndOnlyForTheFlyingPilot() {
+        GameDatabase(context).use { db ->
+            var pilot = db.load()!!.active
+            val other = db.save(Player("Rio", Picture.MOON))!!.active
+            repeat(6) { index ->
+                val result = db.complete(RunCommit(PatrolLaunch(pilot), if (index == 0) 60 else 40))!!
+                assertEquals(other, result.session.active)
+                pilot = result.session.pilots.single { it.id == pilot.id }
+                assertEquals((index + 1) * 6, pilot.completedQuestions)
+                assertEquals(if (index < 5) "Cadet I" else "Cadet II", pilot.rank.title)
+            }
+            assertEquals(60, db.select(pilot.id)!!.best(pilot))
+        }
+    }
+
+    @Test fun all312PatrolsThroughReplayThenPracticeAndOfflineReopen() {
+        GameDatabase(context).use { db ->
+            db.configure(DeviceSettings(muted = true, reduced = true))
+            var clock = 0L
+            val vm = GameViewModel(db, { clock }, Dispatchers.Unconfined, CoroutineScope(Dispatchers.Unconfined))
+            vm.visibility(true)
+            var promotion: RunCommit? = null
+            for (saved in 0..312) {
+                val level = minOf(52, saved / 6 + 1)
+                assertEquals(saved * 6, vm.player.completedQuestions)
+                assertEquals(level, vm.player.rank.level)
+                assertEquals(minOf(12, saved / 24), vm.player.rank.grade)
+                assertEquals(saved >= 312, vm.player.ladderComplete)
+                vm.start()
+                assertEquals(maxOf(20_000L, 25_000L - 100L * (level - 1)), vm.flight.deadline)
+                val slots = PatrolMix.forPatrol(saved)
+                repeat(6) { index ->
+                    assertEquals(Phase.AIM, vm.phase)
+                    val question = vm.flight.run.current
+                    assertEquals(slots[index], question.slot)
+                    vm.update { down(1, question.choices.indexOf(question.answer)); up(1) }
+                    clock += Phase.HIT.duration
+                    vm.update()
+                    if (vm.phase == Phase.JUMP) {
+                        clock += Phase.JUMP.duration
+                        vm.update()
+                    }
+                }
+                assertEquals(Screen.RESULTS, vm.screen)
+                val result = vm.result
+                assertEquals(2, result.receipt.launch.rules)
+                assertEquals(60, result.best)
+                assertEquals(result.after, vm.player)
+                val count = saved + 1
+                assertEquals(count < 312 && count % 6 == 0, result.promoted)
+                assertEquals(count < 312 && count % 24 == 0, result.gradeChanged)
+                assertEquals(count == 312, result.finishedLadder)
+                assertEquals(if (count >= 312) 36 else count % 6 * 6, vm.player.rankQuestions)
+                if (result.gradeChanged) assertNull(vm.best) else assertEquals(60, vm.best)
+                if (count == 24) promotion = result.receipt
+            }
+            val retry = db.complete(checkNotNull(promotion))!!
+            assertTrue(retry.gradeChanged)
+            assertEquals(144, retry.after.completedQuestions)
+            assertEquals(313, retry.session.active.savedPatrols)
+            assertEquals(13, db.readableDatabase.countRows("best WHERE rules=2"))
+        }
+        GameDatabase(context).use { db ->
+            val pilot = db.load()!!.active
+            assertEquals("Fleet Admiral IV", pilot.rank.title)
+            assertEquals(1878, pilot.completedQuestions)
+            assertTrue(pilot.ladderComplete)
         }
     }
 
@@ -197,11 +315,15 @@ class GameDatabaseTest {
             assertEquals(result, db.complete(run))
             assertNull(db.complete(run.copy(score = 60)))
             assertEquals(1, sql.countRows("receipt"))
-            assertFalse(db.complete(RunCommit(PatrolLaunch(guest), 20))!!.improved)
+            assertNull(db.complete(RunCommit(PatrolLaunch(guest), 20)))
+            assertNull(db.complete(run.copy(launch = PatrolLaunch(result.after, run.launch.id))))
+            assertFalse(db.complete(RunCommit(PatrolLaunch(result.after), 20))!!.improved)
             assertEquals(2, sql.countRows("receipt"))
             assertEquals(40, db.load()!!.best(guest))
-            db.complete(RunCommit(PatrolLaunch(guest), 60))
-            assertEquals(result, db.complete(run))
+            db.complete(RunCommit(PatrolLaunch(db.load()!!.active), 60))
+            val duplicate = db.complete(run)!!
+            assertEquals(result.copy(session = duplicate.session), duplicate)
+            assertEquals(3, duplicate.session.active.savedPatrols)
             assertEquals(60, db.load()!!.best(guest))
         }
     }

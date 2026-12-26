@@ -1,10 +1,10 @@
 package com.dirtyredz.astromath.game
 
-import com.dirtyredz.astromath.math.Problem
+import com.dirtyredz.astromath.math.RankedProblem
 
 enum class Attempt { FIRST, RETRY, REVEAL, CORRECTED }
 
-class RunEngine(private val questions: List<Problem>) {
+class RunEngine(private val questions: List<RankedProblem>) {
     companion object {
         const val QUESTION_COUNT = 6
         const val HIT_POINTS = 10

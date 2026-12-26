@@ -34,7 +34,7 @@ fun ShipHub(vm: GameViewModel) {
             }
         }
         TempoLayer(height, center, scale, vm.foreground, vm.settings.reduced)
-        ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.cadet.level) { vm.navigate(Screen.PILOTS) }
+        ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
         PilotButton(deck + 129, "PLAY  ▶", primary = true, description = "Play Sum Patrol", action = vm::start)
         PilotButton(deck + 211, "Locker", 24f, 176f) { vm.navigate(Screen.LOCKER) }
         PilotButton(deck + 211, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }

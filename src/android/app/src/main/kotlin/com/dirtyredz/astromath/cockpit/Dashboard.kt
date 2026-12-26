@@ -5,7 +5,7 @@ import android.graphics.Typeface
 import android.util.SparseArray
 import com.dirtyredz.astromath.cockpit.jump.Jump
 import com.dirtyredz.astromath.game.RunEngine
-import com.dirtyredz.astromath.math.Problem
+import com.dirtyredz.astromath.math.RankedProblem
 
 internal val CockpitEngine.impact get() =
     (phase == Phase.RETRY || phase == Phase.REVEAL || phase == Phase.GAME_OVER) &&
@@ -17,18 +17,17 @@ internal fun CockpitEngine.wave() = waves[run.index]
 
 internal class DashboardText {
     private val numbers = SparseArray<String>()
-    private var question: Problem? = null
+    private var question: RankedProblem? = null
     private var answered = false
     private var equation = ""
 
     fun number(value: Int): String = numbers[value] ?: value.toString().also { numbers.put(value, it) }
 
-    fun prompt(problem: Problem, solved: Boolean): String {
+    fun prompt(problem: RankedProblem, solved: Boolean): String {
         if (problem !== question || answered != solved) {
             question = problem
             answered = solved
-            val answer = if (solved) number(problem.answer) else "?"
-            equation = "${problem.prompt} = $answer"
+            equation = problem.display(solved)
         }
         return equation
     }

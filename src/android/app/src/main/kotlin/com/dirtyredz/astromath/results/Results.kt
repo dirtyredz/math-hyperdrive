@@ -16,7 +16,7 @@ fun Results(vm: GameViewModel) {
     val player = result.receipt.launch.player
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
     val best = if (result.improved) "New personal best!" else "Personal best  ${displayBest(result.best)} / ${RunEngine.MAX_SCORE}"
-    val mission = mission(player.cadet)
+    val mission = mission(player)
     PilotSheet("Patrol complete!", "$mission. ${player.identity}, $score. $best") { y ->
         Illustration(place(0f, y, 412f, 428f), 428f) {
             label(mission, 206f, 81f, 17f, outline = true)
