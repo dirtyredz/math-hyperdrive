@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-26 - Locker settings and updates
+
+The [approved settings entry](mockups/settings/index.html) replaces the Locker switches.
+Keep Pause shortcuts so changing Sound or Motion never requires leaving a patrol.
+Updates follow the sibling apps' manual check and Android confirmation flow. The active
+release signer must match the pin because the predecessor key is public.
+
+The [rank screens](mockups/ranks/index.html) use the earned title in Locker and the
+level on Aurora's right tower. This supersedes the earlier grade counter.
+
 ## 2026-12-26 - Earned grades
 
 The [ranks decision](plans/astro-math-ranks.md#chosen-scope) supersedes Grade 1 starts,

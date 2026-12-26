@@ -21,6 +21,8 @@ src/android/      Gradle setup, catalog and wrapper
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
         hub/, players/, results/      ship and Tempo motion, pilot picker/editor, locker and debrief
+        hub/ShipHub.kt               active pilot and six-patrol rank meter
+        results/Results.kt           launch score and earned promotions
         math/, game/                 curriculum and run rules
         game/RankCatalog.kt          earned levels, grade titles and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
@@ -29,11 +31,13 @@ src/android/      Gradle setup, catalog and wrapper
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
         cockpit/PresentedFrame.kt    when the frame holding a draw finished rendering
-        cockpit/Dashboard.kt         live status, questions and counter text
+        cockpit/Dashboard.kt         live status, two-line prompts, score and level
         cockpit/Aurora.kt            round-four F canopy, raised display, towers and trim
         cockpit/AsteroidArt.kt       numbered ore, shots, fragments and shield impact
         cockpit/Miss.kt              missed shot path and incoming asteroid timing
         cockpit/jump/                passage, arrival timing and art
+        learning/CorrectionView.kt   dot examples and numbered worked steps
+        settings/SettingsScreen.kt   shared controls, version and manual update states
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
         session/                     ranked launches, promotion results and session refresh

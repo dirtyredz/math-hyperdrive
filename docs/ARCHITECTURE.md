@@ -2,9 +2,9 @@
 
 ## Offline Android client
 
-- MainActivity hosts MathApp. GameViewModel routes the hub, locker, flight, pause, save and results.
+- MainActivity hosts MathApp. GameViewModel routes the hub, locker, settings, flight, pause, save and results.
   The resumed lifecycle gates input, elapsed time and synthesized AudioTrack cues.
-  The Sound switch controls effects in both the locker and pause menu.
+  Settings and Pause share the device Sound and Motion preferences.
 - Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small
@@ -16,6 +16,8 @@
   for retries so questions and choices stay fixed.
 - ShipHub draws Tempo, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
+  The hub shows one meter segment per saved patrol in the current rank. After completion
+  the total replaces the meter. Results pairs the launch-grade score with the earned rank.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.
   The AIM clock holds until that view is on screen. PresentedFrame listens to the window's
@@ -33,6 +35,8 @@
   The remembered Art reuses paths, gradients and dashboard labels across draws.
   Canopy rails depend on deck height. The equation depends on the displayed problem
   and whether its answer is visible, including the incoming question during JUMP.
+  The right counter shows the launch level. Functions use a definition above the requested
+  value. Numbered corrections use the same expression as the solved display.
 - A correct shot freezes the field for the beam and fragments. The simultaneous bursts
   reveal the score. Between questions a 1,100 ms JUMP moves to the next planet,
   previews RunEngine.next at 710 ms and advances once at settlement. Continue after
@@ -64,14 +68,17 @@
 
 ## In-app updates
 
-The update classes in `settings/` have no screen yet, so the app makes no network request.
+Only Locker opens Settings. Back returns to Locker. SettingsScreen owns the check and
+download coroutines while on screen. Checking requires a tap. Install downloads a
+newer release. Leaving Settings cancels pending work.
 
 - ReleaseUpdater reads the latest GitHub release and accepts only `vX.Y.Z` tags with the exact
   APK and SHA256SUMS URLs. It follows HTTPS redirects to GitHub hosts only, limits sizes and
   checks the hash. Development builds never check or download.
 - PackageInspector reads both packages. An update needs the permanent release ID, a higher
   versionCode and the one active signer pinned from `releases/signing-certificate.json`.
-- UpdateInstaller asks for install permission, then hands the file to Android through a
+- SettingsScreen checks permission after verification and on return from Android settings.
+  In the foreground, UpdateInstaller hands the verified file to Android through a
   FileProvider limited to `cache/updates/`. Android asks the user to confirm.
 
 ## Android releases

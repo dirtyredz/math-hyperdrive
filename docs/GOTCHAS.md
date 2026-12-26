@@ -40,6 +40,9 @@
 - **Installed apps keep the repository name they were built with** -> release URLs must match it
   exactly -> rename the repository before the first updater release (dk-81950d0c). Change `repo` in
   `ReleaseUpdater.kt` and `releases/contract.mjs` together. packaging.test.mjs compares them.
+- A development build skips update requests. Validate the full install path with two
+  published signed releases. Granting install permission returns to Settings and still
+  requires Android's install confirmation. A cancelled installer leaves Install available.
 - **Android 9 and 10 return no signer for an APK file with `GET_SIGNING_CERTIFICATES` alone** ->
   every update would be refused -> keep `GET_SIGNATURES` in PackageInspector.
 - **`src/script-run/` is a verbatim template copy** -> local edits are lost on the next copy -> change the

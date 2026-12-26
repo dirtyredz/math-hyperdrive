@@ -6,16 +6,21 @@
   Sum Patrol, or tap Switch and then Fly beside another pilot.
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   customize appearance. Matching nicknames are allowed.
-  The locker shows the installed version beside the device settings.
+  In the locker, open **Settings & updates** to change Sound and Motion for all pilots,
+  see the installed version and code, or check for a newer signed release. Tap Install
+  to download it. If prompted, open Android settings, allow installs from this app,
+  return and confirm the update. A failed download offers Retry.
 - All pilots start at Cadet I in Kindergarten. Six saved patrols (36 questions)
   earn a rank regardless of score. Four ranks span each grade through Grade 12.
   Review questions appear first and fourth. The other slots gradually introduce
   new material, including rates, equations, functions and logarithms.
+  The hub meter fills once per saved patrol. Promotion results show the score for the
+  grade just played and the rank earned. Replay starts at the new level.
   Practice continues after all 52 ranks are complete at 1,872 questions.
 - Solve the equation on Aurora’s raised display. The left tower shows remaining shields.
-  The right tower shows score above the earned grade (K or 1–12). The windscreen
+  The right tower shows score above the earned level (1–52). The windscreen
   shows the question number and remaining active time in tenths of a second.
-  Tap one of three numbered asteroids within 20–25 active seconds depending on rank of settlement.
+  Tap one of three numbered asteroids within 20–25 active seconds from settlement, depending on rank.
   A correct shot splits one rock and its fragments destroy both others.
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
   as the next three asteroids rush into range.
@@ -31,7 +36,7 @@
 - View the saved result and personal best, replay in one tap or compare device bests
   for the same grade. Failed saves keep the pilot and score together for retry.
 - Customize hair style and colour, skin tone and emoji eyes.
-  The selected cadet and Tempo appear in the hub. The locker and pause menu
+  The selected cadet and Tempo appear in the hub. Settings and the pause menu
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.

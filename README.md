@@ -7,6 +7,11 @@ Test builds are under [Releases](https://github.com/dirtyredz/astro-math/release
 
 ## Installing updates
 
+Once your signed build has **Locker → Settings & updates**, tap **Check for update**,
+then **Install** if a newer release is available. If Android requests permission, allow
+installs from this app and return to confirm installation. Use the manual steps below
+to get the first build with Settings or if the check is unavailable.
+
 Signed releases require Android 9 (API 28) or newer. Download `math-hyperdrive.apk` and
 `SHA256SUMS` from the official Releases page above. Compare the APK's SHA-256 with the
 listed value before installing. The old test signing key is public, so avoid mirrors.
