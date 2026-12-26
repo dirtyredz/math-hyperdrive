@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.*
+import com.dirtyredz.astromath.shop.*
 
 interface PlayerStore : AutoCloseable {
     fun settings(): DeviceSettings
@@ -14,6 +15,7 @@ interface PlayerStore : AutoCloseable {
     fun select(id: String): PlayerSession?
     fun save(player: Player): PlayerSession?
     fun complete(run: RunCommit): CommittedRun?
+    fun updateShop(pilot: String, item: Sidekick, action: ShopAction): PlayerSession?
 }
 
 internal fun readCadet(saved: Map<String, *>) = Cadet(
@@ -28,7 +30,7 @@ internal fun readSettings(saved: Map<String, *>) = DeviceSettings(
     reduced = saved["reduced"] == true,
 )
 
-class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", null, 2), PlayerStore {
+class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", null, 3), PlayerStore {
     private val prefs = context.getSharedPreferences("cadet", Context.MODE_PRIVATE)
 
     override fun settings() = readSettings(prefs.all)
@@ -41,6 +43,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
 
     override fun onCreate(db: SQLiteDatabase) {
         createProfiles(db)
+        db.createShop()
     }
 
     private fun createProfiles(db: SQLiteDatabase): Player {
@@ -64,12 +67,15 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion == 1 && newVersion == 2)
-        db.execSQL("ALTER TABLE best RENAME TO old_best")
-        val guest = createProfiles(db)
-        db.execSQL("INSERT INTO best SELECT ?, grade, ?, ?, ?, points FROM old_best",
-            arrayOf<Any>(guest.id, "sum-patrol", "six", 1))
-        db.execSQL("DROP TABLE old_best")
+        check(oldVersion in 1..2 && newVersion == 3)
+        if (oldVersion == 1) {
+            db.execSQL("ALTER TABLE best RENAME TO old_best")
+            val guest = createProfiles(db)
+            db.execSQL("INSERT INTO best SELECT ?, grade, ?, ?, ?, points FROM old_best",
+                arrayOf<Any>(guest.id, "sum-patrol", "six", 1))
+            db.execSQL("DROP TABLE old_best")
+        }
+        db.createShop()
     }
 
     private inline fun <T> transaction(block: SQLiteDatabase.() -> T): T? = try {
@@ -101,6 +107,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
 
     override fun save(player: Player) = transaction {
         writePilot(player)
+        ensureStarter(player.id)
         activate(player.id)
     }
 
@@ -126,6 +133,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
             }
         }
         val active = pilots.firstOrNull { it.id == selected } ?: throw SQLException("Missing pilot")
+        val shop = shop(selected)
         return try {
             val scores = mutableMapOf<String, Int>()
             val history = mutableListOf<HistoricalBest>()
@@ -138,12 +146,17 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
                     else scores[it.getString(0)] = it.getInt(2)
                 }
             }
-            PlayerSession(active, pilots, scores, history)
+            PlayerSession(active, pilots, scores, history, shop)
         } catch (error: SQLException) {
             if (requireRecords) throw error
             // A loaded pilot can still fly when only the leaderboard is unavailable.
-            PlayerSession(active, pilots, emptyMap())
+            PlayerSession(active, pilots, emptyMap(), shop = shop)
         }
+    }
+
+    override fun updateShop(pilot: String, item: Sidekick, action: ShopAction) = transaction {
+        applyShopAction(pilot, item, action)
+        session()
     }
 
     override fun complete(run: RunCommit) = transaction {

@@ -3,6 +3,7 @@ package com.dirtyredz.astromath.session
 import com.dirtyredz.astromath.cockpit.Phase
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
+import com.dirtyredz.astromath.shop.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Assert.*
@@ -39,6 +40,7 @@ class GameViewModelTest {
             profile = profile.copy(savedPatrols = profile.savedPatrols + 1)
             return CommittedRun(run, best, best > previous, checkNotNull(load()))
         }
+        override fun updateShop(pilot: String, item: Sidekick, action: ShopAction): PlayerSession? = null
         override fun close() = Unit
     }
 
