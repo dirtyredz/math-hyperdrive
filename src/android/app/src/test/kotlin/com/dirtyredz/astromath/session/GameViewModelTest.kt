@@ -266,6 +266,7 @@ class GameViewModelTest {
         vm.visibility(true)
         vm.update { up(2) }
         assertEquals(Phase.AIM, vm.phase)
+        vm.aimDrawn()
         vm.update { down(3, q.choices.indexOf(q.answer)) }
         time++
         vm.update { up(3) }
