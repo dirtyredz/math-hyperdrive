@@ -23,6 +23,9 @@
   Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors
   both beams to the raised housing and keeps the correction action above it.
   Stars, trails and planets share resumed flight time across misses, teaching and retries.
+  The remembered Art reuses paths, gradients and dashboard labels across draws.
+  Canopy rails depend on deck height. The equation depends on the displayed problem
+  and whether its answer is visible, including the incoming question during JUMP.
 - A correct shot freezes the field for the beam and fragments. The simultaneous bursts
   reveal the score. Between questions a 1,100 ms JUMP moves to the next planet,
   previews RunEngine.next at 710 ms and advances once at settlement. Continue after

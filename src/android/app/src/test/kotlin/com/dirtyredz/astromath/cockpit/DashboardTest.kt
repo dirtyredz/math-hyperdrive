@@ -100,10 +100,18 @@ class DashboardTest {
         val initial = pixels.copyOf()
         draw { flightView(engine, false, views.last(), 5) }
         assertFalse(initial.contentEquals(pixels))
-        println("Aurora pixels ${initial.contentHashCode()} ${pixels.contentHashCode()}")
+        // Native SDK 35 AIM frames captured before caching the Aurora draw path.
+        assertEquals(-185515632, initial.contentHashCode())
+        assertEquals(-2054381529, pixels.contentHashCode())
         draw { flightView(engine, false, views.first(), 5) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())
+        val q = engine.run.current
+        val text = art.dashboardText
+        assertSame(text.prompt(q, false), text.prompt(q, false))
+        assertEquals("${q.prompt} = ${q.answer}", text.prompt(q, true))
+        val next = checkNotNull(engine.run.next)
+        assertEquals("${next.prompt} = ?", text.prompt(next, false))
     }
 
     @Test fun statusAndPauseHaveSeparateWindows() {

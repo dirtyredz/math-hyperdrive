@@ -9,11 +9,19 @@ internal const val AURORA = -0x9d0014
 // SVG gradients run vertically from the top to the bottom of each shape.
 private class Finish(vararg rgb: Int) {
     private val colors = rgb.map { it or -0x1000000 }.toIntArray()
-    private val shaders = mutableMapOf<Pair<Float, Float>, Shader>()
+    private class Band(val y: Float, val height: Float, val shader: Shader)
+    private val bands = ArrayList<Band>()
 
-    operator fun invoke(y: Float, height: Float) = shaders.getOrPut(y to height) {
-        LinearGradient(0f, y, 0f, y + height, colors, null, Shader.TileMode.CLAMP)
+    operator fun invoke(y: Float, height: Float): Shader {
+        for (i in bands.indices) {
+            val band = bands[i]
+            if (band.y == y && band.height == height) return band.shader
+        }
+        return create(y, height).also { bands.add(Band(y, height, it)) }
     }
+
+    fun create(y: Float, height: Float) =
+        LinearGradient(0f, y, 0f, y + height, colors, null, Shader.TileMode.CLAMP)
 }
 
 private val enamel = Finish(0xecfaff, 0x9ebfff, 0x587ad3, 0x364f9d, 0x213265)
@@ -27,7 +35,7 @@ private fun Art.panel(x: Float, y: Float, w: Float, h: Float, r: Float, finish: 
     c.drawRoundRect(x, y, x + w, y + h, r, r, brush(ICE, shader = finish(y, h)))
 }
 
-private fun Art.lift(draw: Art.() -> Unit) {
+private inline fun Art.lift(draw: Art.() -> Unit) {
     val paint = brush(ICE)
     paint.setShadowLayer(5f, 0f, 6f, 0xbf000923.toInt())
     draw()
@@ -41,19 +49,28 @@ private fun Art.lit(data: String, stroke: Float = 0f) {
     paint.clearShadowLayer()
 }
 
-internal fun Art.windowFrame(y: Float) = mirror {
+internal class WindowFrame(val y: Float) {
     val rail = "M-6 ${y + 20}V-10H206V25H113Q47 25 24 93Q13 125 13 170V${y - 173}" +
         "Q13 ${y - 107} 85 ${y + 53}H-6Z"
-    path(rail, ICE, shader = body(-10f, y + 63))
-    path(rail, NAVY, 6f)
-    path("M102 20Q10 31 9 159V${y - 173}Q9 ${y - 103} 73 ${y + 44}", ICE, 4f, cap(20f, y + 24))
-    path("M9 93Q25 32 76 20", AURORA, 3f)
-    group(0f, y) {
-        val brace = "M0 -132Q9 -83 83 38L45 91L0 -1Z"
-        path(brace, ICE, shader = enamel(-132f, 223f))
-        path(brace, NAVY, 3f)
-        path("M1 -96L55 19", NAVY, 10f)
-        lit("M6 -85L39 -15", 3f)
+    val highlight = "M102 20Q10 31 9 159V${y - 173}Q9 ${y - 103} 73 ${y + 44}"
+    val shell = body.create(-10f, y + 63)
+    val trim = cap.create(20f, y + 24)
+}
+
+internal fun Art.windowFrame(y: Float) {
+    val frame = window?.takeIf { it.y == y } ?: WindowFrame(y).also { window = it }
+    mirror {
+        path(frame.rail, ICE, shader = frame.shell)
+        path(frame.rail, NAVY, 6f)
+        path(frame.highlight, ICE, 4f, frame.trim)
+        path("M9 93Q25 32 76 20", AURORA, 3f)
+        group(0f, y) {
+            val brace = "M0 -132Q9 -83 83 38L45 91L0 -1Z"
+            path(brace, ICE, shader = enamel(-132f, 223f))
+            path(brace, NAVY, 3f)
+            path("M1 -96L55 19", NAVY, 10f)
+            lit("M6 -85L39 -15", 3f)
+        }
     }
 }
 
@@ -81,6 +98,10 @@ private fun Art.dial() = group(39f, 270f) {
     dot(0f, -4f, 3f, ICE)
 }
 
+private val vents = Array(3) { "M0 ${312 + 11 * it}l72 23" }
+private val slats = Array(5) { "M102 ${255 + it * 9}h${57 + it * 3}" }
+private val slots = Array(3) { "M${98 - it * 5} ${322 + it * 10}h69" }
+
 internal fun Art.wings(shields: Int) {
     path("M0 64L104 31H308L412 64V350H0Z", NAVY)
     mirror {
@@ -92,7 +113,7 @@ internal fun Art.wings(shields: Int) {
         path(rim, NAVY, 3f)
         path("M-5 191L106 239L84 360H-5Z", ICE, shader = body(191f, 169f))
         dial()
-        repeat(3) { path("M0 ${312 + 11 * it}l72 23", NAVY, 6f) }
+        for (vent in vents) path(vent, NAVY, 6f)
         val shoulder = "M13 64Q14 47 33 28Q47 11 65 23L98 60L89 200L56 230Q13 224 12 206Z"
         path(shoulder, ICE, shader = body(18f, 212f))
         path(shoulder, NAVY, 2f)
@@ -153,7 +174,7 @@ internal fun Art.grille() {
     panel(87f, 242f, 238f, 62f, 22f, edge)
     box(90f, 245f, 232f, 56f, 19f, NAVY)
     mirror {
-        repeat(5) { path("M102 ${255 + it * 9}h${57 + it * 3}", 0xff6785cc.toInt(), 4f) }
+        for (slat in slats) path(slat, 0xff6785cc.toInt(), 4f)
     }
     val badge = "M151 242H261L238 306H174Z"
     path(badge, ICE, shader = enamel(242f, 64f))
@@ -164,7 +185,7 @@ internal fun Art.grille() {
         path("M58 360L80 321Q85 310 107 310H305Q327 310 332 321L354 360Z",
             ICE, shader = enamel(310f, 50f))
     }
-    mirror { repeat(3) { path("M${98 - it * 5} ${322 + it * 10}h69", NAVY, 5f) } }
+    mirror { for (slot in slots) path(slot, NAVY, 5f) }
     path("M164 311H248L235 355H177Z", ICE, shader = body(311f, 44f))
     lit("M206 318L225 340L206 332L187 340Z")
 }

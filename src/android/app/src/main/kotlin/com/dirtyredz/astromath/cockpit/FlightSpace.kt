@@ -23,10 +23,12 @@ private val sunset by lazy { flightGradient(-62f, -62f, 124f, 124f, 0xfff4ad, 0x
 private val sea by lazy { flightGradient(-86f, -86f, 172f, 172f, 0xafffff, 0x1993c1, 0x332478) }
 private val jade by lazy { flightGradient(-75f, -75f, 150f, 150f, 0xffefa0, 0x27d899, 0x183982) }
 
+private val rays = Array(21) { "M-3 -37L0 -${55 + it * 37 % 65}L4 -39Z" }
+
 internal fun Art.flightBurst(color: Int, opacity: Float) {
-    repeat(21) { i ->
+    repeat(rays.size) { i ->
         group(0f, 0f, angle = i * 17f) {
-            path("M-3 -37L0 -${55 + i * 37 % 65}L4 -39Z", faded(if (i % 2 == 0) ICE else color, opacity))
+            path(rays[i], faded(if (i % 2 == 0) ICE else color, opacity))
         }
     }
     repeat(9) { i ->

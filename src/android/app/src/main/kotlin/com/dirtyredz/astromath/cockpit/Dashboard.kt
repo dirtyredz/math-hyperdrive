@@ -1,14 +1,51 @@
 package com.dirtyredz.astromath.cockpit
 
+import android.graphics.Paint
 import android.graphics.Typeface
+import android.util.SparseArray
 import com.dirtyredz.astromath.cockpit.jump.Jump
 import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.math.Problem
 
 internal val CockpitEngine.impact get() =
     (phase == Phase.RETRY || phase == Phase.REVEAL || phase == Phase.GAME_OVER) &&
         age < CockpitEngine.IMPACT_MS
 
-internal fun CockpitEngine.wave() = "${run.index + 1} / ${RunEngine.QUESTION_COUNT}"
+private val waves = Array(RunEngine.QUESTION_COUNT) { "${it + 1} / ${RunEngine.QUESTION_COUNT}" }
+
+internal fun CockpitEngine.wave() = waves[run.index]
+
+internal class DashboardText {
+    private val numbers = SparseArray<String>()
+    private var question: Problem? = null
+    private var answered = false
+    private var equation = ""
+
+    fun number(value: Int): String = numbers[value] ?: value.toString().also { numbers.put(value, it) }
+
+    fun prompt(problem: Problem, solved: Boolean): String {
+        if (problem !== question || answered != solved) {
+            question = problem
+            answered = solved
+            val answer = if (solved) number(problem.answer) else "?"
+            equation = "${problem.prompt} = $answer"
+        }
+        return equation
+    }
+
+    private class Fit(val size: Float, val width: Float, val fitted: Float)
+    private val fits = HashMap<String, Fit>()
+
+    fun fit(paint: Paint, text: String, size: Float, width: Float): Float {
+        val cached = fits[text]
+        if (cached != null && cached.size == size && cached.width == width) return cached.fitted
+        paint.textSize = size
+        val measured = paint.measureText(text)
+        val fitted = if (measured > width) size * (width / measured) else size
+        fits[text] = Fit(size, width, fitted)
+        return fitted
+    }
+}
 
 internal fun CockpitEngine.status() = when {
     phase == Phase.AIM -> {
@@ -30,9 +67,7 @@ private fun Art.word(text: String, x: Float, baseline: Float, size: Float, color
     val paint = brush(color)
     val previous = paint.typeface
     paint.typeface = instrumentFont
-    paint.textSize = size
-    val measured = paint.measureText(text)
-    if (measured > width) paint.textSize *= width / measured
+    paint.textSize = dashboardText.fit(paint, text, size, width)
     c.drawText(text, x, baseline, paint)
     paint.typeface = previous
 }
@@ -73,13 +108,12 @@ internal fun Art.console(view: FlightGeometry, prompt: String, solved: Boolean,
         word(title, 0f, -9f, 14f, 0xffc7e3ff.toInt(), 50f)
         word(value, 0f, 19f, size, color, 52f)
     }
-    row(99f, "SCORE", score.toString(), 23f, 0xffffdc66.toInt())
-    row(171f, "LEVEL", if (grade == 0) "K" else grade.toString(), 30f, ICE)
+    row(99f, "SCORE", dashboardText.number(score), 23f, 0xffffdc66.toInt())
+    row(171f, "LEVEL", if (grade == 0) "K" else dashboardText.number(grade), 30f, ICE)
 }
 
 internal fun Art.dashboard(f: CockpitEngine, view: FlightGeometry, grade: Int, jump: Jump) {
     val question = if (jump.incoming) checkNotNull(f.run.next) else f.run.current
     val solved = f.teaching || f.chain() == Chain.CLEAR || (f.phase == Phase.JUMP && !jump.incoming)
-    val answer = if (solved) question.answer.toString() else "?"
-    console(view, "${question.prompt} = $answer", solved, f.displayScore, f.shield, grade)
+    console(view, dashboardText.prompt(question, solved), solved, f.displayScore, f.shield, grade)
 }

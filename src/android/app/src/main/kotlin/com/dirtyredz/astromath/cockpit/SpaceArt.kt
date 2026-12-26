@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.cockpit
 
 import android.graphics.*
+import android.util.SparseArray
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,7 +43,22 @@ class Art {
         strokeCap = Paint.Cap.ROUND
     }
     private val paths = mutableMapOf<String, Path>()
-    private val gradients = mutableMapOf<List<Int>, Shader>()
+    private val glows = SparseArray<Shader>()
+    private class Gradient(val y: Int, val h: Int, val top: Int, val bottom: Int, val shader: Shader)
+    private val gradients = ArrayList<Gradient>()
+    internal var window: WindowFrame? = null
+    internal val dashboardText by lazy { DashboardText() }
+
+    private fun gradient(y: Float, h: Float, top: Int, bottom: Int): Shader {
+        for (i in gradients.indices) {
+            val g = gradients[i]
+            if (g.y == y.toInt() && g.h == h.toInt() && g.top == top && g.bottom == bottom) return g.shader
+        }
+        val shader = LinearGradient(0f, y, 0f, y + h, top, bottom, Shader.TileMode.CLAMP)
+        gradients.add(Gradient(y.toInt(), h.toInt(), top, bottom, shader))
+        return shader
+    }
+
     private var target: Canvas? = null
     val c get() = checkNotNull(target)
 
@@ -60,7 +76,7 @@ class Art {
         return paint
     }
 
-    fun group(x: Float, y: Float, scale: Float = 1f, angle: Float = 0f, body: Art.() -> Unit) {
+    inline fun group(x: Float, y: Float, scale: Float = 1f, angle: Float = 0f, body: Art.() -> Unit) {
         c.save()
         c.translate(x, y)
         c.rotate(angle)
@@ -69,7 +85,7 @@ class Art {
         c.restore()
     }
 
-    fun mirror(body: Art.() -> Unit) {
+    inline fun mirror(body: Art.() -> Unit) {
         body()
         c.save()
         c.translate(412f, 0f)
@@ -87,17 +103,14 @@ class Art {
         c.drawCircle(x, y, r, brush(color, stroke))
 
     fun glow(x: Float, y: Float, radius: Float, color: Int) = group(x, y, radius) {
-        val shader = gradients.getOrPut(listOf(color)) {
-            RadialGradient(0f, 0f, 1f, color, color and 0xffffff, Shader.TileMode.CLAMP)
-        }
+        val shader = glows[color] ?: RadialGradient(0f, 0f, 1f, color, color and 0xffffff, Shader.TileMode.CLAMP)
+            .also { glows.put(color, it) }
         c.drawCircle(0f, 0f, 1f, brush(ICE, shader = shader))
     }
 
     fun box(x: Float, y: Float, w: Float, h: Float, r: Float, color: Int,
             edge: Int = 0, line: Float = 3f, bottom: Int = color) {
-        val shader = if (color == bottom) null else gradients.getOrPut(
-            listOf(y.toInt(), h.toInt(), color, bottom)
-        ) { LinearGradient(0f, y, 0f, y + h, color, bottom, Shader.TileMode.CLAMP) }
+        val shader = if (color == bottom) null else gradient(y, h, color, bottom)
         c.drawRoundRect(x, y, x + w, y + h, r, r, brush(color, shader = shader))
         if (edge != 0) c.drawRoundRect(x, y, x + w, y + h, r, r, brush(edge, line))
     }

@@ -21,7 +21,7 @@ private fun Art.ore() {
 
 internal fun Art.numbered(pos: Asteroid, number: Int) = group(pos.x, pos.y, pos.scale) {
     group(0f, 0f, angle = pos.tilt) { ore() }
-    val text = number.toString()
+    val text = dashboardText.number(number)
     label(text, 0f, -1f, if (text.length > 2) 31f else 39f, ICE, 75f)
 }
 
