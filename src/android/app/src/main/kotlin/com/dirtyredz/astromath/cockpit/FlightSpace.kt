@@ -4,6 +4,9 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import com.dirtyredz.astromath.cockpit.jump.Jump
 import com.dirtyredz.astromath.cockpit.jump.rush
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 internal const val CORAL = -0x7892
 internal const val TRIM = -0xad9560
@@ -94,7 +97,15 @@ private fun Art.dust(view: FlightGeometry, scale: Float, opacity: Float) {
     }
 }
 
-internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump) {
+internal data class SkyDrift(val x: Float, val y: Float)
+
+internal fun CockpitEngine.skyDrift(reduced: Boolean): SkyDrift {
+    if (reduced) return SkyDrift(0f, 0f)
+    val angle = elapsed * (2 * PI / 12_000)
+    return SkyDrift(18f * sin(angle).toFloat(), 12f * cos(angle).toFloat())
+}
+
+internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump, drift: SkyDrift) {
     group(0f, 0f) {
         c.scale(412f, view.height)
         c.drawRect(0f, 0f, 1f, 1f, brush(ICE, shader = dusk))
@@ -102,10 +113,14 @@ internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump) {
     glow(280f, view.focus, 220f, 0xff00ebff.toInt())
     glow(0f, view.focus + 220, 245f, 0xff743cff.toInt())
     val blend = ((jump.travel - .65f) / .35f).coerceIn(0f, 1f)
-    dust(view, jump.dust, 1f - blend)
-    dust(view, 1f, blend)
-    planet(index + 1, view, jump.far, jump.travel)
-    planet(index, view, jump.near, 1f - blend)
+    group(drift.x, drift.y) {
+        dust(view, jump.dust, 1f - blend)
+        dust(view, 1f, blend)
+    }
+    group(drift.x * .5f, drift.y * .5f) {
+        planet(index + 1, view, jump.far, jump.travel)
+        planet(index, view, jump.near, 1f - blend)
+    }
     rush(view, jump)
     mirror {
         val hull = "M0 0H105L37 41L9 121V${view.field - 72}L48 ${view.field + 28}H0Z"

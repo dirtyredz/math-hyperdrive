@@ -2,7 +2,9 @@
 
 This release is **v0.1.8 (code 9)**, not v0.1.7. The missed-shot fix and the version label (dk-e9befd93) ship
 first as v0.1.7. Baseline is the v0.1.7 SHA, not `a360f63`. The packaging assertion becomes `code > 8` and the
-signed upgrade test starts from v0.1.7. **Do not build until v0.1.7 is delivered.** All six owner asks are kept.
+signed upgrade test starts from v0.1.7. **Do not build until v0.1.7 is delivered.** All seven owner asks are kept.
+
+Ask 7 adds continuous star and planet drift on resumed flight time across all phases, including AIM and MISS, with no drift during Pause or with Motion OFF.
 
 | Item | Decision | Why |
 |---|---|---|
@@ -14,7 +16,7 @@ signed upgrade test starts from v0.1.7. **Do not build until v0.1.7 is delivered
 | Slow approach during AIM | keep | recorded owner-approved approach |
 | `ShotSequence.kt` move, `ShotArt.kt` extraction | cut | files are small; churn against v0.1.7 |
 | `TargetArt.kt` dead-code cleanup | keep | part of removing the old panel |
-| New AIM scenery drift, Motion-toggle special handling, rank-layout fixtures | cut | not asked |
+| Motion-toggle special handling, rank-layout fixtures | cut | not asked |
 | Renderer performance rules beyond existing `Art` caching | defer to dk-55a7241f | no measured problem |
 | Width sweep | existing sweep plus the board ratio | enough |
 | `JumpTest` | 0, 710, 1099, 1100 ms and arrival/AIM equality | enough |
@@ -33,8 +35,9 @@ signed upgrade test starts from v0.1.7. **Do not build until v0.1.7 is delivered
 | 4 | "the bottom section needs to look more like a dashboard with the shield info looking like its part of the console. the score and level info can move inside the console itself as well. making it more immersive." — owner, `docs/items/dk-752c267f.md` | C1–C2 | On the installed app, shields, score and level sit inside one console that reads as a ship dashboard. | kept |
 | 5 | "also after each question the background isnt moving were still staring at the same planets lets feel like were actually flying a ship." — owner, `docs/items/dk-752c267f.md` | C3–C4 | On the installed app, the background visibly moves and changes between questions. | kept |
 | 6 | "instead of popping the asteroids in they can come in fast from far away" — owner, `docs/items/dk-752c267f.md` | C1, C3–C4 | On the installed app, each new asteroid flies in from the distance; none appears in place. | kept |
+| 7 | "the movement of the background animation stops when the shot misses and the asteroid comes at me" — owner, installed v0.1.7 | C3–C4 | With Motion ON, stars and planets move smoothly through a miss, incoming asteroid, shield hit, teaching, retry, reveal and correct shot. Pause freezes them and Motion OFF keeps them still. | kept |
 
-Source for all six asks is the owner's Mailbox answer of 2026-12-25, operation `94bf0f01`. The subsequent **“Yes, build it”** approval, operation `61194c7f`, explicitly settles the ENERGY and grip interpretations in [the v0.1.6 handoff](astro-math-handoff-lead-v016.md).
+Source for asks 1–6 is the owner's Mailbox answer of 2026-12-25, operation `94bf0f01`. The subsequent **“Yes, build it”** approval, operation `61194c7f`, explicitly settles the ENERGY and grip interpretations in [the v0.1.6 handoff](astro-math-handoff-lead-v016.md).
 
 ## Goal
 

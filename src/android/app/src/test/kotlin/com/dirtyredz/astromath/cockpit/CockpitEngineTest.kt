@@ -14,6 +14,81 @@ class CockpitEngineTest {
 
     private val engine = patrol(reduced = true)
 
+    @Test fun skyKeepsMovingThroughMissAndTeachingButStopsOnPause() = with(patrol()) {
+        val still = skyDrift(true)
+        fun moving(now: Long) {
+            val before = skyDrift(false)
+            tick(now)
+            assertNotEquals(before, skyDrift(false))
+            assertEquals(still, skyDrift(true))
+        }
+        moving(390)
+        moving(500)
+        val aimed = skyDrift(false)
+        down(1, 0)
+        up(1)
+        assertEquals(aimed, skyDrift(false))
+        moving(800)
+        assertEquals(0L, age)
+        missDrawn(800)
+        moving(1300)
+        assertEquals(100L, age)
+        repeat(9) {
+            missDrawn(elapsed)
+            moving(elapsed + 100)
+        }
+        assertEquals(PASS_MS, age)
+        moving(2500)
+        assertEquals(Phase.MISS, phase)
+        moving(2800)
+        assertEquals(Phase.RETRY, phase)
+        moving(3050)
+        moving(3300)
+        assertTrue(teaching)
+        moving(3500)
+        val paused = skyDrift(false)
+        pause()
+        tick(7000)
+        resume(8000)
+        assertEquals(paused, skyDrift(false))
+        proceed(false)
+        assertEquals(paused, skyDrift(false))
+        moving(8390)
+        down(2, 1)
+        up(2)
+        assertEquals(Phase.CORRECTED, phase)
+        moving(8590)
+    }
+
+    @Test fun hitJumpAndRevealShareTheSameSkyAsUninterruptedFlight() = with(patrol()) {
+        val uninterrupted = patrol()
+        fun advanceBy(ms: Long) {
+            val before = skyDrift(false)
+            tick(elapsed + ms)
+            uninterrupted.tick(elapsed)
+            assertNotEquals(before, skyDrift(false))
+            assertEquals(uninterrupted.skyDrift(false), skyDrift(false))
+        }
+        advanceBy(390)
+        down(1, 1)
+        up(1)
+        advanceBy(200)
+        assertEquals(Phase.HIT, phase)
+        advanceBy(234)
+        assertEquals(Phase.JUMP, phase)
+        advanceBy(1100)
+        assertEquals(Phase.AIM, phase)
+        advanceBy(deadline)
+        advanceBy(500)
+        proceed(false)
+        advanceBy(390)
+        advanceBy(deadline)
+        advanceBy(500)
+        assertEquals(Phase.REVEAL, phase)
+        assertTrue(teaching)
+        advanceBy(200)
+    }
+
     @Test fun arrivalRejectsHeldTouchesAndGivesTheWholeDeadline() = with(patrol()) {
         tick(389)
         assertEquals(Phase.ARRIVAL, phase)

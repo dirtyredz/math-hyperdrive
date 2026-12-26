@@ -8,7 +8,7 @@ import com.dirtyredz.astromath.learning.correction
 internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: String) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
-    flightSpace(view, f.run.index, jump)
+    flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
     var bolt: Bolt? = null
     when (f.phase) {
         Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.age))
