@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "docs/mockups/export.mjs",
+    "docs/mockups/console/export.mjs",
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs"
   ],
