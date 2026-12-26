@@ -25,6 +25,7 @@ src/android/      Gradle setup, catalog and wrapper
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
+        cockpit/PresentedFrame.kt    when the frame holding a draw finished rendering
         cockpit/Dashboard.kt         live status, questions and counter text
         cockpit/Aurora.kt            round-four F canopy, raised display, towers and trim
         cockpit/AsteroidArt.kt       numbered ore, shots, fragments and shield impact
