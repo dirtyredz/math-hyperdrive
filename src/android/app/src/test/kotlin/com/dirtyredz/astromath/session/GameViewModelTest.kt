@@ -61,6 +61,7 @@ class GameViewModelTest {
         }
         assertEquals(Phase.AIM, vm.phase)
         assertEquals(0L, vm.flight.age)
+        vm.aimDrawn()
     }
 
     @Test fun arrivalFreezesAcrossPauseAndBackgroundAndReplayStartsLocked() {

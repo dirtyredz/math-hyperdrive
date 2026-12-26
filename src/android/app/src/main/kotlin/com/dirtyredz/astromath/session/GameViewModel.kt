@@ -160,6 +160,7 @@ class GameViewModel(
     }
 
     internal fun missDrawn() = flight.missDrawn(now())
+    internal fun aimDrawn() = flight.aimDrawn(now())
 
     fun update(action: CockpitEngine.() -> Unit = {}) {
         if (!foreground || screen != Screen.FLIGHT) return

@@ -32,6 +32,9 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         private set
     val deadline = approachDuration(grade)
     private var drawnMissAge: Long? = null
+    // The answering clock holds until this AIM view has reached the screen.
+    var aimShown = false
+        private set
     private var shotAge = 0L
     private val approachAge get() = if (phase == Phase.AIM) age else shotAge
     val approach get() = approachAge.toFloat() / deadline
@@ -53,6 +56,7 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
 
     fun pause() {
         last = null
+        aimShown = false
         cancel()
     }
 
@@ -61,6 +65,7 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
     private fun enter(next: Phase) {
         cancel()
         drawnMissAge = null
+        aimShown = false
         if (next == Phase.AIM || next == Phase.ARRIVAL) success = null
         phase = next
         since = elapsed
@@ -73,11 +78,18 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         drawnMissAge = age
     }
 
+    internal fun aimDrawn(now: Long) {
+        if (phase != Phase.AIM || last == null || aimShown) return
+        tick(now)
+        aimShown = true
+    }
+
     fun tick(now: Long, reduced: Boolean = false) {
         val previous = last ?: return
         if (now < previous) return
         last = now
         elapsed += now - previous
+        if (phase == Phase.AIM && !aimShown) since += now - previous
         when (phase) {
             Phase.ARRIVAL -> if (reduced || age >= phase.duration) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {
