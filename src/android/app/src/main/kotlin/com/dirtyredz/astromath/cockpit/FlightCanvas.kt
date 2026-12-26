@@ -4,6 +4,13 @@ import com.dirtyredz.astromath.cockpit.jump.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
+import com.dirtyredz.astromath.shop.Sidekick
+import com.dirtyredz.astromath.shop.sidekick
+
+internal fun Art.flightSidekick(item: Sidekick) {
+    glow(44f, 46f, 44f, BLUE)
+    group(44f, 46f, .59f) { sidekick(item) }
+}
 
 internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return

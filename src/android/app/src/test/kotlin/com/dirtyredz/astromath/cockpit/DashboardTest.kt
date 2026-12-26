@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.shop.Sidekick
 import com.dirtyredz.astromath.learning.correction
 import com.dirtyredz.astromath.math.*
 import kotlin.random.Random
@@ -130,6 +131,17 @@ class DashboardTest {
         assertEquals("${q.prompt} = ${q.answer}", text.prompt(q, true))
         val next = checkNotNull(engine.run.next)
         assertEquals("${next.prompt} = ?", text.prompt(next, false))
+    }
+
+    @Test fun allSevenCompanionsStayOppositePauseAndClearOfInstruments() {
+        val renders = mutableSetOf<Int>()
+        for (item in Sidekick.entries) {
+            draw { flightSidekick(item) }
+            assertTrue(renders.add(pixels.contentHashCode()))
+            assertTrue(pixels.any { it == INK })
+            assertFalse(pixels.indices.any { pixels[it] != 0 && (it % 412 >= 90 || it / 412 >= 92) })
+        }
+        assertEquals(7, renders.size)
     }
 
     @Test fun statusAndPauseHaveSeparateWindows() {

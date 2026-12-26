@@ -22,6 +22,7 @@ import com.dirtyredz.astromath.hub.ShipHub
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
+import com.dirtyredz.astromath.shop.*
 import com.dirtyredz.astromath.settings.SettingsScreen
 import com.dirtyredz.astromath.storage.GameDatabase
 
@@ -108,7 +109,7 @@ private fun Pending(vm: GameViewModel) {
                 badge(pilot.picture, 206f, 216f, 1.85f)
                 label(pilot.identity, 206f, 320f, 25f, max = 334f)
             } else {
-                group(206f, 240f, 1.8f) { sidekickSlot() }
+                group(206f, 240f, 1.8f) { sidekick(Sidekick.TEMPO) }
             }
             label(detail, 206f, 371f, 19f, if (saving) GOLD else MINT, 338f)
             if (failed && saving) {
@@ -117,7 +118,7 @@ private fun Pending(vm: GameViewModel) {
             } else if (!failed && pilot != null) {
                 dot(206f, 529f, 77f, INK)
                 dot(206f, 529f, 77f, STEEL, 2f)
-                group(206f, 529f, 1.6f) { sidekickSlot() }
+                group(206f, 529f, 1.6f) { sidekick(Sidekick.TEMPO) }
             }
         }
         if (failed) PilotButton(y + 524, if (saving) "Retry save" else "Retry", primary = true, action = vm::retry)
