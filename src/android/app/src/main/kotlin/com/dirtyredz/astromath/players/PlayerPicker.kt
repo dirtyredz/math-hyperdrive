@@ -54,6 +54,7 @@ fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
                     }
                 }
             }
+            if (bests) beforeRanks(session, unit)
         }
         if (bests) {
             Illustration(place(56f, y + 458, 300f, 44f), 44f, 300f) {

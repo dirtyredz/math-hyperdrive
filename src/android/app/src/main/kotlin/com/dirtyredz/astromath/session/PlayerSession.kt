@@ -21,4 +21,9 @@ data class PlayerSession(
     }
 
     fun best(player: Player): Int? = records[player.id]?.let(::displayBest)
+
+    /** Pre-rank bests in roster then grade order. They never enter the ranked standings. */
+    fun beforeRanks(): List<Pair<Player, HistoricalBest>> = pilots.flatMap { pilot ->
+        history.filter { it.pilotId == pilot.id }.sortedBy { it.grade }.map { pilot to it }
+    }
 }
