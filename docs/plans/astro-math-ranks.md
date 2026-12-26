@@ -13,10 +13,12 @@
 
 ## Chosen scope
 
+Seeded pass APPROVED 2026-12-26 (owner Mailbox answer "Yes, use a test save", operation 2a0db684): the Grade 6-12 checks use a pre-filled test save in the ANU test build only; no cheat in the shipped app, no real player data. Grades K-5 are still checked by real play from Cadet. This supersedes every "not approved" line below.
+
 Ruling 2026-12-26 (owner, verbatim): "Bulk menu page and tanks into the next release aswell". Ranks ship in v0.1.9 with console F, dk-b280af28 and the settings page.
 
 Status: approved by the owner 2026-12-25 (Mailbox operation 61194c7f): all grades in one release, fraction
-answers later. The seeded-database pass for grades 6–12 is still not approved. Nothing here is built. Where this section differs from the plan below,
+answers later. Nothing here is built. Where this section differs from the plan below,
 this section wins. Build order: after v0.1.6 and the cockpit redesign (dk-752c267f); ranks are drawn and
 built on the redesigned cockpit.
 
@@ -33,7 +35,7 @@ built on the redesigned cockpit.
 | About 3–4 new files, split only when one grows | Cut extractions | The files touched are small. |
 | Mockups: hub with meter, locker without grade picker, grade promotion, final rank, longest-prompt cockpit (also 360 wide), worked steps; phone and board | Cut to key states | One round together with the cockpit redesign. |
 | Tests: ladder boundaries, every rank over seeds, speed formula, SQLite upgrade and 312 saved patrols, existing tests adapted | Kept, folded | |
-| Validator: in-place upgrade from the installed release; earned play to 36 and 144 questions with two pilots and an offline restart; timeout timing at levels 1 and 52; one Grade 6–12 pass on a seeded emulator database; one run each | Trimmed, needs owner OK for the seeded pass | The full 312-patrol play-through is 5–9 hours and the JVM test covers reachability. |
+| Validator: in-place upgrade from the installed release; earned play to 36 and 144 questions with two pilots and an offline restart; timeout timing at levels 1 and 52; one Grade 6–12 pass on a seeded emulator database; one run each | Trimmed; seeded pass approved 2026-12-26 | The full 312-patrol play-through is 5–9 hours and the JVM test covers reachability. |
 | One release, K–12 together | Owner decided: "No, all at once" | Replaces the proposed two-part release. |
 
 Evidence: owner asks 1, 2, 5 and 6 need earned play on the installed app (to 36 and 144 questions). Asks 3 and 4
