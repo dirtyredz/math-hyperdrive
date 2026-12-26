@@ -1,3 +1,28 @@
+## Amendment (lead, 2026-12-26): console F approved; overrides everything below
+
+The hold is lifted. The owner picked **F: Aurora** from round 4 (Mailbox operation `71e7cb20`). The visual
+authority for the console, window frame, side towers and top status strip is now
+`docs/mockups/console/round4/` (phone-f.png, board-f.png and their source). It replaces the Review 07 console
+everywhere below. Asteroids, arrival, flight, scenery and the background fix (dk-cddaaf5d) stay as planned.
+
+This ships as **v0.1.9 (code 10)**, after v0.1.8. The baseline is the v0.1.8 SHA.
+
+| Owner's words (verbatim) | Acceptance on the installed app |
+|---|---|
+| "it needs to look less fake/childish more realistic" | Console matches F. |
+| "more 3d deeper, like the original but modern with stats inside the console" | Layered console with depth; all stats inside it. |
+| "soften it more somewhere between the child like we have now and these" | F's rounded, friendly finish. |
+| "move score and level to where the right shield so there is only one shield display." | One shield tower on the left; score and level stacked in the right tower. |
+| "and moving the math problem higher up" | Problem raised toward the window, larger, not covering asteroids. |
+
+Geometry follows the F renders where it differs from the C1/C2 numbers; touch areas, two-line questions and
+"nothing clipped or covered" still apply. No hands, grips or ENERGY meter. The mockup's "21.1 s", 1240 score and
+level 40 are sample values: show real values, and LEVEL keeps showing the selected grade.
+
+Validation changes: V1 compares with the F renders, not Review 07. V5 is relative only, one run pair: candidate
+pacing no worse than the v0.1.8 baseline (the 33.4 ms target is unreachable on the SwiftShader AVD, where v0.1.7
+measures 296 ms). Intermediate arrival sizes are proven by `JumpTest`.
+
 ## Chosen scope (lead, 2026-12-25; overrides everything below)
 
 This release is **v0.1.8 (code 9)**, not v0.1.7. The missed-shot fix and the version label (dk-e9befd93) ship
