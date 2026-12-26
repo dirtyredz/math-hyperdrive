@@ -13,6 +13,8 @@
 
 ## Chosen scope
 
+**R5 Validation amended before any results** (Skippy, 2026-12-26): timing is in-app monotonic time from the presented AIM frame to expiry, tolerance two frames (about 268 ms), not screen recording.
+
 **Screens APPROVED as shown** (owner Mailbox answer 2026-12-26, operation f8bd7e8e): `docs/mockups/ranks/` at commit f30e643 on `work/dk-f987fad0/smock`.
 
 Seeded pass APPROVED 2026-12-26 (owner Mailbox answer "Yes, use a test save", operation 2a0db684): the Grade 6-12 checks use a pre-filled test save in the ANU test build only; no cheat in the shipped app, no real player data. Grades K-5 are still checked by real play from Cadet. This supersedes every "not approved" line below.
