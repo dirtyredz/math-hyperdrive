@@ -1,6 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -19,7 +18,7 @@ import com.dirtyredz.astromath.session.GameViewModel
 @Composable
 fun CockpitScreen(vm: GameViewModel) {
     val flight = vm.flight
-    val window = (LocalView.current.context as Activity).window
+    val window = checkNotNull(LocalActivity.current).window
     val presented = remember(vm) { PresentedFrame(vm::aimPresented) }
     DisposableEffect(window, presented) {
         val stop = presented.listen(window)
