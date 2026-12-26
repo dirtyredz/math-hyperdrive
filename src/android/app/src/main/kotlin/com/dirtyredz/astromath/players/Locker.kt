@@ -17,7 +17,7 @@ fun Locker(vm: GameViewModel) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }
     PilotSheet("Pilot locker", "Pilot locker, version $version") { y ->
-        ActivePilot(y + 76, player, vm.session.displayName(player), "Edit ›", "${player.picture.title} · ${player.gradeLabel}") {
+        ActivePilot(y + 76, player, vm.session.displayName(player), "Edit ›", "${player.picture.title} · ${player.rank.title}") {
             vm.navigate(Screen.EDIT)
         }
         PilotButton(y + 184, "Appearance") { vm.navigate(Screen.CUSTOMIZE) }

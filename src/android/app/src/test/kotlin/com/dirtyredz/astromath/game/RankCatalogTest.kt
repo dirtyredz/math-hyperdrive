@@ -1,11 +1,30 @@
 package com.dirtyredz.astromath.game
 
 import com.dirtyredz.astromath.math.PatrolMix
+import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.math.PatrolMix.Role
 import org.junit.Assert.*
 import org.junit.Test
 
 class RankCatalogTest {
+    @Test fun meterResetsOnPromotionAndStopsAtTheEndOfTheLadder() {
+        val pilot = Player("Maya", Picture.SUN, savedPatrols = 3)
+        assertEquals(18, pilot.remaining)
+        assertEquals("Cadet II", pilot.nextGoal)
+        val promoted = pilot.copy(savedPatrols = 24)
+        assertEquals("Level 5 of 52", promoted.levelLabel)
+        assertEquals(36, promoted.remaining)
+        assertEquals("Scout II", promoted.nextGoal)
+        val last = pilot.copy(savedPatrols = 311)
+        assertEquals("finish", last.nextGoal)
+        assertEquals(6, last.remaining)
+        for (saved in 312..313) {
+            val practice = last.copy(savedPatrols = saved)
+            assertTrue(practice.ladderComplete)
+            assertEquals(0, practice.remaining)
+        }
+    }
+
     @Test fun everyPromotionAndFinalCap() {
         assertEquals("Cadet I", RankCatalog.earned(0).title)
         assertEquals("Scout I", RankCatalog.earned(144).title)

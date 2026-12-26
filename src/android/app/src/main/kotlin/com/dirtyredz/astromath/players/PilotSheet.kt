@@ -64,7 +64,7 @@ fun Art.identity(picture: Picture, name: String, detail: String, tag: String, ac
 @Composable
 fun BoxWithConstraintsScope.ActivePilot(y: Float, player: Player, name: String, tag: String, detail: String, action: () -> Unit) {
     Illustration(place(0f, y, 412f, 90f).semantics {
-        contentDescription = "$name, ${player.picture.title}, ${player.gradeLabel}, $tag"
+        contentDescription = "$name, ${player.picture.title}, ${player.gradeLabel}, ${player.rank.title}, $tag"
     }.clickable(role = Role.Button, onClick = action), 90f) {
         identity(player.picture, name, detail, tag, true)
     }
@@ -106,4 +106,17 @@ fun Art.badge(picture: Picture, x: Float, y: Float, scale: Float = 1f) = group(x
             path("M-17 -3Q-41 18 0 6T17 -8", MINT, 3f)
         }
     }
+}
+
+internal fun Art.rankBadge(x: Float, y: Float, scale: Float, stage: Int) = group(x, y, scale) {
+    val wings = "M-86 -33L0 -15L86 -33L74 -12L63 -9L52 9L0 20L-52 9L-63 -9L-74 -12Z"
+    path(wings, GOLD)
+    path(wings, INK, 5f)
+    path("M-74 -12L0 5L74 -12", INK, 5f)
+    val rim = "M0 -40L35 -24L31 15L0 39L-31 15L-35 -24Z"
+    path(rim, GOLD)
+    path(rim, INK, 4f)
+    group(0f, 0f, .78f) { path(rim, INK) }
+    path("M0 -24L6 -12L20 -10L10 0L13 14L0 8L-13 14L-10 0L-20 -10L-6 -12Z", GOLD)
+    repeat(stage) { dot((it - (stage - 1) / 2f) * 9, 18f, 3.5f, MINT) }
 }

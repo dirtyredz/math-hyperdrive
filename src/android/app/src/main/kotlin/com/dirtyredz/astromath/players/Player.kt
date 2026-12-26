@@ -21,5 +21,10 @@ data class Player(
     val gradeLabel = if (rank.grade == 0) "Kindergarten" else "Grade ${rank.grade}"
     val rankQuestions = minOf(completedQuestions - rank.entry, RankCatalog.QUESTIONS_PER_RANK)
     val ladderComplete = completedQuestions >= RankCatalog.completion
+    val levelLabel get() = "Level ${rank.level} of ${RankCatalog.levels}"
+    val stage get() = 1 + (rank.level - 1) % RankCatalog.ranksPerGrade
+    val nextGoal get() = if (rank.level == RankCatalog.levels) "finish"
+        else RankCatalog.atLevel(rank.level + 1).title
+    val remaining get() = RankCatalog.QUESTIONS_PER_RANK - rankQuestions
     val identity get() = "$nickname · ${picture.title}"
 }
