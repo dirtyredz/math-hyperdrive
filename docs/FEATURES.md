@@ -7,11 +7,12 @@
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   save a personal grade and appearance. Matching nicknames are allowed.
   The locker shows the installed version beside the device settings.
-- Fly with [twin handles](mockups/hands.png) and solve the dashboard equation.
-  Tap one of three approaching asteroids within 25 seconds of active flight. One correct
-  shot splits the selected rock and its fragments destroy both others.
-  Each first-try hit earns 10 points, up to 60. Between waves, the debris clears and
-  the next sum slides in. The full 25 seconds start once the new rocks settle.
+- Solve the console equation. Score, shields and the pilot’s grade share one instrument
+  strip. The windscreen shows the question number and seconds left.
+  Tap one of three numbered asteroids within 25 active seconds of settlement.
+  A correct shot splits one rock and its fragments destroy both others.
+  Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
+  as the next three asteroids rush into range.
 - On a wrong answer the ship fires a one-second beam past the asteroid. The asteroid
   then closes in over 600 ms and takes one shield. Motion OFF shows a still beam
   for 900 ms before the hit.
@@ -24,10 +25,9 @@
 - View the saved result and personal best, replay in one tap or compare device bests
   for the same grade. Failed saves keep the pilot and score together for retry.
 - Customize grade (K–5), hair style and colour, skin tone and emoji eyes.
-  The selected cadet appears in the hub and cockpit.
-- Fly with Tempo, the headphone-wearing robot in the hub and cockpit. The locker and pause menu
-  share Sound and Motion switches. Sound controls effects only. Motion OFF holds targets at their near
-  positions and shows static feedback with the same deadline.
+  The selected cadet and Tempo appear in the hub. The locker and pause menu
+  share Sound and Motion switches. Sound controls effects only. Motion OFF cuts
+  between planetary views and keeps targets at rest with the same deadline.
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 

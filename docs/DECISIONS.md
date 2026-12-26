@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-25 - Review 07 cockpit
+
+The owner approved [forward flight and the integrated console](plans/astro-math-cockpit.md#chosen-scope-lead-2026-12-25-overrides-everything-below).
+Removing grips, the energy meter and crew overlays leaves the windscreen clear for
+borderless numbered rocks. The console shows score, shields and the pilot’s grade.
+Answer time begins when all three targets settle so the fly-in costs no thinking time.
+
 ## 2026-12-25 - Local pilots
 
 The [approved S2-P scope](plans/astro-math-s2.md#chosen-scope-overrides-everything-below)

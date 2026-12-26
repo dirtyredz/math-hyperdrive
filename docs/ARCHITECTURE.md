@@ -9,19 +9,24 @@
   RunEngine tracks a missed attempt separately from the optional wrong number.
 - ShipHub draws Tempo, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
-- CockpitEngine times each 25-second approach on the resumed clock. A release first ticks
-  the clock, so expiry wins a tie. FlightGeometry projects the same numbered asteroids
-  for drawing and touch. A correct shot freezes the field for the beam, fragments and
-  simultaneous bursts. Score and energy update on screen with the bursts. Between waves,
-  JUMP previews RunEngine.next for 1,100 ms (360 ms static hold with Motion OFF).
-  Only AIM accepts shots. The final burst goes directly to DONE.
-  During MISS the beam stays on the console lip for 1,000 ms. Its tip reaches past the
+- CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
+  Settlement opens AIM with 25 seconds of resumed time. Only AIM accepts a new press.
+  Release ticks the clock first, so expiry wins a tie. FlightGeometry uses one 412-wide
+  projection for the incoming, selectable and frozen field, shots and controls.
+- A correct shot freezes the field for the beam and fragments. The simultaneous bursts
+  reveal the score. Between questions a 1,100 ms JUMP moves to the next planet,
+  previews RunEngine.next at 710 ms and advances once at settlement. Continue after
+  reveal takes the same passage without bursts or points. Retry keeps the scene.
+  FlightSpace mirrors three views for the second half of the patrol. Motion OFF skips
+  ARRIVAL and cuts directly between scenes after a 360 ms solved hold on success
+  or immediately on Continue. Final resolution goes to DONE without a passage.
+- During MISS the beam stays on the console lip for 1,000 ms. Its tip reaches past the
   frozen target at 450 ms. The asteroid then takes 600 ms to hit (1,600 ms total).
   Motion OFF holds a still beam for 900 ms before impact. Both start on the first
   MISS draw and allow at most 100 ms of shot time per draw, so stalls extend the shot.
   Expiry hits immediately without a shot. Both cost one shield at impact
-  and lead to retry or reveal while shields remain. Each tick changes timed phase at most
-  once and starts the next phase at age zero.
+  and show impact for 500 ms before teaching while shields remain.
+  Each tick changes timed phase at most once and starts the next phase at age zero.
   The third impact enters GAME_OVER for 1.5 seconds, then resets RunEngine on the same
   question list and restores three shields. Only DONE triggers a save.
 - GameDatabase opens patrol.db v2 on the IO dispatcher. Creation and upgrade both seed one

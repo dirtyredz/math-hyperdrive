@@ -7,9 +7,12 @@
   changing display order. Only `muted` and `reduced` stay live in preferences.
   Never seed completion receipts from legacy bests.
 - Tempo occupies the sidekick slot.
-  Keep asteroid hit areas at least 58 × 58 dp after scaling the 412 × 915 canvas.
-  On narrow screens widen early spacing in the shared projection so taps stay distinct.
-  Never carry frame overshoot into a new question or the 1,500 ms game-over interval.
+- In flight, scale both axes from the 412-unit width. The last 246 units belong to the console.
+  Keep 58 × 58 dp minimum targets distinct and the missed beam’s full width clear
+  of all three frozen hulls, including at the end of AIM on the board.
+  Reject presses begun before settlement. Discard frame overshoot at phase changes.
+  JUMP includes its own arrival. Motion OFF skips standalone arrivals, holds successful
+  clears for 360 ms and cuts immediately on Continue.
   Six first hits earn 60. Older bests store only totals. Display whole tens capped at 60
   without rewriting records. An old 60 could represent five first hits plus bonuses or six hits.
 - Release ID `com.dirtyredz.astromath.debug` preserves 0.1.2 (code 3) installs.

@@ -23,8 +23,12 @@ src/android/      Gradle setup, catalog and wrapper
         hub/, players/, results/      ship and Tempo motion, pilot picker/editor, locker and debrief
         math/, game/                 curriculum and run rules
         cockpit/, learning/          flight simulation, art, input and teaching
+        cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
+        cockpit/FlightSpace.kt       planetary views, star field and canopy
+        cockpit/Dashboard.kt         status, question well and instruments
+        cockpit/AsteroidArt.kt       numbered ore, shots, fragments and shield impact
         cockpit/Miss.kt              missed shot path and incoming asteroid timing
-        cockpit/jump/                wave transition timing and art
+        cockpit/jump/                passage, arrival timing and art
         session/, storage/, audio/   PlayerSession, RunCommit, SQLite saves and sound
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps
