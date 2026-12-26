@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-export const repo = "dirtyredz/astro-math";
+export const repo = "dirtyredz/math-hyperdrive";
 export const unsigned = "math-hyperdrive-unsigned.apk";
 export const signed = "math-hyperdrive.apk";
 export const sha256 = (file) =>

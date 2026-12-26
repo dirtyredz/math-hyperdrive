@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   unsigned:
-    if: github.repository == 'dirtyredz/astro-math'
+    if: github.repository == 'dirtyredz/math-hyperdrive'
     runs-on: [self-hosted, windows, astro-math-ci]
     timeout-minutes: 35
     defaults:
@@ -48,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = (Get-ChildItem ".tmp/stage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -File).FullName
-          gh release create $env:GITHUB_REF_NAME --repo dirtyredz/astro-math --verify-tag --draft --title "Math Hyperdrive $env:GITHUB_REF_NAME (unsigned)" --notes "Awaiting vault signing for $env:GITHUB_SHA" @files
+          gh release create $env:GITHUB_REF_NAME --repo dirtyredz/math-hyperdrive --verify-tag --draft --title "Math Hyperdrive $env:GITHUB_REF_NAME (unsigned)" --notes "Awaiting vault signing for $env:GITHUB_SHA" @files
       - name: Clear build outputs
         if: always()
         run: |

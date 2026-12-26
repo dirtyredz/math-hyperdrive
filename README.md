@@ -3,7 +3,7 @@
 An original math arcade game for kids, built portrait-first for the family wall board and phones.
 
 The [Android app](docs/FEATURES.md) includes the ship hub, local pilot profiles and Sum Patrol.
-Test builds are under [Releases](https://github.com/dirtyredz/astro-math/releases). Accounts, family boards and World are later slices.
+Test builds are under [Releases](https://github.com/dirtyredz/math-hyperdrive/releases). Accounts, family boards and World are later slices.
 
 ## Installing updates
 

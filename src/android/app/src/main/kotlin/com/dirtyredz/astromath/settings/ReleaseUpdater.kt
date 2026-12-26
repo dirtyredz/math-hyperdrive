@@ -12,7 +12,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.*
 import org.json.JSONObject
 
-internal const val repo = "dirtyredz/astro-math"
+internal const val repo = "dirtyredz/math-hyperdrive"
 private const val apk = "math-hyperdrive.apk"
 private const val latest = "https://api.github.com/repos/$repo/releases/latest"
 

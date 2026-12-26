@@ -7,7 +7,7 @@
   Writes only under G:\astro-math-runner, outside anu-mcp's G:\astro-math-ci, which its project purge deletes.
   The registration token is read from stdin; the account password lives only in memory.
   Run directly in the ssh shell so the script can read stdin (from Git Bash):
-    gh api -X POST repos/dirtyredz/astro-math/actions/runners/registration-token --jq .token |
+    gh api -X POST repos/dirtyredz/math-hyperdrive/actions/runners/registration-token --jq .token |
       ssh anu 'Set-ExecutionPolicy -Scope Process Bypass -Force; & G:\astro-math-runner\stage\setup-runner.ps1 -Apply -TokenFromStdin'
   (Copy this folder's .ps1 files to its stage\ first.)
 #>
@@ -55,7 +55,7 @@ try {
         }
     } else { Stop-Service $service }
 
-    Set-Content "$root\README.txt" 'Math Hyperdrive GitHub Actions runner anu-astro-math (account am-ci). Installed by scripts/ci-runner/setup-runner.ps1 in dirtyredz/astro-math.'
+    Set-Content "$root\README.txt" 'Math Hyperdrive GitHub Actions runner anu-astro-math (account am-ci). Installed by scripts/ci-runner/setup-runner.ps1 in dirtyredz/math-hyperdrive.'
     & icacls.exe $root /inheritance:r /grant 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' "${account}:(RX)" /Q | Out-Null
     if ($LASTEXITCODE) { throw "icacls failed on $root" }
     # Own ACLs: anu-mcp build jobs (anu-jobs) must not be able to change the runner that holds secrets.
@@ -100,7 +100,7 @@ try {
         $env:ACTIONS_RUNNER_INPUT_WINDOWSLOGONPASSWORD = $password
         try {
             Push-Location $runner
-            & .\config.cmd --unattended --url https://github.com/dirtyredz/astro-math --name anu-astro-math --labels astro-math-ci --work "$root\w" --runasservice --windowslogonaccount ".\$account"
+            & .\config.cmd --unattended --url https://github.com/dirtyredz/math-hyperdrive --name anu-astro-math --labels astro-math-ci --work "$root\w" --runasservice --windowslogonaccount ".\$account"
             if ($LASTEXITCODE) { throw "registration failed ($LASTEXITCODE)" }
         } finally {
             Pop-Location
