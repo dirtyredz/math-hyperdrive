@@ -381,6 +381,21 @@ class CockpitEngineTest {
         assertEquals(2, shield)
     }
 
+    @Test fun wrongShotStartsTheAsteroidAcceleratingWithTheBolt() = with(engine) {
+        down(1, 0)
+        up(1)
+        missDrawn(elapsed)
+        val frames = List(90) {
+            step(elapsed + 16)
+            missDrawn(elapsed)
+            age to Miss(age, false).travel
+        }
+        val started = frames.first { it.second > 0f }.first
+        assertTrue("asteroid started $started ms after the shot", started <= 16)
+        val gains = frames.map { it.second }.zipWithNext { a, b -> b - a }
+        assertTrue(gains.zipWithNext().all { (a, b) -> b > a })
+    }
+
     @Test fun disablingMotionDuringApproachCannotBringBackTheBeamOrHitTwice() = with(engine) {
         down(1, 0)
         up(1)
