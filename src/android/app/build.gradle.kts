@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -9,11 +10,18 @@ plugins {
 
 val appVersion = Properties().apply { file("version.properties").inputStream().use { load(it) } }
 
+val certificate = JsonSlurper().parseText(
+    providers.fileContents(rootProject.layout.projectDirectory.file("releases/signing-certificate.json")).asText.get()
+) as Map<*, *>
+val signer = certificate["certificateSha256"].toString()
+require(signer.matches(Regex("[0-9a-f]{64}")))
+
 android {
     namespace = "com.dirtyredz.astromath"
     compileSdk = 36
     defaultConfig {
         applicationId = "com.dirtyredz.astromath"
+        buildConfigField("String", "SIGNER_SHA256", "\"$signer\"")
         minSdk = 28
         targetSdk = 36
         versionCode = appVersion.getProperty("versionCode").toInt()
@@ -30,6 +38,7 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -34,6 +34,7 @@ src/android/      Gradle setup, catalog and wrapper
         cockpit/AsteroidArt.kt       numbered ore, shots, fragments and shield impact
         cockpit/Miss.kt              missed shot path and incoming asteroid timing
         cockpit/jump/                passage, arrival timing and art
+        settings/                    release check, verified download and Android install handoff
         session/, storage/, audio/   PlayerSession, RunCommit, SQLite saves and sound
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps
