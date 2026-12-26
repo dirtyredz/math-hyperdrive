@@ -346,3 +346,7 @@ The existing Features and Roadmap wording about S2-P awaiting initial Android va
 | Scope | `dk-6381d76f`, `dk-f987fad0`, curriculum changes, new sounds, music, accounts, storage changes and a renderer rewrite remain outside v0.1.7. |
 | Validation thresholds | The proposed emulator tolerances and pacing limits are engineering acceptance targets. They await independent baseline measurement. |
 | Planning environment | Read-only inspection only. No build, test, installation, release or item write was performed. `dk show --json` and filtered `dk list --json` returned `DOCKET_NOT_A_REPO` in this sandbox. The authoritative item body and recorded approval were read directly. |
+
+**Held (2026-12-26):** the owner rejected the cockpit mockups ("Nope i don't like those at all"); nothing here ships until the owner says what they want.
+
+Parked validation note for later: the first validator run on b9f3a90 was INCONCLUSIVE (~/projects/.worktrees/astro-math/validation-b9f3a90/report.md). Transition p95 186 ms against a 33.4 ms target while v0.1.7 measures 296 ms on the same SwiftShader AVD; gaps over 100 ms went 12 to 0; one of three pacing pairs ran; incoming rock size near 850/1000 ms could not be sampled. Proposed, not adopted: pacing no worse than baseline, one pair; intermediate sizes proven by JumpTest.
