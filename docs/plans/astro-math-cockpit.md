@@ -28,7 +28,9 @@ measures 296 ms). Intermediate arrival sizes are proven by `JumpTest`.
 SwiftShader frame timing (p95 400-500 ms, two INCONCLUSIVE runs) cannot resolve a difference. V5 now compares work
 per drawn frame over the same scripted flight, v0.1.8 (139820a) against this build: draw-block executions per
 frame and allocated bytes per frame, counted by uncommitted-to-product instrumentation in throwaway builds.
-Target for each, fixed before measuring: candidate median at most 10% above baseline. Smoothness on a physical
+Target for each, fixed before measuring: candidate median at most 10% above baseline. Added before measuring
+(Skippy), because each build has one canvas and the draw count is 1 against 1: CPU time inside the flight canvas
+draw block per frame (System.nanoTime around the draw lambda), median and p90, each at most 10% above baseline. Smoothness on a physical
 phone stays with dk-55a7241f and the owner check after install; worse smoothness gets a fix release.
 
 ## Chosen scope (lead, 2026-12-25; overrides everything below)
