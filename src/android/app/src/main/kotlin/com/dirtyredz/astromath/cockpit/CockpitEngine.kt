@@ -32,9 +32,13 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         private set
     val deadline = approachDuration(grade)
     private var drawnMissAge: Long? = null
-    // The answering clock holds until this AIM view has reached the screen.
+    // The answering clock holds until this AIM view is reported on screen.
     var aimShown = false
         private set
+    // Names one visible stretch of one AIM view, so a late report cannot open another.
+    var aimToken = 0
+        private set
+    private var heldFrom = 0L
     private var shotAge = 0L
     private val approachAge get() = if (phase == Phase.AIM) age else shotAge
     val approach get() = approachAge.toFloat() / deadline
@@ -52,11 +56,15 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
     private var target = 0
     private var pointer: Long? = null
 
-    fun resume(now: Long) { last = now }
+    fun resume(now: Long) {
+        last = now
+        heldFrom = now
+    }
 
     fun pause() {
         last = null
         aimShown = false
+        aimToken++
         cancel()
     }
 
@@ -66,6 +74,8 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         cancel()
         drawnMissAge = null
         aimShown = false
+        aimToken++
+        heldFrom = last ?: heldFrom
         if (next == Phase.AIM || next == Phase.ARRIVAL) success = null
         phase = next
         since = elapsed
@@ -78,10 +88,13 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         drawnMissAge = age
     }
 
-    internal fun aimDrawn(now: Long) {
-        if (phase != Phase.AIM || last == null || aimShown) return
-        tick(now)
+    // The view was on screen from shownAt, so the time held since then is charged here.
+    internal fun aimPresented(token: Int, shownAt: Long) {
+        val now = last ?: return
+        if (phase != Phase.AIM || token != aimToken || aimShown) return
+        since -= (now - maxOf(shownAt, heldFrom)).coerceAtLeast(0)
         aimShown = true
+        tick(now)
     }
 
     fun tick(now: Long, reduced: Boolean = false) {

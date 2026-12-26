@@ -1,7 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
-import android.os.Build
-import android.view.View
+import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -20,7 +19,12 @@ import com.dirtyredz.astromath.session.GameViewModel
 @Composable
 fun CockpitScreen(vm: GameViewModel) {
     val flight = vm.flight
-    val view = LocalView.current
+    val window = (LocalView.current.context as Activity).window
+    val presented = remember(vm) { PresentedFrame(vm::aimPresented) }
+    DisposableEffect(window, presented) {
+        val stop = presented.listen(window)
+        onDispose { stop() }
+    }
     val teaching by remember(flight) {
         derivedStateOf {
             vm.frame
@@ -69,7 +73,7 @@ fun CockpitScreen(vm: GameViewModel) {
             vm.frame
             flightView(flight, vm.settings.reduced, geometry, vm.cadet.grade)
             if (flight.phase == Phase.MISS) vm.missDrawn()
-            if (flight.phase == Phase.AIM && !flight.aimShown) view.afterFrame(vm::aimDrawn)
+            if (flight.phase == Phase.AIM && !flight.aimShown) presented.drawn(flight.aimToken)
         }
         geometry.pauseButton.control("Pause", vm::pause)
         if (teaching) {
@@ -79,12 +83,6 @@ fun CockpitScreen(vm: GameViewModel) {
             }
         }
     }
-}
-
-// A slow first draw is still on the render thread when the draw block returns.
-private fun View.afterFrame(action: () -> Unit) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) viewTreeObserver.registerFrameCommitCallback(action)
-    else post(action)
 }
 
 @Composable

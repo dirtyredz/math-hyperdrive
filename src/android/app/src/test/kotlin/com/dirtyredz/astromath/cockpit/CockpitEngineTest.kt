@@ -13,7 +13,11 @@ class CockpitEngineTest {
     }), 1, reduced).apply { resume(0) }
 
     // Tests that are not about drawing show every AIM view as soon as it exists.
-    private fun CockpitEngine.shown() = aimDrawn(0)
+    private fun CockpitEngine.shown() = aimPresented(aimToken, Long.MAX_VALUE)
+    private fun CockpitEngine.presented(now: Long) {
+        tick(now)
+        aimPresented(aimToken, now)
+    }
     private fun CockpitEngine.step(now: Long, reduced: Boolean = false) {
         shown()
         tick(now, reduced)
@@ -26,16 +30,58 @@ class CockpitEngineTest {
         tick(2_900)
         assertEquals(0L, age)
         assertEquals("25.0 s", status())
-        aimDrawn(3_000)
+        presented(3_000)
         assertEquals(0L, age)
         // A stall after the first drawn frame is answering time.
         tick(5_000)
         assertEquals(2_000L, age)
-        aimDrawn(6_000)
+        presented(6_000)
         tick(27_999)
         assertEquals(Phase.AIM, phase)
         tick(28_000)
         assertEquals(Phase.RETRY, phase)
+    }
+
+    // Presented at 3000, reported at 3600.
+    private fun lateReport() = patrol(reduced = true).apply {
+        listOf(100L, 2_900L, 3_400L, 3_600L).forEach { tick(it) }
+        aimPresented(aimToken, 3_000)
+    }
+
+    @Test fun lateReportChargesFromThePresentedFrame() = with(lateReport()) {
+        assertEquals(600L, age)
+        assertEquals("24.4 s", status())
+        assertEquals(3_600L, elapsed)
+        aimPresented(aimToken, 3_000)
+        assertEquals(600L, age)
+        tick(27_999)
+        assertEquals(Phase.AIM, phase)
+        assertEquals("0.1 s", status())
+        assertEquals(3, shield)
+        tick(28_000)
+        assertEquals(Phase.RETRY, phase)
+        assertEquals(2, shield)
+        assertNull(run.wrong)
+        tick(28_400)
+        assertEquals(2, shield)
+    }
+
+    @Test fun correctReleaseAtTheDeadlineStillExpires() {
+        for ((release, expected) in listOf(27_999L to Phase.HIT, 28_000L to Phase.RETRY)) {
+            with(lateReport()) {
+                down(1, 1)
+                tick(release)
+                up(1)
+                assertEquals(expected, phase)
+            }
+        }
+    }
+
+    @Test fun reportAfterTheDeadlineExpiresAtOnce() = with(patrol(reduced = true)) {
+        tick(29_000)
+        aimPresented(aimToken, 3_000)
+        assertEquals(Phase.RETRY, phase)
+        assertEquals(2, shield)
     }
 
     @Test fun everyNewAimViewWaitsForItsOwnDraw() = with(patrol()) {
@@ -44,7 +90,7 @@ class CockpitEngineTest {
             val before = age
             tick(elapsed + 3_000)
             assertEquals(before, age)
-            aimDrawn(elapsed)
+            presented(elapsed)
             tick(elapsed + 100)
             assertEquals(before + 100, age)
         }
@@ -56,7 +102,7 @@ class CockpitEngineTest {
             resume(elapsed)
             tick(elapsed + 3_000, reduced)
             assertEquals(if (reduced) 200L else 100L, age)
-            aimDrawn(elapsed)
+            presented(elapsed)
             tick(elapsed + 100, reduced)
         }
         // Retry, then the jump to the next question.

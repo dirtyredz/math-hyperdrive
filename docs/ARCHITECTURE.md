@@ -11,9 +11,13 @@
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   Settlement opens AIM with 25 seconds of resumed time. Only AIM accepts a new press.
-  The AIM clock holds until that view is on screen: the canvas reports a committed frame
-  (a posted callback below API 29) after every entry to AIM and after each pause. Stalls
-  after that frame count as answering time.
+  The AIM clock holds until that view is on screen. PresentedFrame listens to the window's
+  FrameMetrics, finds the frame that drew AIM and reports when the renderer finished it
+  (intended vsync plus total duration, the same path on every supported API). The engine
+  charges from that time, however late the report arrives, after every entry to AIM and
+  each pause. Renderer completion precedes panel scanout, typically by a few refreshes.
+  Pause and background tick up to their edge first. A report still undelivered at a pause
+  is dropped, so that sliver is not charged.
   Release ticks the clock first, so expiry wins a tie. FlightGeometry uses one 412-wide
   projection for the incoming, selectable and frozen field, shots and controls.
   Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors

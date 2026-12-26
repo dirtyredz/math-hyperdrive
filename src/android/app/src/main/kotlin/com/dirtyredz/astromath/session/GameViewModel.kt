@@ -82,6 +82,8 @@ class GameViewModel(
     }
 
     fun visibility(active: Boolean) {
+        // Time up to this edge is spent.
+        if (!active) update()
         foreground = active
         audio.enabled = active && !settings.muted
         if (screen == Screen.FLIGHT) {
@@ -144,6 +146,7 @@ class GameViewModel(
     }
 
     fun pause() {
+        update()
         if (screen != Screen.FLIGHT) return
         flight.pause()
         screen = Screen.PAUSE
@@ -160,7 +163,10 @@ class GameViewModel(
     }
 
     internal fun missDrawn() = flight.missDrawn(now())
-    internal fun aimDrawn() = flight.aimDrawn(now())
+    internal fun aimPresented(token: Int, agoMs: Long) {
+        val shownAt = now() - agoMs
+        update { aimPresented(token, shownAt) }
+    }
 
     fun update(action: CockpitEngine.() -> Unit = {}) {
         if (!foreground || screen != Screen.FLIGHT) return

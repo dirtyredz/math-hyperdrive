@@ -35,5 +35,8 @@
   ANU owns Android verification. The Node gate does not compile Kotlin or validate an APK.
 - **`src/script-run/` is a verbatim template copy** -> local edits are lost on the next copy -> change the
   canonical file in `~/.claude/templates/scripts`.
+- **A frame-commit callback registered inside `draw` misses that frame** -> Android captures the
+  list before drawing, and the callback carries no timestamp -> listen before the traversal and use
+  the frame's own timing (`PresentedFrame`).
 
 _Living doc - refresh with /project-docs when it drifts._

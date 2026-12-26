@@ -61,8 +61,10 @@ class GameViewModelTest {
         }
         assertEquals(Phase.AIM, vm.phase)
         assertEquals(0L, vm.flight.age)
-        vm.aimDrawn()
+        vm.shown()
     }
+
+    private fun GameViewModel.shown(agoMs: Long = 0) = aimPresented(flight.aimToken, agoMs)
 
     @Test fun arrivalFreezesAcrossPauseAndBackgroundAndReplayStartsLocked() {
         val vm = session()
@@ -266,13 +268,45 @@ class GameViewModelTest {
         vm.visibility(true)
         vm.update { up(2) }
         assertEquals(Phase.AIM, vm.phase)
-        vm.aimDrawn()
+        vm.shown()
         vm.update { down(3, q.choices.indexOf(q.answer)) }
         time++
         vm.update { up(3) }
         assertEquals(Phase.RETRY, vm.phase)
         assertEquals(2, vm.flight.shield)
         assertNull(vm.flight.run.wrong)
+    }
+
+    @Test fun lateReportsKeepSpentTimeAcrossPauseAndBackground() {
+        for (background in listOf(false, true)) {
+            time = 0
+            val vm = session()
+            vm.configure(vm.settings.withMotion(false))
+            vm.visibility(true)
+            vm.start()
+            time = 3_000
+            vm.shown()
+            val stale = vm.flight.aimToken
+            time = 5_500
+            vm.update()
+            time = 5_600
+            if (background) vm.visibility(false) else vm.pause()
+            assertEquals(2_600L, vm.flight.age)
+            time = 10_600
+            if (background) vm.visibility(true) else vm.resume()
+            time = 11_200
+            vm.aimPresented(stale, 8_000)
+            assertEquals(2_600L, vm.flight.age)
+            vm.shown(agoMs = 600)
+            assertEquals(3_200L, vm.flight.age)
+            time = 32_999
+            vm.update()
+            assertEquals(Phase.AIM, vm.phase)
+            time = 33_000
+            vm.update()
+            assertEquals(Phase.RETRY, vm.phase)
+            assertEquals(2, vm.flight.shield)
+        }
     }
 
     @Test fun olderBestsDisplayInWholeHitsWithinThePatrolCeiling() {
