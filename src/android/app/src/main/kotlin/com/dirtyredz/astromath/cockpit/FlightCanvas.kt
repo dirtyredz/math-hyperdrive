@@ -10,12 +10,11 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
     windowFrame(view.deckY)
-    var bolt: Bolt? = null
     when (f.phase) {
         Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.age))
         Phase.AIM, Phase.HIT, Phase.CORRECTED -> asteroids(f, view, reduced, f.chain())
         Phase.JUMP -> if (!reduced) jumpField(f, view, jump)
-        Phase.MISS -> bolt = shieldHit(f, view, reduced)
+        Phase.MISS -> shieldHit(f, view, reduced)
         Phase.RETRY, Phase.REVEAL -> {
             if (f.impact) shieldHit(f, view, reduced)
             else correction(view, f.run.current, f.run.wrong, f.phase == Phase.REVEAL,
@@ -34,7 +33,6 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     if (f.success == Attempt.FIRST && (f.phase == Phase.JUMP || f.chain() == Chain.CLEAR) && !jump.incoming) {
         label("+${RunEngine.HIT_POINTS}", 206f, view.field * .56f, 40f, GOLD, outline = true)
     }
-    if (bolt != null) missedShot(bolt)
     statusStrip(f)
     dashboard(f, view, level, jump)
 }

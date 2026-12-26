@@ -1,3 +1,9 @@
+## V4 amended before measuring (overrides V4 below)
+
+V4 amended (Skippy, 2026-12-26): missed bolt stays visible >= 0.8 s with Motion ON, passes behind the asteroid (drawn under it), and triggers no hit effect. Why: an offset bolt cannot clear the rock's path, and ending it early breaks the 0.8 s floor (dk-ac61970e).
+
+- **Owner install check:** "Does a miss still look like a miss?"
+
 ## V3 method changed AFTER the results (Skippy ruling, 2026-12-26; overrides V3 below)
 
 This amendment was made **after** V3 had failed by video and after the diagnosis numbers were seen.
