@@ -27,7 +27,8 @@ object PatrolMix {
             1 -> 1 + (previous + 1) % width
             else -> {
                 val cycle = grade - 1
-                (savedPatrols % cycle) * width + 1 + (savedPatrols / cycle) % width
+                val olderGrade = cycle - 1 - savedPatrols % cycle
+                olderGrade * width + 1 + (savedPatrols / cycle) % width
             }
         }
         val opening = Slot(Role.OPENING, rank.level - 1)
