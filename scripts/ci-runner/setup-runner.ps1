@@ -20,12 +20,15 @@ $ProgressPreference = 'SilentlyContinue'
 
 $root = 'G:\astro-math-runner'
 $account = 'am-ci'
-$service = 'actions.runner.dirtyredz-astro-math.anu-astro-math'
+$service = 'actions.runner.dirtyredz-math-hyperdrive.anu-astro-math'
+# A runner installed before the repository rename keeps its original service name.
+$earlier = 'actions.runner.dirtyredz-astro-math.anu-astro-math'
 $source = 'C:\Tools\family-hq-ci'
 $runnerUrl = 'https://github.com/actions/runner/releases/download/v2.338.0/actions-runner-win-x64-2.338.0.zip'
 $runnerSha = 'f48e0750a21812bca5f82de5f7f5aeae71abee647fab5a582f1742d07eba455f'
 $runner = "$root\runner"; $tools = "$root\gha-tools"; $logs = "$root\gha-logs"
 $configured = Test-Path -LiteralPath "$runner\.runner"
+if ($configured -and (Get-Service $earlier -ErrorAction SilentlyContinue)) { $service = $earlier }
 
 if ($DryRun -or !$Apply) {
     $log = Join-Path $PSScriptRoot ".tmp/setup.log"

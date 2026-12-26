@@ -46,6 +46,7 @@ src/android/      Gradle setup, catalog and wrapper
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook
+scripts/release/  release-time PowerShell steps
 .github/workflows/ tag-triggered unsigned Android build
 tests/releases/   draft asset recovery tests
 src/script-run/   Node script wrapper (copied template)
@@ -55,6 +56,7 @@ src/script-run/   Node script wrapper (copied template)
 
 - `docs/` - living docs, plans and Docket items
 - `scripts/ci-runner/` - Windows runner setup and capacity hook
+- `scripts/release/` - release-time steps; `rename-repo.ps1` (`-DryRun`) switches the GitHub repository name
 - `tests/releases/` - release script tests
 - `.github/workflows/` - tag-triggered release build
 - `scripts/owner/` - owner-run steps; `owner-run.ps1` 1.0.0 and its example, copied from `~/.claude/templates/scripts`
