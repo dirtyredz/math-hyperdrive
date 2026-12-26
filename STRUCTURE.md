@@ -20,9 +20,10 @@ src/android/      Gradle setup, catalog and wrapper
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
-        hub/, players/, results/      ship and Tempo motion, pilot picker/editor, locker and debrief
+        hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
         hub/ShipHub.kt               active pilot and six-patrol rank meter
-        results/Results.kt           launch score and earned promotions
+        results/Results.kt           score, shop earnings and promotions
+        shop/                        sidekick catalog, shared art, previews and confirmation
         math/, game/                 curriculum and run rules
         game/RankCatalog.kt          earned levels, grade titles and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
@@ -41,7 +42,8 @@ src/android/      Gradle setup, catalog and wrapper
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
         session/                     ranked launches, promotion results and session refresh
-        storage/GameDatabase.kt      SQLite v2 profiles, history and ranked receipts
+        storage/GameDatabase.kt      SQLite v3 profiles, receipts and transactions
+        storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps

@@ -36,10 +36,15 @@
 - View the saved result and personal best, replay in one tap or compare device bests
   for the same grade. Failed saves keep the pilot and score together for retry.
 - Customize hair style and colour, skin tone and emoji eyes.
-  The selected cadet and Tempo appear in the hub. Settings and the pause menu
+  The selected cadet and equipped sidekick appear in the hub. Settings and the pause menu
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
+- Each saved Sum Patrol score earns the same number of shop points. Open **Shop**
+  beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
+  and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
+  Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.
+  Each pilot keeps their own balance and selection offline.
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 
