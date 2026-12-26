@@ -2,7 +2,27 @@
 
 Draft by Astra, 2026-12-26. Second owner ask, same day, relayed by Skippy (verbatim): "Math hyperfrive stil has no menu page to update the game from inside".
 
-## Amendment (lead; overrides the draft below)
+## Chosen scope (lead, 2026-12-26; overrides everything below, including the amendment)
+
+Ships in **v0.1.9 with console F**, the asteroid change (dk-b280af28) and ranks (dk-f987fad0): owner, verbatim, "Bulk menu page and tanks into the next release aswell". It no longer ships on its own. Build on a branch from console F. Take the version number from the merged tree.
+
+Owner asks, both rows: "missing a settings page and update buttons"; "Math hyperfrive stil has no menu page to update the game from inside".
+
+| Item | Decision | Why |
+| --- | --- | --- |
+| Mockups (phone, board), owner picks first | keep | ruling |
+| `Screen.SETTINGS` reached from the hub only; Back returns to the hub | keep | smallest shape that meets the ask |
+| `settings/SettingsScreen.kt`: existing Sound and Motion, installed version and code, Check for updates, Install update, message line | keep | the asks |
+| Port Star Sling's `ReleaseUpdater`, `PackageInspector`, `UpdateInstaller` into `settings/` with all their safety checks | keep | copy the sibling |
+| Manifest permissions, restricted FileProvider, pinned signer in BuildConfig | keep | required to install safely |
+| Ported `ReleaseUpdaterTest` with signer, package and version cases; one ViewModel navigation test; one packaging assertion | keep | cheap checks |
+| Gear on every menu, settings host/route, paused-patrol state, Pause extraction | cut | hub-only entry makes them unnecessary |
+| UpdateController, transport split, separate updates package, extra test files, progress percentage, compact mockup | cut | beyond the sibling and the ask |
+| Real upgrade from inside the app to a newer published release | keep | only proof of the ask; needs a release after the first updater one |
+
+Rename (dk-81950d0c): rename the GitHub repository **before** the first updater release, so the app is built with the final name and exact asset-URL checks still match.
+
+## Amendment (lead; superseded where Chosen scope differs)
 
 - Ships on its own from `main` (v0.1.8) if console F (v0.1.9) is still blocked when this is ready. The draft assumes F lands first; that is not required.
 - Owner picks phone and board mockups before any build.

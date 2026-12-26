@@ -13,6 +13,8 @@
 
 ## Chosen scope
 
+Ruling 2026-12-26 (owner, verbatim): "Bulk menu page and tanks into the next release aswell". Ranks ship in v0.1.9 with console F, dk-b280af28 and the settings page.
+
 Status: approved by the owner 2026-12-25 (Mailbox operation 61194c7f): all grades in one release, fraction
 answers later. The seeded-database pass for grades 6–12 is still not approved. Nothing here is built. Where this section differs from the plan below,
 this section wins. Build order: after v0.1.6 and the cockpit redesign (dk-752c267f); ranks are drawn and
