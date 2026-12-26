@@ -23,7 +23,7 @@ class GameViewModelTest {
             if (loadFailed) return null
             val points = scores[profile.rank.grade]
             val records = if (unavailable || points == null) emptyMap() else mapOf(profile.id to points)
-            return PlayerSession(profile, listOf(profile), records)
+            return PlayerSession(profile, listOf(profile), records, shop = shop)
         }
         override fun select(id: String) = load()
         override fun save(player: Player): PlayerSession? {
@@ -40,7 +40,18 @@ class GameViewModelTest {
             profile = profile.copy(savedPatrols = profile.savedPatrols + 1)
             return CommittedRun(run, best, best > previous, checkNotNull(load()))
         }
-        override fun updateShop(pilot: String, item: Sidekick, action: ShopAction): PlayerSession? = null
+        var shop = Shop()
+        var shopWrites = 0
+        override fun updateShop(pilot: String, item: Sidekick, action: ShopAction): PlayerSession? {
+            assertEquals(profile.id, pilot)
+            shopWrites++
+            if (unavailable) return null
+            shop = when (action) {
+                ShopAction.BUY -> shop.copy(balance = shop.balance - item.price, owned = shop.owned + item)
+                ShopAction.EQUIP -> shop.copy(equipped = item)
+            }
+            return load()
+        }
         override fun close() = Unit
     }
 
@@ -410,6 +421,63 @@ class GameViewModelTest {
         assertFalse(restored.settings.motionOn)
         restored.customize(pilot.copy(style = 0))
         assertEquals(60, restored.best)
+    }
+
+    @Test fun shopRequiresConfirmationLocksPendingWritesAndRetriesThroughReview() {
+        store.shop = Shop(150)
+        val queue = ArrayDeque<Runnable>()
+        val io = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                queue.addLast(block)
+            }
+        }
+        val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
+        queue.removeFirst().run()
+        vm.navigate(Screen.SHOP)
+        assertEquals(Sidekick.TEMPO, vm.preview)
+        vm.preview(Sidekick.NIMBUS)
+        vm.reviewPurchase(Sidekick.NIMBUS)
+        assertEquals(ShopStep.PREVIEW, vm.shopStep)
+        val item = Sidekick.RIPPLE
+        vm.preview(item)
+        vm.updateShop(item, ShopAction.EQUIP)
+        vm.updateShop(item, ShopAction.BUY)
+        assertTrue(queue.isEmpty())
+        vm.reviewPurchase(item)
+        vm.back()
+        assertEquals(ShopStep.PREVIEW, vm.shopStep)
+        assertEquals(item, vm.preview)
+        vm.reviewPurchase(item)
+        vm.preview(Sidekick.FIZZ)
+        assertEquals(item, vm.preview)
+        store.unavailable = true
+        repeat(2) { vm.updateShop(item, ShopAction.BUY) }
+        vm.back()
+        vm.hub()
+        vm.start()
+        assertEquals(Screen.SHOP, vm.screen)
+        assertEquals(ShopStep.SAVING, vm.shopStep)
+        assertEquals(1, queue.size)
+        queue.removeFirst().run()
+        assertEquals(ShopStep.FAILED, vm.shopStep)
+        assertEquals(Shop(150), vm.session.shop)
+        store.unavailable = false
+        vm.reviewPurchase(item)
+        assertEquals(ShopStep.CONFIRM, vm.shopStep)
+        assertTrue(queue.isEmpty())
+        vm.updateShop(item, ShopAction.BUY)
+        queue.removeFirst().run()
+        vm.updateShop(item, ShopAction.BUY)
+        assertTrue(queue.isEmpty())
+        assertEquals(Shop(10, setOf(Sidekick.TEMPO, item)), vm.session.shop)
+        vm.updateShop(item, ShopAction.EQUIP)
+        queue.removeFirst().run()
+        assertEquals(3, store.shopWrites)
+        assertEquals(item, vm.session.shop.equipped)
+        vm.back()
+        assertEquals(Screen.HUB, vm.screen)
+        vm.navigate(Screen.SHOP)
+        assertEquals(item, vm.preview)
     }
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {

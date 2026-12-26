@@ -10,9 +10,12 @@ import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.math.ProblemGenerator
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
+import com.dirtyredz.astromath.shop.*
 import kotlinx.coroutines.*
 
-enum class Screen { LOADING, LOAD_FAILED, HUB, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
+enum class Screen { LOADING, LOAD_FAILED, HUB, SHOP, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
+
+enum class ShopStep { PREVIEW, CONFIRM, SAVING, FAILED }
 
 class GameViewModel(
     private val store: PlayerStore,
@@ -90,9 +93,44 @@ class GameViewModel(
         }
     }
 
+    var preview by mutableStateOf(Sidekick.TEMPO)
+        private set
+    var shopStep by mutableStateOf(ShopStep.PREVIEW)
+        private set
+
+    fun preview(item: Sidekick) {
+        if (screen == Screen.SHOP && shopStep == ShopStep.PREVIEW) preview = item
+    }
+
+    fun reviewPurchase(item: Sidekick) {
+        if (screen != Screen.SHOP || preview != item || !session.shop.canBuy(item)) return
+        if (shopStep == ShopStep.PREVIEW || shopStep == ShopStep.FAILED) shopStep = ShopStep.CONFIRM
+    }
+
+    fun updateShop(item: Sidekick, action: ShopAction) {
+        if (screen != Screen.SHOP || preview != item) return
+        val shop = session.shop
+        when (action) {
+            ShopAction.BUY -> if (shopStep != ShopStep.CONFIRM || !shop.canBuy(item)) return
+            ShopAction.EQUIP -> if (shopStep != ShopStep.PREVIEW || item !in shop.owned || item == shop.equipped) return
+        }
+        val id = player.id
+        shopStep = ShopStep.SAVING
+        viewModelScope.launch {
+            val saved = withContext(io) { store.updateShop(id, item, action) }
+            if (saved == null) {
+                shopStep = ShopStep.FAILED
+            } else {
+                current = saved
+                shopStep = ShopStep.PREVIEW
+            }
+        }
+    }
+
     fun navigate(destination: Screen) {
         val allowed = when (screen) {
-            Screen.HUB -> setOf(Screen.PILOTS, Screen.LOCKER, Screen.BESTS)
+            Screen.HUB -> setOf(Screen.PILOTS, Screen.LOCKER, Screen.BESTS, Screen.SHOP)
+            Screen.SHOP -> if (shopStep == ShopStep.PREVIEW) setOf(Screen.HUB) else emptySet()
             Screen.LOCKER -> setOf(Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE, Screen.PILOTS, Screen.HUB)
             Screen.PILOTS -> setOf(Screen.ADD, Screen.HUB)
             Screen.ADD -> setOf(Screen.PILOTS)
@@ -101,13 +139,20 @@ class GameViewModel(
             Screen.BESTS, Screen.PAUSE -> setOf(Screen.HUB)
             else -> emptySet()
         }
-        if (destination in allowed) screen = destination
+        if (destination !in allowed) return
+        if (destination == Screen.SHOP) preview = session.shop.equipped
+        screen = destination
     }
 
     fun hub() = navigate(Screen.HUB)
 
     fun back() {
         when (screen) {
+            Screen.SHOP -> when (shopStep) {
+                ShopStep.PREVIEW -> hub()
+                ShopStep.SAVING -> Unit
+                else -> shopStep = ShopStep.PREVIEW
+            }
             Screen.FLIGHT -> pause()
             Screen.PAUSE -> resume()
             Screen.ADD -> navigate(Screen.PILOTS)

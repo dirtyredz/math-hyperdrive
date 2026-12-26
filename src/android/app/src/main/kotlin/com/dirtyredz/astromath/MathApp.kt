@@ -43,6 +43,7 @@ fun MathApp() {
         Box(Modifier.size(width, height)) {
             when (vm.screen) {
                 Screen.HUB -> ShipHub(vm)
+                Screen.SHOP -> ShopScreen(vm)
                 Screen.LOCKER -> Locker(vm)
                 Screen.SETTINGS -> SettingsScreen(vm)
                 Screen.FLIGHT -> CockpitScreen(vm)

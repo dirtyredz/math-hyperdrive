@@ -11,10 +11,11 @@ import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.hub.city
 
 @Composable
-fun PilotSheet(title: String, description: String = title, content: @Composable BoxWithConstraintsScope.(Float) -> Unit) {
+fun PilotSheet(title: String, description: String = title, bodyHeight: Float = 570f,
+               content: @Composable BoxWithConstraintsScope.(Float) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = 412f * maxHeight.value / maxWidth.value
-        val top = (height - 570f) / 2
+        val top = (height - bodyHeight) / 2
         Illustration(Modifier.fillMaxSize().semantics { contentDescription = description }, height) {
             sky()
             group(0f, height - 915f) { city() }
@@ -33,7 +34,7 @@ fun BoxWithConstraintsScope.place(x: Float, y: Float, w: Float, h: Float): Modif
 @Composable
 fun BoxWithConstraintsScope.PilotButton(y: Float, text: String, x: Float = 24f, w: Float = 364f,
                                       primary: Boolean = false, on: Boolean = false,
-                                      enabled: Boolean = true, description: String = text,
+                                      enabled: Boolean = true, description: String = text, detail: String? = null,
                                       action: () -> Unit) {
     val unit = maxWidth / 412f
     val h = maxOf(48.dp, unit * 57)
@@ -45,7 +46,8 @@ fun BoxWithConstraintsScope.PilotButton(y: Float, text: String, x: Float = 24f, 
         box(0f, 0f, w, 57f, 15f, if (primary) 0xfffff99d.toInt() else if (on) MINT else GLASS,
             if (lit) ICE else STEEL, 2f, if (primary) 0xffff961a.toInt() else if (on) BLUE else INK)
         c.drawLine(16f, 4f, w - 16, 4f, brush(0x50ffffff, 3f))
-        label(text, w / 2, 28f, if (primary) 21f else 17f, if (lit) INK else ICE, w - 16)
+        label(text, w / 2, if (detail == null) 28f else 16f, if (primary) 21f else 17f, if (lit) INK else ICE, w - 16)
+        if (detail != null) label(detail, w / 2, 42f, 16f, GOLD, w - 16)
         if (!enabled) box(0f, 0f, w, 57f, 15f, 0x66080e32)
     }
 }

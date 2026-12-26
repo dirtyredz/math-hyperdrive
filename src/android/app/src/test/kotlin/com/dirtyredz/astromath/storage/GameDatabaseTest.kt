@@ -218,6 +218,7 @@ class GameDatabaseTest {
             }
             assertEquals(Screen.RESULTS, vm.screen)
             assertEquals(other, vm.result.receipt.launch.player)
+            assertEquals(50L, vm.session.shop.balance)
             assertEquals(50, vm.best)
             assertNull(vm.session.best(guest))
             vm.start()
@@ -228,6 +229,7 @@ class GameDatabaseTest {
         GameDatabase(context).use { db ->
             val restored = db.load()!!
             assertEquals(Picture.MOON, restored.active.picture)
+            assertEquals(50L, restored.shop.balance)
             assertEquals(50, restored.best(restored.active))
             assertEquals(1, restored.active.savedPatrols)
             assertEquals(0, restored.pilots.single { it.picture == Picture.SHIP }.savedPatrols)
@@ -284,6 +286,7 @@ class GameDatabaseTest {
                 assertEquals(60, result.best)
                 assertEquals(result.after, vm.player)
                 val count = saved + 1
+                assertEquals(count * 60L, result.session.shop.balance)
                 assertEquals(count < 312 && count % 6 == 0, result.promoted)
                 assertEquals(count < 312 && count % 24 == 0, result.gradeChanged)
                 assertEquals(count == 312, result.finishedLadder)
@@ -294,6 +297,7 @@ class GameDatabaseTest {
             val retry = db.complete(checkNotNull(promotion))!!
             assertTrue(retry.gradeChanged)
             assertEquals(144, retry.after.completedQuestions)
+            assertEquals(313 * 60L, retry.session.shop.balance)
             assertEquals(313, retry.session.active.savedPatrols)
             assertEquals(13, db.readableDatabase.countRows("best WHERE rules=2"))
         }
@@ -313,6 +317,7 @@ class GameDatabaseTest {
             sql.execSQL("""CREATE TRIGGER fail BEFORE INSERT ON best
                 BEGIN SELECT RAISE(ABORT, 'full'); END""")
             assertNull(db.complete(run))
+            assertEquals(0L, db.load()!!.shop.balance)
             assertEquals(0, sql.countRows("receipt"))
             assertTrue(db.load()!!.records.isEmpty())
             sql.execSQL("DROP TRIGGER fail")
