@@ -28,11 +28,11 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         private set
     val deadline = RankCatalog.approachDuration(level)
     private var drawnMissAge: Long? = null
-    // The answering clock holds until this AIM view is reported on screen.
-    var aimShown = false
-        private set
-    // Names one visible stretch of one AIM view, so a late report cannot open another.
-    var aimToken = 0
+    // The ARRIVAL and AIM clocks hold until that view is reported on screen.
+    private var shown = false
+    val unpresented get() = (phase == Phase.ARRIVAL || phase == Phase.AIM) && !shown
+    // Names one visible stretch of one view, so a late report cannot open another.
+    var viewToken = 0
         private set
     private var heldFrom = 0L
     private var shotAge = 0L
@@ -59,8 +59,8 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
 
     fun pause() {
         last = null
-        aimShown = false
-        aimToken++
+        shown = false
+        viewToken++
         cancel()
     }
 
@@ -69,8 +69,8 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     private fun enter(next: Phase) {
         cancel()
         drawnMissAge = null
-        aimShown = false
-        aimToken++
+        shown = false
+        viewToken++
         heldFrom = last ?: heldFrom
         if (next == Phase.AIM || next == Phase.ARRIVAL) success = null
         phase = next
@@ -85,11 +85,11 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     }
 
     // The view was on screen from shownAt, so the time held since then is charged here.
-    internal fun aimPresented(token: Int, shownAt: Long) {
+    internal fun viewPresented(token: Int, shownAt: Long) {
         val now = last ?: return
-        if (phase != Phase.AIM || token != aimToken || aimShown) return
+        if (!unpresented || token != viewToken) return
         since -= (now - maxOf(shownAt, heldFrom)).coerceAtLeast(0)
-        aimShown = true
+        shown = true
         tick(now)
     }
 
@@ -98,7 +98,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         if (now < previous) return
         last = now
         elapsed += now - previous
-        if (phase == Phase.AIM && !aimShown) since += now - previous
+        if (unpresented) since += now - previous
         when (phase) {
             Phase.ARRIVAL -> if (reduced || age >= phase.duration) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {

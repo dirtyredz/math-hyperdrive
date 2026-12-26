@@ -26,7 +26,7 @@ class MissDrawTest {
         }), 1, true) // Motion OFF here only skips ARRIVAL.
         engine.resume(0)
         engine.tick(0)
-        engine.aimPresented(engine.aimToken, 0)
+        engine.viewPresented(engine.viewToken, 0)
         engine.down(1, 0)
         engine.up(1)
         assertEquals(Phase.MISS, engine.phase)

@@ -20,10 +20,10 @@
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.
-  The AIM clock holds until that view is on screen. PresentedFrame listens to the window's
-  FrameMetrics, finds the frame that drew AIM and reports when the renderer finished it
+  The ARRIVAL and AIM clocks hold until their view is on screen. PresentedFrame listens to the
+  window's FrameMetrics, finds the frame that drew the view and reports when the renderer finished it
   (intended vsync plus total duration, the same path on every supported API). The engine
-  charges from that time, however late the report arrives, after every entry to AIM and
+  charges from that time, however late the report arrives, after every entry to either and
   each pause. Renderer completion precedes panel scanout, typically by a few refreshes.
   Pause and background tick up to their edge first. A report still undelivered at a pause
   is dropped, so that sliver is not charged.
