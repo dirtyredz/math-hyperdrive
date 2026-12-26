@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-26 - Aurora console
+
+The owner chose [round four F](mockups/console/round4/phone-f.png) for its rounded,
+layered finish. It supersedes the Review 07 frame and instruments on both
+phone and [board](mockups/console/round4/board-f.png). One shield bank leaves room for
+score and grade on the right and a higher, two-line question display in the centre.
+
 ## 2026-12-25 - Review 07 cockpit
 
 The owner approved [forward flight and the integrated console](plans/astro-math-cockpit.md#chosen-scope-lead-2026-12-25-overrides-everything-below).

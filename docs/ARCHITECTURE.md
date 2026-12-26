@@ -13,6 +13,8 @@
   Settlement opens AIM with 25 seconds of resumed time. Only AIM accepts a new press.
   Release ticks the clock first, so expiry wins a tie. FlightGeometry uses one 412-wide
   projection for the incoming, selectable and frozen field, shots and controls.
+  Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors
+  both beams to the raised housing and keeps the correction action above it.
   Stars, trails and planets share resumed flight time across misses, teaching and retries.
 - A correct shot freezes the field for the beam and fragments. The simultaneous bursts
   reveal the score. Between questions a 1,100 ms JUMP moves to the next planet,

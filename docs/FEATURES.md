@@ -7,8 +7,9 @@
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   save a personal grade and appearance. Matching nicknames are allowed.
   The locker shows the installed version beside the device settings.
-- Solve the console equation. Score, shields and the pilot’s grade share one instrument
-  strip. The windscreen shows the question number and seconds left.
+- Solve the equation on Aurora’s raised display. The left tower shows remaining shields.
+  The right tower shows score above the selected grade (K or 1–5). The windscreen
+  shows the question number and remaining active time in tenths of a second.
   Tap one of three numbered asteroids within 25 active seconds of settlement.
   A correct shot splits one rock and its fragments destroy both others.
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions

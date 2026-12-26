@@ -20,8 +20,9 @@ class CockpitEngineTest {
         fun moving(now: Long) {
             val before = skyDrift(false)
             tick(now)
-            assertNotEquals(before, skyDrift(false))
-            assertEquals(elapsed * 134f / 25_000, checkNotNull(skyDrift(false).trailOffset), .001f)
+            val after = skyDrift(false)
+            assertTrue(before.x != after.x || before.y != after.y)
+            assertEquals(elapsed * 134f / 25_000, checkNotNull(after.trailOffset), .001f)
             assertEquals(still, skyDrift(true))
         }
         moving(390)
@@ -69,8 +70,9 @@ class CockpitEngineTest {
             val before = skyDrift(false)
             tick(elapsed + ms)
             uninterrupted.tick(elapsed)
-            assertNotEquals(before, skyDrift(false))
-            assertEquals(elapsed * 134f / 25_000 % 221f, checkNotNull(skyDrift(false).trailOffset), .001f)
+            val after = skyDrift(false)
+            assertTrue(before.x != after.x || before.y != after.y)
+            assertEquals(elapsed * 134f / 25_000 % 221f, checkNotNull(after.trailOffset), .001f)
             assertEquals(uninterrupted.skyDrift(false), skyDrift(false))
         }
         advanceBy(390)
@@ -185,14 +187,14 @@ class CockpitEngineTest {
         assertEquals(Phase.RETRY, phase)
     }
 
-    @Test fun previewDoesNotAnnounceAnswersAndAimRoundsSecondsUp() = with(patrol()) {
+    @Test fun previewDoesNotAnnounceAnswersAndAimRoundsTenthsUp() = with(patrol()) {
         assertFalse(description(false).contains("="))
         tick(390)
         assertTrue(description(false).contains("8, 7, 5"))
-        tick(1389)
-        assertTrue(status().endsWith("25 s"))
-        tick(1390)
-        assertTrue(status().endsWith("24 s"))
+        tick(489)
+        assertEquals("25.0 s", status())
+        tick(490)
+        assertEquals("24.9 s", status())
         down(1, 1)
         up(1)
         tick(1824)
@@ -202,8 +204,8 @@ class CockpitEngineTest {
         assertFalse(description(false).contains("="))
         assertEquals("NEXT QUESTION", status())
         tick(2924)
-        assertTrue(status().startsWith("2 / 6"))
-        assertTrue(status().endsWith("25 s"))
+        assertEquals("2 / 6", wave())
+        assertEquals("25.0 s", status())
     }
 
     @Test fun perfectPatrol() = with(engine) {

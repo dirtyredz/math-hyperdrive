@@ -5,10 +5,11 @@ import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
 
-internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: String) {
+internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, grade: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
+    windowFrame(view.deckY)
     var bolt: Bolt? = null
     when (f.phase) {
         Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.age))
@@ -22,7 +23,7 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
         }
         Phase.GAME_OVER -> {
             if (f.impact) shieldHit(f, view, reduced)
-            group(206f, view.focus) {
+            group(206f, minOf(view.focus, view.impact.y - 108f)) {
                 box(-161f, -62f, 322f, 124f, 22f, INK, HOT, 4f)
                 label("Shields down!", 0f, -20f, 38f, GOLD, 292f)
                 label("Restarting Sum Patrol", 0f, 28f, 22f, ICE)
@@ -33,7 +34,7 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     if (f.success == Attempt.FIRST && (f.phase == Phase.JUMP || f.chain() == Chain.CLEAR) && !jump.incoming) {
         label("+${RunEngine.HIT_POINTS}", 206f, view.field * .56f, 40f, GOLD, outline = true)
     }
-    statusStrip(f)
-    dashboard(f, view.field, level, jump, reduced)
     if (bolt != null) missedShot(bolt)
+    statusStrip(f)
+    dashboard(f, view, grade, jump)
 }

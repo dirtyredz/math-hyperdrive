@@ -9,20 +9,39 @@ data class Asteroid(val x: Float, val y: Float, val scale: Float, val tilt: Floa
     val radius get() = 59f * scale
 }
 
+internal data class ControlBounds(val left: Float, val top: Float, val width: Float, val height: Float)
+
 class FlightGeometry(width: Float, height: Float) {
     val unit = width / 412f
     val height = height / unit
-    val field = this.height - 246f
-    val focus = field * .41f
+    val deckY = this.height * .6f
+    val deckScale = (this.height - deckY) / 350f
+    val field = deckY - 69f * deckScale
+    // Round four lifts the incoming layer from flight.mjs seven units above its original projection.
+    private val projection = this.height - 246f
+    val focus = projection * .41f - 7f
     val impact = Asteroid(147f, field - 137f, 1.73f, -32f)
     val cardTop = maxOf(72f, (field - 420f + 32f) / 2)
     val actionY = minOf(cardTop + 361f, field - 85f)
     val cardScale = (actionY - cardTop) / 361f
 
+    internal val pauseButton = control(375f, 7f, 46f, 46f)
+    internal val teachingButton = control(206f, actionY, 320f, 58f)
+
+    private fun control(x: Float, y: Float, w: Float, h: Float): ControlBounds {
+        val width = maxOf(48f, w * unit)
+        val height = maxOf(48f, h * unit)
+        val left = (x * unit - width / 2).coerceIn(0f, 412f * unit - width)
+        val top = y * unit
+        return ControlBounds(left, top, width, height)
+    }
+
     fun project(choice: Int, approach: Float, reduced: Boolean): Asteroid {
         val t = if (reduced) 0f else approach.coerceIn(0f, 1f)
         val row = if (choice == 1) .32f else .63f
-        return Asteroid(83f + choice * 123, field * (row + .04f * t), 1f + .12f * t, choice * 23f - 19)
+        val start = minOf(projection * row - 7f, field - 69f)
+        val travel = minOf(projection * .04f, field - 68f - start)
+        return Asteroid(83f + choice * 123, start + travel * t, 1f + .12f * t, choice * 23f - 19)
     }
 
     fun incoming(choice: Int, scale: Float): Asteroid {

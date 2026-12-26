@@ -7,7 +7,10 @@
   changing display order. Only `muted` and `reduced` stay live in preferences.
   Never seed completion receipts from legacy bests.
 - Tempo occupies the sidekick slot.
-- In flight, scale both axes from the 412-unit width. The last 246 units belong to the console.
+- In flight, scale both axes from the 412-unit width. The 246-unit offset belongs only
+  to the incoming projection. Aurora starts its 350-unit grid at 60% of the safe height.
+  The muzzle and teaching controls use the raised lip, 69 grid units above that origin.
+  Undo the grid’s vertical scale for text.
   Keep 58 × 58 dp minimum targets distinct and the missed beam’s full width clear
   of all three frozen hulls, including at the end of AIM on the board.
   Reject presses begun before settlement. Discard frame overshoot at phase changes.

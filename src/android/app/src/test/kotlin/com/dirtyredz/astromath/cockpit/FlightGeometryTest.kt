@@ -11,14 +11,41 @@ class FlightGeometryTest {
     }
 
     @Test fun stableProjection() = with(FlightGeometry(412f, 915f)) {
-        assertEquals(669f, field, .001f)
-        assertEquals(Asteroid(83f, .63f * field, 1f, -19f), project(0, -1f, false))
-        assertEquals(Asteroid(206f, .32f * field, 1f, 4f), project(1, 0f, false))
+        assertEquals(549f, deckY, .001f)
+        assertEquals(476.846f, field, .001f)
+        assertEquals(83f, project(0, -1f, false).x, 0f)
+        assertEquals(414.47f, project(0, 0f, false).y, 8f)
+        assertEquals(Asteroid(206f, .32f * 669f - 7f, 1f, 4f), project(1, 0f, false))
         val late = project(2, 2f, false)
         assertEquals(329f, late.x, 0f)
-        assertEquals(.67f * field, late.y, .001f)
+        assertEquals(field - 68f, late.y, .001f)
         assertEquals(1.12f, late.scale, 0f)
         assertEquals(27f, late.tilt, 0f)
+    }
+
+    @Test fun boardMatchesRaisedField() = with(FlightGeometry(1080f, 1920f)) {
+        assertEquals(382f, field, 1f)
+        assertEquals(148.6f, project(1, 0f, false).y, 1f)
+        assertEquals(299.4f, project(2, 0f, false).y, 1f)
+    }
+
+    @Test fun controlsEncloseTheirArtworkAndStayClearOfTheDeck() {
+        for (view in views) with(view) {
+            with(pauseButton) {
+                assertTrue(width >= 48f && height >= 48f)
+                assertTrue(left >= 0f && top >= 0f)
+                assertTrue(left <= 352f * unit + .001f && left + width >= 398f * unit - .001f)
+                assertTrue(top <= 7f * unit + .001f && top + height >= 53f * unit - .001f)
+                assertTrue(left + width <= 412f * unit + .001f)
+            }
+            with(teachingButton) {
+                assertTrue(width >= 48f && height >= 48f)
+                assertEquals(206f * unit, left + width / 2, .001f)
+                assertEquals(actionY * unit, top, .001f)
+                assertTrue(top + height < view.field * unit)
+                assertTrue(top > (cardTop + 345f * cardScale) * unit)
+            }
+        }
     }
 
     @Test fun targetsFollowProjectionAndHaveRoomForFingerPads() {
@@ -30,7 +57,7 @@ class FlightGeometryTest {
                     if (reduced) assertEquals(incoming(i, 1f), p)
                     val reach = maxOf(29f / unit, p.radius)
                     assertTrue(p.x in reach..(412f - reach))
-                    assertTrue(p.y in (62f + reach)..(field - 43f - reach))
+                    assertTrue(p.y in (62f + reach)..(field - 1f - reach))
                     for (j in 0 until i) {
                         val other = project(j, t, reduced)
                         assertTrue(maxOf(abs(other.x - p.x), abs(other.y - p.y)) > 2 * reach)

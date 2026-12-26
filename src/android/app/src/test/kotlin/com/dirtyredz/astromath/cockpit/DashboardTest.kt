@@ -3,9 +3,9 @@ package com.dirtyredz.astromath.cockpit
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
 import com.dirtyredz.astromath.math.ProblemGenerator
-import com.dirtyredz.astromath.players.Cadet
 import kotlin.random.Random
 import org.junit.Assert.*
 import org.junit.Test
@@ -18,6 +18,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DashboardTest {
+    private val views = listOf(
+        FlightGeometry(412f, 915f), FlightGeometry(360f, 800f), FlightGeometry(1080f, 1920f)
+    )
     private val bitmap = Bitmap.createBitmap(412, 915, Bitmap.Config.ARGB_8888)
     private val art = Art()
     private val pixels = IntArray(bitmap.width * bitmap.height)
@@ -28,54 +31,80 @@ class DashboardTest {
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     }
 
-    private fun bounds(color: Int, left: Int = 0, right: Int = 412): Rect {
+    private fun bounds(color: Int, left: Int = 0, right: Int = 412, top: Int = 0, bottom: Int = 915): Rect {
         val result = Rect()
         for (i in pixels.indices) {
             if (pixels[i] != color) continue
             val x = i % bitmap.width
             val y = i / bitmap.width
-            if (x in left until right) result.union(x, y, x + 1, y + 1)
+            if (x in left until right && y in top until bottom) result.union(x, y, x + 1, y + 1)
         }
         assertFalse(result.isEmpty)
         return result
     }
 
-    @Test fun gradeFiveQuestionsAndTwoIndependentlyFittedLinesStayInsideTheWell() {
-        val well = Rect(39, 33, 373, 120)
-        for (q in ProblemGenerator(Random(42)).patrol(5)) {
-            draw { questionWell("${q.prompt} = ?") }
-            assertTrue(well.contains(bounds(ICE)))
-            draw { questionWell("${q.prompt} = ${q.answer}", solved = true) }
-            assertTrue(well.contains(bounds(GOLD)))
-        }
-        val long = "99 + 99 + 99 + 99 + 99 + 99"
-        for ((first, second) in listOf(long to "Find the sum", "Find the sum" to long)) {
-            draw { questionWell(first, second) }
-            val top = bounds(ICE)
-            val bottom = bounds(GOLD)
-            assertTrue(well.contains(top))
-            assertTrue(well.contains(bottom))
-            assertTrue(top.bottom < bottom.top)
-            assertTrue((if (first == long) bottom else top).height() >= 18)
-        }
-    }
-
-    @Test fun scoreLevelAndAllThreeSocketsFitTheStrip() {
-        for (count in 0..3) {
-            draw { instruments(60, count, Cadet(grade = 0).level, count < 3) }
-            assertTrue(Rect(17, 167, 125, 214).contains(bounds(GOLD)))
-            assertTrue(Rect(287, 167, 395, 214).contains(bounds(ICE, 280)))
-            for (i in 0..2) {
-                val x = 169 + i * 37
-                assertEquals(if (i < count) ICE else CORAL, bitmap.getPixel(x, 189))
+    @Test fun gradeFiveAndTwoLineQuestionsStayInsideTheRaisedDisplay() {
+        val questions = ProblemGenerator(Random(42)).patrol(5)
+        for (view in views) {
+            val y = view.deckY
+            val sy = view.deckScale
+            val well = Rect(94, (y - 17 * sy).toInt(), 318, (y + 122 * sy).toInt())
+            for (q in questions) {
+                draw { console(view, "${q.prompt} = ?", false, 0, 3, 5) }
+                assertTrue(well.contains(bounds(ICE, 80, 332)))
+                draw { console(view, "${q.prompt} = ${q.answer}", true, 60, 2, 5) }
+                assertTrue(well.contains(bounds(GOLD, 80, 332)))
+            }
+            val long = "99 + 99 + 99 + 99 + 99 + 99"
+            for ((first, second) in listOf("f(x) = 9x \u2212 9" to "Find f(\u22129)",
+                long to "Find the sum", "Find the sum" to long)) {
+                draw { console(view, "$first\n$second", false, 1240, 2, 40) }
+                val upper = bounds(ICE, 80, 332)
+                val lower = bounds(AURORA, 90, 322, y.toInt(), (y + 110 * sy).toInt())
+                assertTrue(well.contains(upper))
+                assertTrue(well.contains(lower))
+                assertTrue(upper.bottom < lower.top)
+                assertTrue((if (first == long) lower else upper).height() >= 18)
             }
         }
     }
 
+    @Test fun countersStayInSeparateRowsAndShieldsDrainFromTheTop() {
+        for (view in views) for (count in 0..3) {
+            fun y(offset: Int) = (view.deckY + offset * view.deckScale).toInt()
+            val grade = listOf(0, 2, 5, 40)[count]
+            val score = listOf(0, 60, 1240, 9999)[count]
+            draw { console(view, "3 + 4 = ?", false, score, count, grade) }
+            val scoreText = bounds(0xffffdc66.toInt(), 335)
+            val levelText = bounds(ICE, 335, 412, y(135), y(230))
+            val titles = 0xffc7e3ff.toInt()
+            val scoreTitle = bounds(titles, 335, 412, y(48), y(135))
+            val levelTitle = bounds(titles, 335, 412, y(135), y(230))
+            val upper = Rect(348, y(61), 402, y(134))
+            val lower = Rect(348, y(137), 402, y(210))
+            assertTrue(upper.contains(scoreTitle) && upper.contains(scoreText))
+            assertTrue(lower.contains(levelTitle) && lower.contains(levelText))
+            assertTrue(scoreTitle.bottom < scoreText.top)
+            assertTrue(levelTitle.bottom < levelText.top)
+            for (i in 0..2) {
+                val pixel = bitmap.getPixel(42, y(121 + i * 32))
+                if (i < 3 - count) assertEquals(0xff273554.toInt(), pixel)
+                else assertTrue(android.graphics.Color.green(pixel) > 190)
+            }
+        }
+    }
+
+    @Test fun statusAndPauseHaveSeparateWindows() {
+        val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).patrol(5)), 5, true)
+        draw { statusStrip(engine) }
+        assertTrue(Rect(106, 1, 198, 47).contains(bounds(ICE, 0, 330)))
+        assertTrue(Rect(202, 1, 306, 47).contains(bounds(AURORA)))
+        assertTrue(Rect(356, 10, 394, 47).contains(bounds(ICE, 330)))
+    }
+
     @Test fun teachingAndActionFitBetweenStatusAndDeck() {
         val q = ProblemGenerator(Random(17)).patrol(5).first()
-        for (height in listOf(915f, 412f * 16 / 9)) for (reveal in listOf(false, true)) {
-            val view = FlightGeometry(412f, height)
+        for (view in views) for (reveal in listOf(false, true)) {
             draw { correction(view, q, null, reveal, 1f) }
             assertTrue(view.cardTop > 62f)
             assertTrue(view.cardTop + 345f * view.cardScale < view.actionY)

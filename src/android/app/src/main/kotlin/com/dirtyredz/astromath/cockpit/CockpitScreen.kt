@@ -63,13 +63,13 @@ fun CockpitScreen(vm: GameViewModel) {
             }
         }.semantics { contentDescription = description }, height = geometry.height) {
             vm.frame
-            flightView(flight, vm.settings.reduced, geometry, vm.cadet.level)
+            flightView(flight, vm.settings.reduced, geometry, vm.cadet.grade)
             if (flight.phase == Phase.MISS) vm.missDrawn()
         }
-        geometry.control(373f, 38.5f, 44f, 45f, "Pause", vm::pause)
+        geometry.pauseButton.control("Pause", vm::pause)
         if (teaching) {
             val action = if (vm.phase == Phase.RETRY) "Try again" else "Continue"
-            geometry.control(206f, geometry.actionY + 29, 320f, 58f, action) {
+            geometry.teachingButton.control(action) {
                 vm.update { proceed(vm.settings.reduced) }
             }
         }
@@ -77,11 +77,7 @@ fun CockpitScreen(vm: GameViewModel) {
 }
 
 @Composable
-private fun FlightGeometry.control(x: Float, y: Float, w: Float, h: Float, name: String, action: () -> Unit) {
-    val width = maxOf(48f, w * unit)
-    val height = maxOf(48f, h * unit)
-    val left = (x * unit - width / 2).coerceIn(0f, 412f * unit - width)
-    val top = (y * unit - height / 2).coerceAtLeast(0f)
+private fun ControlBounds.control(name: String, action: () -> Unit) {
     Box(Modifier.offset(left.dp, top.dp).size(width.dp, height.dp)
         .semantics { contentDescription = name }
         .clickable(role = Role.Button, onClick = action))

@@ -9,7 +9,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 internal const val CORAL = -0x7892
-internal const val TRIM = -0xad9560
 
 internal fun faded(color: Int, opacity: Float) =
     (color and 0xffffff) or (((color ushr 24) * opacity).toInt() shl 24)
@@ -19,7 +18,6 @@ internal fun flightGradient(x: Float, y: Float, w: Float, h: Float, a: Int, b: I
         intArrayOf(a or -0x1000000, b or -0x1000000, d or -0x1000000),
         floatArrayOf(0f, .56f, 1f), Shader.TileMode.CLAMP)
 
-internal val metal by lazy { flightGradient(0f, 0f, 412f, 700f, 0x7187ba, 0x263865, 0x101831) }
 private val dusk by lazy { flightGradient(0f, 0f, 1f, 1f, 0x080e2d, 0x392669, 0x057e97) }
 private val sunset by lazy { flightGradient(-62f, -62f, 124f, 124f, 0xfff4ad, 0xff8059, 0x932777) }
 private val sea by lazy { flightGradient(-86f, -86f, 172f, 172f, 0xafffff, 0x1993c1, 0x332478) }
@@ -136,11 +134,4 @@ internal fun Art.flightSpace(view: FlightGeometry, index: Int, jump: Jump, drift
     }
     drift.trailOffset?.let { trails(view, it) }
     rush(view, jump)
-    mirror {
-        val hull = "M0 0H105L37 41L9 121V${view.field - 72}L48 ${view.field + 28}H0Z"
-        path(hull, ICE, shader = metal)
-        path(hull, INK, 4f)
-        path("M4 106L30 36L82 4", MINT, 3f)
-        group(4f, view.field - 100) { path("M0 0v36l22 53", TRIM, 5f) }
-    }
 }
