@@ -1,3 +1,13 @@
+## V3 method changed AFTER the results (Skippy ruling, 2026-12-26; overrides V3 below)
+
+This amendment was made **after** V3 had failed by video and after the diagnosis numbers were seen.
+
+- **Method:** in-app monotonic time from the presented AIM frame to expiry, replacing screen-recording time.
+- **Why:** the video's end-edge lag is the emulator's display (it matches Android's own display times within 5 ms), and it is present on v0.1.8 too, so it is not app timing.
+- **Target:** the ORIGINAL tolerance, 25,000 ms plus or minus two frames (about 268 ms). Not tightened.
+- **Data:** re-score the 12 recorded diagnosis runs; re-measure only if they are incomplete.
+- **Observation, not a pass condition:** the shield loss appeared on the emulator screen 278-529 ms after expiry; check on the owner's phone after install.
+
 ## Amendment (lead, 2026-12-26): console F approved; overrides everything below
 
 The hold is lifted. The owner picked **F: Aurora** from round 4 (Mailbox operation `71e7cb20`). The visual
