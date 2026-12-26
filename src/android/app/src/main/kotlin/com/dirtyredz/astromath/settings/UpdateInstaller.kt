@@ -8,17 +8,15 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 class UpdateInstaller(private val context: Context) {
-    fun ensurePermission(): Boolean {
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            context.startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:${context.packageName}")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-            return false
-        }
-        return true
+    fun permitted() = context.packageManager.canRequestPackageInstalls()
+
+    fun openPermissionSettings() {
+        context.startActivity(
+            Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 
     fun install(file: File) {

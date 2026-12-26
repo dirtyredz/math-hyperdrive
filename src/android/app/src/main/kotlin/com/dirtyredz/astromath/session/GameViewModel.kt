@@ -12,7 +12,7 @@ import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import kotlinx.coroutines.*
 
-enum class Screen { LOADING, LOAD_FAILED, HUB, LOCKER, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
+enum class Screen { LOADING, LOAD_FAILED, HUB, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
 
 class GameViewModel(
     private val store: PlayerStore,
@@ -93,10 +93,10 @@ class GameViewModel(
     fun navigate(destination: Screen) {
         val allowed = when (screen) {
             Screen.HUB -> setOf(Screen.PILOTS, Screen.LOCKER, Screen.BESTS)
-            Screen.LOCKER -> setOf(Screen.EDIT, Screen.CUSTOMIZE, Screen.PILOTS, Screen.HUB)
+            Screen.LOCKER -> setOf(Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE, Screen.PILOTS, Screen.HUB)
             Screen.PILOTS -> setOf(Screen.ADD, Screen.HUB)
             Screen.ADD -> setOf(Screen.PILOTS)
-            Screen.CUSTOMIZE, Screen.EDIT -> setOf(Screen.LOCKER)
+            Screen.SETTINGS, Screen.CUSTOMIZE, Screen.EDIT -> setOf(Screen.LOCKER)
             Screen.RESULTS -> setOf(Screen.BESTS, Screen.HUB)
             Screen.BESTS, Screen.PAUSE -> setOf(Screen.HUB)
             else -> emptySet()
@@ -111,7 +111,7 @@ class GameViewModel(
             Screen.FLIGHT -> pause()
             Screen.PAUSE -> resume()
             Screen.ADD -> navigate(Screen.PILOTS)
-            Screen.EDIT, Screen.CUSTOMIZE -> navigate(Screen.LOCKER)
+            Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE -> navigate(Screen.LOCKER)
             else -> hub()
         }
     }

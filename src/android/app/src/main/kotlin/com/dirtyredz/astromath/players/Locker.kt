@@ -11,7 +11,6 @@ import com.dirtyredz.astromath.session.Screen
 @Composable
 fun Locker(vm: GameViewModel) {
     val player = vm.player
-    val settings = vm.settings
     val context = LocalContext.current
     val version = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
@@ -27,12 +26,7 @@ fun Locker(vm: GameViewModel) {
             label("For everyone on this device", 163f, 30f, 17f, SOFT, 246f)
             label("v$version", 333f, 30f, 17f, MINT, 78f)
         }
-        PilotButton(y + 414, if (settings.muted) "Sound   OFF" else "Sound   ON", 40f, 158f, on = !settings.muted) {
-            vm.configure(vm.settings.copy(muted = !vm.settings.muted))
-        }
-        PilotButton(y + 414, if (settings.motionOn) "Motion   ON" else "Motion   OFF", 214f, 158f, on = settings.motionOn) {
-            vm.configure(vm.settings.withMotion(!vm.settings.motionOn))
-        }
+        PilotButton(y + 414, "Settings & updates", 40f, 332f) { vm.navigate(Screen.SETTINGS) }
         PilotButton(y + 542, "Back to hub", primary = true, action = vm::hub)
     }
 }

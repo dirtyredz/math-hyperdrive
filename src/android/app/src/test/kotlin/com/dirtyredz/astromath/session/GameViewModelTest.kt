@@ -67,6 +67,31 @@ class GameViewModelTest {
 
     private fun GameViewModel.shown(agoMs: Long = 0) = aimPresented(flight.aimToken, agoMs)
 
+    @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
+        val vm = session()
+        val pilot = vm.player
+        vm.navigate(Screen.SETTINGS)
+        assertEquals(Screen.HUB, vm.screen)
+        vm.navigate(Screen.LOCKER)
+        vm.navigate(Screen.SETTINGS)
+        assertEquals(Screen.SETTINGS, vm.screen)
+        vm.start()
+        assertEquals(Screen.SETTINGS, vm.screen)
+        val changed = DeviceSettings(muted = false, reduced = true)
+        vm.configure(changed)
+        vm.back()
+        assertEquals(Screen.LOCKER, vm.screen)
+        assertEquals(changed, store.device)
+        assertSame(pilot, vm.player)
+        vm.back()
+        vm.start()
+        vm.navigate(Screen.SETTINGS)
+        assertEquals(Screen.FLIGHT, vm.screen)
+        vm.pause()
+        vm.navigate(Screen.SETTINGS)
+        assertEquals(Screen.PAUSE, vm.screen)
+    }
+
     @Test fun arrivalFreezesAcrossPauseAndBackgroundAndReplayStartsLocked() {
         val vm = session()
         vm.visibility(true)

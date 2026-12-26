@@ -22,6 +22,7 @@ import com.dirtyredz.astromath.hub.ShipHub
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
+import com.dirtyredz.astromath.settings.SettingsScreen
 import com.dirtyredz.astromath.storage.GameDatabase
 
 @Composable
@@ -42,6 +43,7 @@ fun MathApp() {
             when (vm.screen) {
                 Screen.HUB -> ShipHub(vm)
                 Screen.LOCKER -> Locker(vm)
+                Screen.SETTINGS -> SettingsScreen(vm)
                 Screen.FLIGHT -> CockpitScreen(vm)
                 Screen.RESULTS -> Results(vm)
                 Screen.PILOTS, Screen.BESTS -> PlayerPicker(vm, vm.screen == Screen.BESTS)
