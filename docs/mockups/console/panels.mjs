@@ -1,4 +1,4 @@
-﻿import { box, dot, group, line, path, repeat, txt } from '../art.mjs'
+import { box, dot, group, line, path, repeat, txt } from '../art.mjs'
 import { flightScreen } from '../flight.mjs'
 
 const paint = (id) => 'url(#' + id + ')'
@@ -397,4 +397,17 @@ export function panel(h, k) {
     canopy(h, k) +
     group(0, h - 246, 1, [avionics, panoramic, salvage][k]())
   )
+}
+export {
+  canopy,
+  field,
+  glow,
+  gradient,
+  label,
+  metal,
+  mirror,
+  paint,
+  prompt,
+  screw,
+  shield,
 }

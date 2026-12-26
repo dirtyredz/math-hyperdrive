@@ -1,4 +1,19 @@
-﻿# Math Hyperdrive console studies
+# Math Hyperdrive console studies
+
+## D and E · Wraparound cockpits
+
+[Review all six images](redo.html) or compare [phones](phone-redo.png) and [portrait boards](board-redo.png).
+
+The reference frames the view with a roof rail and side posts. Its raised instrument towers flank a central display, with rows of lamps and angled wings coming forward on each side. These studies use that spatial arrangement in the lower 40% of a portrait frame. The canopy clears the existing flight-long asteroids, which carry all three answers. The left wing shows radar and the right shows attitude. Both towers repeat the same shield count, with two of three banks lit. The reference artwork, controls and separate bottom strip are omitted.
+
+| Direction | Renders | Jetpack Compose approach |
+| --- | --- | --- |
+| D · Titanium | [Phone](phone-d.png) · [Board](board-d.png) | Cache the angular frame, brushed plates and vent slots with drawWithCache. Use mirrored Canvas paths and edge gradients for the projecting wings. Draw the amber question and lower counters in separate beveled wells, then illuminate the shield segments from one count. |
+| E · Eclipse | [Phone](phone-e.png) · [Board](board-e.png) | Extend the tower side faces and draw the receding louvers behind the glass. Clip cyan light, score, level and prompt to one inset rounded rectangle. Add a translucent diagonal reflection. Transform the two wing instruments independently and keep prompt text at its natural aspect ratio. |
+
+Run `node docs/mockups/console/export.mjs --redo` with the setup below. This checks the script-free review page's image list, renders D and E, and leaves the first round intact.
+
+## A through C · First round
 
 Compare [phone at 412 × 915](phone-comparison.png) or [portrait board at 1080 × 1920](board-comparison.png). All six use the signed answers from the existing flight-long scene. The pilot is on question five with two shields left. The clock and pause switch sit on the overhead rail.
 

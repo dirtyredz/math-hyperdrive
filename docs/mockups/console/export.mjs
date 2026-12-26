@@ -1,4 +1,5 @@
-﻿import { panel } from './panels.mjs'
+import { deck } from './deck.mjs'
+import { panel } from './panels.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import {
@@ -13,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const redo = process.argv.includes('--redo')
 const frames = new Map()
 function page(id, width, height, body) {
   frames.set(id, [width, height])
@@ -27,24 +29,42 @@ for (const [device, w, h] of [
   ['phone', 412, 915],
   ['board', 1080, 1920],
 ]) {
-  const columns = ['A / Avionics', 'B / Panoramic', 'C / Salvage'].map(
-    (name, i) => {
-      const id = device + '-' + name[0].toLowerCase()
-      page(
-        id,
-        w,
-        h,
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 412 ${(412 * h) / w}" role="img" aria-label="${name}">${panel((412 * h) / w, i)}</svg>`,
-      )
-      return `<section><header>${name.toUpperCase()}</header><img width="${w}" height="${h}" src="${id}.png" alt="${name}"></section>`
-    },
-  )
+  const names = redo
+    ? ['D / Titanium', 'E / Eclipse']
+    : ['A / Avionics', 'B / Panoramic', 'C / Salvage']
+  const columns = names.map((name, i) => {
+    const id = device + '-' + name[0].toLowerCase()
+    page(
+      id,
+      w,
+      h,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 412 ${(412 * h) / w}" role="img" aria-label="${name}">${(redo ? deck : panel)((412 * h) / w, i)}</svg>`,
+    )
+    return `<section><header>${name.toUpperCase()}</header><img width="${w}" height="${h}" src="${id}.png" alt="${name}"></section>`
+  })
   page(
-    device + '-comparison',
-    3 * w + 96,
+    device + (redo ? '-redo' : '-comparison'),
+    names.length * (w + 24) + 24,
     h + 100,
     '<main>' + columns.join('') + '</main>',
   )
+}
+
+if (redo) {
+  const review = readFileSync('redo.html', 'utf8')
+  const images = Array.from(
+    review.matchAll(/<img\s+src="([^"]+)"/g),
+    (m) => m[1],
+  )
+  const expected = Array.from(frames.keys(), (id) => id + '.png')
+  if (
+    /<script/i.test(review) ||
+    images[0] !== 'phone-redo.png' ||
+    images[1] !== 'board-redo.png' ||
+    images.length !== expected.length ||
+    expected.some((id) => !images.includes(id))
+  )
+    throw Error('Check redo.html image list')
 }
 
 const browser = [
