@@ -137,8 +137,8 @@ class GameViewModel(
 
     private fun beginPatrol() {
         patrol = PatrolLaunch(player)
-        flight = CockpitEngine(RunEngine(ProblemGenerator().patrol(patrol.grade)), patrol.grade)
-        phase = Phase.AIM
+        flight = CockpitEngine(RunEngine(ProblemGenerator().patrol(patrol.grade)), patrol.grade, settings.reduced)
+        phase = flight.phase
         enterFlight()
         audio.play(Cue.START)
     }
@@ -176,7 +176,7 @@ class GameViewModel(
                 pending = RunCommit(patrol, flight.run.score)
                 save()
             }
-            Phase.AIM, Phase.JUMP -> Unit
+            Phase.ARRIVAL, Phase.AIM, Phase.JUMP -> Unit
         }
     }
 

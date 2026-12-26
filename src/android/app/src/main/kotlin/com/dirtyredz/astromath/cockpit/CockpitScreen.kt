@@ -69,7 +69,7 @@ fun CockpitScreen(vm: GameViewModel) {
         Control(348, 20, 56, 58, "Pause", vm::pause)
         if (phase == Phase.RETRY || phase == Phase.REVEAL) {
             Control(22, 839, 368, 75, if (phase == Phase.RETRY) "Try again" else "Continue") {
-                vm.update { proceed() }
+                vm.update { proceed(vm.settings.reduced) }
             }
         }
     }

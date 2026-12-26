@@ -32,6 +32,7 @@ fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, pla
     box(350f, 25f, 48f, 48f, 15f, INK, SOFT, 2f)
     path("M368 41v16M380 41v16", ICE, 5f)
     when (phase) {
+        Phase.ARRIVAL -> Unit
         Phase.AIM, Phase.HIT, Phase.CORRECTED -> asteroids(f, view, reduced, chain)
         Phase.JUMP -> if (!reduced) jumpField(f, view, jump)
         Phase.MISS -> bolt = shieldHit(f, view, reduced)
@@ -53,7 +54,7 @@ fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, pla
     }
     group(355f, 602f, .84f, -9f) { sidekickSlot() }
     if (finalBurst || impact) {
-        val message = if (impact) "Shield hit!  −1" else f.clearMessage
+        val message = if (impact) "Shield hit!  −1" else "All clear!"
         box(91f, 593f, 230f, 41f, 15f, INK, if (impact) HOT else MINT, 2f)
         label(message, 206f, 613f, 21f, if (impact) GOLD else ICE, 214f)
         group(54f, 606f, .88f) { helmet(player.cadet) }

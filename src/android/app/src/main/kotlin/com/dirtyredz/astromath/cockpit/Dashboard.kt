@@ -42,7 +42,7 @@ internal fun Art.dashboard(f: CockpitEngine, impact: Boolean, jump: Jump) = grou
         Phase.REVEAL -> "Continue ▶"
         Phase.MISS -> "Incoming!"
         Phase.AIM -> "Tap a number to fire"
-        Phase.JUMP -> f.clearMessage
+        Phase.JUMP -> "All clear!"
         else -> "Sum Patrol"
     }
     label(title, 206f, 214f, 19f, INK)

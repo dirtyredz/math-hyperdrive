@@ -2,6 +2,7 @@ package com.dirtyredz.astromath.storage
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.dirtyredz.astromath.cockpit.CockpitEngine
 import com.dirtyredz.astromath.cockpit.Phase
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.*
@@ -151,7 +152,9 @@ class GameDatabaseTest {
                         clock += 100
                         vm.update()
                     }
-                    vm.update { proceed() }
+                    assertEquals(Phase.RETRY, vm.phase)
+                    clock += CockpitEngine.IMPACT_MS
+                    vm.update { proceed(vm.settings.reduced) }
                 }
                 vm.update { down(2, question.choices.indexOf(question.answer)); up(2) }
                 clock += vm.phase.duration

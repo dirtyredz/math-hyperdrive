@@ -4,7 +4,7 @@ import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
 
 enum class Phase(val duration: Long = Long.MAX_VALUE) {
-    AIM, HIT(650), JUMP(1100), MISS(PASS_MS + 600),
+    ARRIVAL(390), AIM, HIT(650), JUMP(1100), MISS(PASS_MS + 600),
     RETRY, REVEAL, CORRECTED(900), GAME_OVER(1500), DONE
 }
 
@@ -13,16 +13,20 @@ fun approachDuration(grade: Int): Long = when (grade) {
     else -> error("Unknown grade")
 }
 
-class CockpitEngine(val run: RunEngine, grade: Int) {
+class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
     companion object {
         const val MAX_SHIELDS = 3
+        const val IMPACT_MS = 500L
         private const val STATIC_HOLD = 360L
     }
 
-    var phase = Phase.AIM
+    var phase = entry(reduced)
         private set
-    var clearMessage = "All clear!"
+    private fun entry(reduced: Boolean) = if (reduced) Phase.AIM else Phase.ARRIVAL
+
+    var success: Attempt? = null
         private set
+    val teaching get() = (phase == Phase.RETRY || phase == Phase.REVEAL) && age >= IMPACT_MS
     var fired = 1
         private set
     val deadline = approachDuration(grade)
@@ -56,6 +60,7 @@ class CockpitEngine(val run: RunEngine, grade: Int) {
     private fun enter(next: Phase) {
         cancel()
         drawnMissAge = null
+        if (next == Phase.AIM || next == Phase.ARRIVAL) success = null
         phase = next
         since = elapsed
     }
@@ -73,6 +78,7 @@ class CockpitEngine(val run: RunEngine, grade: Int) {
         last = now
         elapsed += now - previous
         when (phase) {
+            Phase.ARRIVAL -> if (reduced || age >= phase.duration) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {
                 fired = 1
                 shotAge = deadline
@@ -97,7 +103,7 @@ class CockpitEngine(val run: RunEngine, grade: Int) {
             Phase.GAME_OVER -> if (age >= phase.duration) {
                 run.restart()
                 shield = MAX_SHIELDS
-                enter(Phase.AIM)
+                enter(entry(reduced))
             }
             else -> Unit
         }
@@ -114,13 +120,11 @@ class CockpitEngine(val run: RunEngine, grade: Int) {
 
     private fun advance() = enter(if (run.advance()) Phase.DONE else Phase.AIM)
 
-    fun proceed() {
-        if (last == null) return
-        when (phase) {
-            Phase.RETRY -> enter(Phase.AIM)
-            Phase.REVEAL -> advance()
-            else -> Unit
-        }
+    fun proceed(reduced: Boolean) {
+        if (last == null || !teaching) return
+        if (phase == Phase.RETRY) enter(entry(reduced))
+        else if (!reduced && run.next != null) enter(Phase.JUMP)
+        else advance()
     }
 
     fun down(id: Long, choice: Int) {
@@ -136,7 +140,7 @@ class CockpitEngine(val run: RunEngine, grade: Int) {
         fired = target
         shotAge = age
         val attempt = run.answer(run.current.choices[fired])
-        clearMessage = if (attempt == Attempt.FIRST) "All clear!  +${RunEngine.HIT_POINTS}" else "All clear!"
+        success = attempt.takeIf { it == Attempt.FIRST || it == Attempt.CORRECTED }
         enter(when (attempt) {
             Attempt.FIRST -> Phase.HIT
             Attempt.RETRY, Attempt.REVEAL -> Phase.MISS
