@@ -23,6 +23,14 @@ Validation changes: V1 compares with the F renders, not Review 07. V5 is relativ
 pacing no worse than the v0.1.8 baseline (the 33.4 ms target is unreachable on the SwiftShader AVD, where v0.1.7
 measures 296 ms). Intermediate arrival sizes are proven by `JumpTest`.
 
+### V5 replaced (amended after the first results, 2026-12-26; Skippy)
+
+SwiftShader frame timing (p95 400-500 ms, two INCONCLUSIVE runs) cannot resolve a difference. V5 now compares work
+per drawn frame over the same scripted flight, v0.1.8 (139820a) against this build: draw-block executions per
+frame and allocated bytes per frame, counted by uncommitted-to-product instrumentation in throwaway builds.
+Target for each, fixed before measuring: candidate median at most 10% above baseline. Smoothness on a physical
+phone stays with dk-55a7241f and the owner check after install; worse smoothness gets a fix release.
+
 ## Chosen scope (lead, 2026-12-25; overrides everything below)
 
 This release is **v0.1.8 (code 9)**, not v0.1.7. The missed-shot fix and the version label (dk-e9befd93) ship
