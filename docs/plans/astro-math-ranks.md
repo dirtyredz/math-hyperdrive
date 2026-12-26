@@ -13,6 +13,8 @@
 
 ## Chosen scope
 
+**Screens APPROVED as shown** (owner Mailbox answer 2026-12-26, operation f8bd7e8e): `docs/mockups/ranks/` at commit f30e643 on `work/dk-f987fad0/smock`.
+
 Seeded pass APPROVED 2026-12-26 (owner Mailbox answer "Yes, use a test save", operation 2a0db684): the Grade 6-12 checks use a pre-filled test save in the ANU test build only; no cheat in the shipped app, no real player data. Grades K-5 are still checked by real play from Cadet. This supersedes every "not approved" line below.
 
 Ruling 2026-12-26 (owner, verbatim): "Bulk menu page and tanks into the next release aswell". Ranks ship in v0.1.9 with console F, dk-b280af28 and the settings page.
