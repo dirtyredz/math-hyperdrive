@@ -157,6 +157,25 @@ class CockpitEngineTest {
         assertEquals(Phase.AIM, phase)
     }
 
+    @Test fun arrivalEndsTwoRefreshesEarlyAndStillLandsSettled() {
+        for ((rate, end) in listOf(60f to 357L, 120f to 373L, 0f to 390L)) {
+            with(patrol()) {
+                refreshRate = rate
+                presented(0)
+                tick(end - 1)
+                assertEquals(Phase.ARRIVAL, phase)
+                assertTrue(arrivalDrawAge in 388L..389L)
+                tick(end)
+                assertEquals(Phase.AIM, phase)
+                presented(end + 40)
+                tick(end + 40 + deadline - 1)
+                assertEquals(Phase.AIM, phase)
+                tick(end + 40 + deadline)
+                assertEquals(Phase.RETRY, phase)
+            }
+        }
+    }
+
     @Test fun skyKeepsMovingThroughMissAndTeachingButStopsOnPause() = with(patrol()) {
         val still = skyDrift(true)
         assertNull(still.trailOffset)

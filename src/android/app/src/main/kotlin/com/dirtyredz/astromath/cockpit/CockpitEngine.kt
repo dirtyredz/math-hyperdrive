@@ -3,6 +3,7 @@ package com.dirtyredz.astromath.cockpit
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
+import kotlin.math.roundToLong
 
 enum class Phase(val duration: Long = Long.MAX_VALUE) {
     ARRIVAL(390), AIM, HIT(650), JUMP(1100), MISS(PASS_MS + 600),
@@ -35,6 +36,13 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     var viewToken = 0
         private set
     private var heldFrom = 0L
+    // The display's refreshes per second; 0 when unknown.
+    var refreshRate = 0f
+    // The AIM frame reaches the screen about two refreshes after the switch, so ARRIVAL ends that early.
+    private val arrivalEnd
+        get() = Phase.ARRIVAL.duration - if (refreshRate >= 30f) (2_000 / refreshRate).roundToLong() else 0L
+    // The flight is drawn over the shortened ARRIVAL, so it still lands on the settled field.
+    val arrivalDrawAge get() = age * Phase.ARRIVAL.duration / arrivalEnd
     private var shotAge = 0L
     private val approachAge get() = if (phase == Phase.AIM) age else shotAge
     val approach get() = approachAge.toFloat() / deadline
@@ -100,7 +108,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         elapsed += now - previous
         if (unpresented) since += now - previous
         when (phase) {
-            Phase.ARRIVAL -> if (reduced || age >= phase.duration) enter(Phase.AIM)
+            Phase.ARRIVAL -> if (reduced || age >= arrivalEnd) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {
                 fired = 1
                 shotAge = deadline

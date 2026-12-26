@@ -19,6 +19,7 @@
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
+  The engine ends ARRIVAL two display refreshes early, so the AIM frame lands at 390 ms on screen.
   Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.
   The ARRIVAL and AIM clocks hold until their view is on screen. PresentedFrame listens to the
   window's FrameMetrics, finds the frame that drew the view and reports when the renderer finished it
