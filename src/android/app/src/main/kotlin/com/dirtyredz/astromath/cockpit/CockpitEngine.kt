@@ -20,9 +20,10 @@ class CockpitEngine(val run: RunEngine, grade: Int, reduced: Boolean) {
         private const val STATIC_HOLD = 360L
     }
 
+    private fun entry(reduced: Boolean) = if (reduced) Phase.AIM else Phase.ARRIVAL
+
     var phase = entry(reduced)
         private set
-    private fun entry(reduced: Boolean) = if (reduced) Phase.AIM else Phase.ARRIVAL
 
     var success: Attempt? = null
         private set

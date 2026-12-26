@@ -13,16 +13,3 @@ fun Art.pod(number: Int, wrong: Boolean = false) {
         label("×", 31f, -34f, 23f, INK)
     }
 }
-
-private val digits = listOf("75557", "26227", "71747", "71717", "55711", "74717", "74757", "71111", "75757", "75717")
-
-fun Art.pixel(score: Int, x: Float, y: Float, scale: Float) = group(x, y, scale) {
-    score.toString().padStart(4, '0').forEachIndexed { i, n ->
-        digits[n.digitToInt()].forEachIndexed { row, bits ->
-            repeat(3) { col ->
-                if ((bits.digitToInt() and (4 shr col)) != 0)
-                    c.drawRect(i * 4f + col, row.toFloat(), i * 4f + col + .94f, row + .94f, brush(GOLD))
-            }
-        }
-    }
-}

@@ -137,6 +137,36 @@ class GameViewModelTest {
         }
     }
 
+    @Test fun jumpKeepsItsPreviewThroughPauseAndBackgroundUntilSettlement() {
+        val vm = session()
+        vm.visibility(true)
+        vm.start()
+        settle(vm)
+        val next = vm.flight.run.next
+        val q = vm.flight.run.current
+        vm.update { down(1, q.choices.indexOf(q.answer)); up(1) }
+        time += 434
+        vm.update()
+        time += 1099
+        vm.update()
+        vm.pause()
+        time += 5000
+        vm.resume()
+        vm.visibility(false)
+        time += 5000
+        vm.visibility(true)
+        vm.update()
+        assertEquals(Phase.JUMP, vm.phase)
+        assertSame(q, vm.flight.run.current)
+        assertSame(next, vm.flight.run.next)
+        time++
+        vm.update()
+        assertEquals(Phase.AIM, vm.phase)
+        assertSame(next, vm.flight.run.current)
+        assertEquals(0L, vm.flight.age)
+        assertTrue(store.attempts.isEmpty())
+    }
+
     @Test fun motionOffHoldsOnlyFor360ResumedMilliseconds() {
         val vm = session()
         vm.configure(vm.settings.withMotion(false))

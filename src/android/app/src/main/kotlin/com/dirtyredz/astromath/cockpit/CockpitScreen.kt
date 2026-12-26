@@ -1,20 +1,34 @@
 package com.dirtyredz.astromath.cockpit
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.dirtyredz.astromath.Control
+import androidx.compose.ui.unit.dp
+import com.dirtyredz.astromath.cockpit.jump.jump
 import com.dirtyredz.astromath.session.GameViewModel
 
 @Composable
 fun CockpitScreen(vm: GameViewModel) {
     val flight = vm.flight
-    val phase = vm.phase
+    val teaching by remember(flight) {
+        derivedStateOf {
+            vm.frame
+            flight.teaching
+        }
+    }
+    val description by remember(flight) {
+        derivedStateOf {
+            vm.frame
+            flight.description(vm.settings.reduced)
+        }
+    }
     if (vm.foreground) LaunchedEffect(flight) {
         while (true) withFrameNanos { vm.update() }
     }
@@ -47,30 +61,45 @@ fun CockpitScreen(vm: GameViewModel) {
                     flight.cancel()
                 }
             }
-        }.semantics {
-            if (flight.phase == Phase.AIM) {
-                val question = flight.run.current
-                contentDescription = "${question.prompt}. Tap a numbered asteroid within " +
-                    "${flight.deadline / 1000} seconds. ${question.choices.joinToString()}"
-            } else if (flight.phase == Phase.GAME_OVER) {
-                contentDescription = "Shields down! Restarting Sum Patrol."
-            } else if (flight.phase == Phase.MISS) {
-                contentDescription = "${flight.missMessage}. Asteroid incoming!"
-            } else if (flight.phase == Phase.RETRY || flight.phase == Phase.REVEAL) {
-                contentDescription = "Shield hit! ${flight.missMessage}"
-            } else if (flight.phase != Phase.DONE) {
-                contentDescription = "All clear! ${flight.run.current.prompt} = ${flight.run.current.answer}"
-            }
-        }) {
+        }.semantics { contentDescription = description }, height = geometry.height) {
             vm.frame
-            flightView(flight, vm.settings.reduced, geometry, vm.player)
+            flightView(flight, vm.settings.reduced, geometry, vm.cadet.level)
             if (flight.phase == Phase.MISS) vm.missDrawn()
         }
-        Control(348, 20, 56, 58, "Pause", vm::pause)
-        if (phase == Phase.RETRY || phase == Phase.REVEAL) {
-            Control(22, 839, 368, 75, if (phase == Phase.RETRY) "Try again" else "Continue") {
+        geometry.control(373f, 38.5f, 44f, 45f, "Pause", vm::pause)
+        if (teaching) {
+            val action = if (vm.phase == Phase.RETRY) "Try again" else "Continue"
+            geometry.control(206f, geometry.actionY + 29, 320f, 58f, action) {
                 vm.update { proceed(vm.settings.reduced) }
             }
         }
+    }
+}
+
+@Composable
+private fun FlightGeometry.control(x: Float, y: Float, w: Float, h: Float, name: String, action: () -> Unit) {
+    val width = maxOf(48f, w * unit)
+    val height = maxOf(48f, h * unit)
+    val left = (x * unit - width / 2).coerceIn(0f, 412f * unit - width)
+    val top = (y * unit - height / 2).coerceAtLeast(0f)
+    Box(Modifier.offset(left.dp, top.dp).size(width.dp, height.dp)
+        .semantics { contentDescription = name }
+        .clickable(role = Role.Button, onClick = action))
+}
+
+internal fun CockpitEngine.description(reduced: Boolean): String {
+    if (phase == Phase.DONE) return "Patrol complete."
+    val question = run.current
+    return when {
+        phase == Phase.AIM -> "${question.prompt}. Tap a numbered asteroid within " +
+            "${deadline / 1000} seconds. ${question.choices.joinToString()}"
+        phase == Phase.ARRIVAL -> "Asteroids approaching. ${question.prompt}."
+        phase == Phase.GAME_OVER -> "Shields down! Restarting Sum Patrol."
+        phase == Phase.MISS -> "Shot missed. Asteroid incoming!"
+        impact -> if (run.wrong == null) "Time’s up! Shield hit!" else "Shield hit!"
+        teaching -> missMessage
+        jump(reduced).incoming -> "Next question. ${checkNotNull(run.next).prompt}."
+        success == null -> "Next question."
+        else -> "All clear! ${question.prompt} = ${question.answer}"
     }
 }

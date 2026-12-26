@@ -10,16 +10,19 @@ internal value class Jump(val ms: Long) {
     private fun ramp(start: Int, end: Int) =
         ((ms - start).toFloat() / (end - start)).coerceIn(0f, 1f)
 
-    val clear get() = ramp(0, 400)
-    val blast get() = 1f - ramp(0, 210)
-    val shards get() = 1f - ramp(140, 400)
-    val warp get() = ramp(180, 800)
-    val power get() = sin(PI * warp).toFloat().coerceIn(0f, 1f)
-    val incoming get() = ms >= 740
-    val exit get() = ramp(600, 740)
-    val enter get() = ramp(740, 880)
-    val wave get() = ramp(880, Phase.JUMP.duration.toInt())
+    val travel get() = ramp(100, 970)
+    private val zoom get() = travel * travel
+    val near get() = 1f + 3.8f * zoom
+    val far get() = .28f + .72f * zoom
+    val dust get() = 1f + .8f * zoom
+    val rush get() = if (ms >= 1100) 0f else sin(PI * ramp(100, 1100)).toFloat()
+    val flash get() = 1f - ramp(0, 370)
+    val incoming get() = ms >= 710
+    val scale get() = ramp(710, 1100).let { it * it * (3 - 2 * it) }
+    val trails get() = 1f - ramp(1000, 1100)
 }
 
 internal fun CockpitEngine.jump(reduced: Boolean) =
     Jump(if (phase == Phase.JUMP && !reduced) age else 0L)
+
+internal fun arrival(age: Long) = Jump(Phase.JUMP.duration - Phase.ARRIVAL.duration + age)

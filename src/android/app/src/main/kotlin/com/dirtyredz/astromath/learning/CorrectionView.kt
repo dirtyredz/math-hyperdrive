@@ -3,7 +3,15 @@ package com.dirtyredz.astromath.learning
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.math.*
 
-fun Art.correction(p: Problem, wrong: Int?, reveal: Boolean, progress: Float) {
+fun Art.correction(view: FlightGeometry, p: Problem, wrong: Int?, reveal: Boolean, progress: Float) {
+    group(206f, view.cardTop, view.cardScale) {
+        c.translate(-206f, -219f)
+        workedExample(p, wrong, reveal, progress)
+    }
+    button(view.actionY, if (reveal) "Continue" else "Try again", primary = true)
+}
+
+private fun Art.workedExample(p: Problem, wrong: Int?, reveal: Boolean, progress: Float) {
     box(29f, 219f, 354f, 268f, 24f, GLASS, GOLD, 3f, INK)
     val message = if (wrong == null) "Time’s up!" else {
         val delta = kotlin.math.abs(wrong - p.answer)
