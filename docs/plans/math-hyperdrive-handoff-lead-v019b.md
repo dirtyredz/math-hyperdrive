@@ -53,11 +53,25 @@ Contents (owner: "Bulk menu page and tanks into the next release aswell"): conso
 - Standing: validator-PASS slices may sign off, merge, push and tag; FAILs, third sign-off rounds and target changes go
   to Skippy.
 
-## Running when written
-1. Logging-build developer (agent `a4d27d9315884b62a`): probe APKs from 033101e and v0.1.8 into
-   `validation-v019/apk/` with `PROBES.md`; A1 needs them for V3 and first-frame timing.
-2. Companion shop build on Astra (background task `blhayn90b`, account Lorelei): brief `.tmp/astra/shop-build.md`,
-   report `.tmp/astra/shop-build-report.md`, branch `work/dk-9425576c/sshop`.
+## Updated after 3:32 PM CT: nothing is running
+- **Start session A on Folkvangr now** (Skippy): `ssh folkvangr` (account Folkvangr, key `~/.ssh/runner-box`, computer
+  name `DESKTOP-SD91L5K`), tooling `C:\Tools\family-hq-ci` (Android 36 google_apis x86_64), work dir
+  `C:\ci\validator\astro-math`, no `G:` drive. Temporary AVD per run, then delete it. Boot:
+  `emulator.exe -avd <job> -port 5554 -no-window -no-snapshot -no-boot-anim -no-audio -gpu host`, then set skiavk. Stop:
+  `adb -s emulator-5554 emu kill; adb kill-server`. Keep the ssh session open (the emulator dies with it), one emulator
+  job at a time, the box reboots 6 AM CT. Full text: anu-mcp `docs/runbooks/folkvangr.md`. Put these in `hosts.ps1`.
+  Report RELEASED after.
+- **Probe APKs** in `validation-v019/apk/` (event names in `validation-v019/PROBES.md`, logcat tag `V3Edge`):
+  - `probe-after-033101e-dev.apk` (commit `8fea41a`), SHA-256
+    `9d8457b05de027049316d28ffec38d7440441beb682e9826845aa0e45691ce5d`.
+  - `probe-before-v018-dev.apk` (commit `a7e843e`), SHA-256
+    `7b69a9a0074d1f7165b457e9f9e79e9ad8a51b417d506eec54f3847836c771e4`.
+  - Uninstall between probe and clean APKs. v0.1.8 has no ARRIVAL phase.
+- **Companion shop** built at `91a2252` on `work/dk-9425576c/sshop`: Node 17/17, **Kotlin not compiled** (Folkvangr
+  tools were unavailable to the builder; astro-math is not mapped there), not validated. Report
+  `.tmp/astra/shop-build-report.md`. Not part of v0.1.9.
+- Branch table corrections: `sshop` is at `91a2252`; `tmp/v3probe-after` `8fea41a` and `tmp/v3probe-before` `a7e843e`
+  (worktrees `v3probe-after`, `v3probe-before`) are throwaway; never merge.
 
 ## Companion shop (dk-9425576c, S2-S; release after v0.1.9)
 Screens approved by the owner (`docs/mockups/shop/` at `8d46cdb`). Must not merge into v0.1.9. Its Kotlin will likely be
