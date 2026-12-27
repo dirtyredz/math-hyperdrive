@@ -53,3 +53,10 @@ Validators run via `decide diagnosis`; briefs in `.tmp/astra/val-*.md`.
 | detached `diag-*`, `val-*` worktrees | | remove after ship (check no validator is using `val-b*`) |
 
 Also filed: dk-1d117372 (adopt shared game-services plugin; do not build own boards/accounts).
+
+## Update about 7 PM CT: sign-off FAIL (round 1)
+Report `.tmp/astra/signoff-report.md`. All validators incl. B passed. Docs commit 7b33204 is HEAD of sfconsole.
+Missing evidence only: V5 frame work (builder running: `tmp/v5-after-d086f97`, `val/v5/`, then a validator), board
+arrival (validator running, `val/session-brd/`), ranks review curve (asked Skippy, correlation 72b41652: owner OK to
+narrow, or longer seeded prompt pass). Then sign-off round 2 (a third round goes to Skippy). Shop build queued on ANU
+(j-my54smnn3965ac74, j-my54sq2fed2f4a0c).
