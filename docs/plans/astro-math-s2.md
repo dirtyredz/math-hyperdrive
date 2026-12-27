@@ -4,6 +4,8 @@ The [earned ranks decision](astro-math-ranks.md#chosen-scope) supersedes editabl
 grades and Grade 1 defaults for Sum Patrol. Every pilot begins at Cadet I.
 Mission unlocks and adaptation remain separate future work.
 
+**S2-S screens APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 34e19f98): `docs/mockups/shop/` at commit 8d46cdb on `work/dk-9425576c/sshopmock`. Build for the release after v0.1.9; nothing from it merges into v0.1.9.
+
 **Owner approval (2026-12-25 5:38 PM CT, Mailbox, answer 53437efc):** S2-P screens approved as shown (`docs/mockups/index.html#s11`). Yes to all three calls: streaks, assists and boss move after the five games; 12-question missions get six non-recharging shields; one shop point per score point, glasses 60, piercings 80, hat 100, companions 140 to 240.
 
 Trimmed 2026-12-25. Nothing in the Owner asks table is cut. Each visual slice needs owner-approved mockups (phone and board; compact only for crowded sheets) before building.
