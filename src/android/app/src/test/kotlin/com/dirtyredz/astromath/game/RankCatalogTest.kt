@@ -25,9 +25,8 @@ class RankCatalogTest {
         }
     }
 
-    @Test fun patrolSizeKeepsSavedCreditAndRunLength() {
+    @Test fun patrolSizeKeepsSavedCredit() {
         assertEquals(6, RankCatalog.QUESTIONS_PER_PATROL)
-        assertEquals(RankCatalog.QUESTIONS_PER_PATROL, RunEngine.QUESTION_COUNT)
         assertEquals(18, Player("Maya", Picture.SUN, savedPatrols = 3).completedQuestions)
     }
 

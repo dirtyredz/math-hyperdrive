@@ -6,12 +6,11 @@ enum class Attempt { FIRST, RETRY, REVEAL, CORRECTED }
 
 class RunEngine(private val questions: List<RankedProblem>) {
     companion object {
-        const val QUESTION_COUNT = RankCatalog.QUESTIONS_PER_PATROL
         const val HIT_POINTS = 10
-        const val MAX_SCORE = QUESTION_COUNT * HIT_POINTS
+        const val MAX_SCORE = RankCatalog.QUESTIONS_PER_PATROL * HIT_POINTS
     }
 
-    init { require(questions.size == QUESTION_COUNT) }
+    init { require(questions.size == RankCatalog.QUESTIONS_PER_PATROL) }
 
     var index = 0
         private set
@@ -21,7 +20,7 @@ class RunEngine(private val questions: List<RankedProblem>) {
         private set
     var hits = 0
         private set
-    val assisted get() = QUESTION_COUNT - hits
+    val assisted get() = RankCatalog.QUESTIONS_PER_PATROL - hits
     val score get() = hits * HIT_POINTS
     private var resolved = false
     private var missed = false

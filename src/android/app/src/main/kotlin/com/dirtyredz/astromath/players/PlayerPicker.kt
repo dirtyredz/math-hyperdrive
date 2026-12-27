@@ -8,11 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
 
-fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RunEngine.QUESTION_COUNT} questions"
+fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RankCatalog.QUESTIONS_PER_PATROL} questions"
 
 @Composable
 fun PlayerPicker(vm: GameViewModel, bests: Boolean) {

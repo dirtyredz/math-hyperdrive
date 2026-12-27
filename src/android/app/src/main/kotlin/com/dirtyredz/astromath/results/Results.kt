@@ -19,7 +19,7 @@ fun Results(vm: GameViewModel) {
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
     val best = if (result.improved) "New personal best!" else "Personal best  ${displayBest(result.best)} / ${RunEngine.MAX_SCORE}"
     val mission = "Sum Patrol · ${player.gradeLabel}"
-    val credit = "+${RunEngine.QUESTION_COUNT} questions"
+    val credit = "+${RankCatalog.QUESTIONS_PER_PATROL} questions"
     val milestone = result.promoted || result.finishedLadder
     val progress = if (milestone) "$credit • ${player.rank.title} complete!" else credit
     val title = when {
