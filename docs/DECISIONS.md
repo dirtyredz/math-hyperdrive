@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-26 - The rename keeps the Android identity
+
+The project, folder and repository are Math Hyperdrive. The application ID
+`com.dirtyredz.astromath`, the `astro-math` signing profile and the signing key stay
+unchanged, so installed copies keep updating in place with their pilots and scores.
+
 ## 2026-12-26 - Locker settings and updates
 
 The [approved settings entry](mockups/settings/index.html) replaces the Locker switches.
