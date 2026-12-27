@@ -57,7 +57,6 @@ src/android/      Gradle setup, catalog and wrapper
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
 scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook
-scripts/release/  release-time PowerShell steps
 .github/workflows/ tag-triggered unsigned Android build
 tests/releases/   draft asset recovery and publish cleanup tests
 src/script-run/   Node script wrapper (copied template)
