@@ -15,11 +15,12 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
-docs/mockups/{console,ranks,shop}/  study sources and review pages
+docs/mockups/{console,ranks,settings,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
   releases/       APK provenance, staging, publication and public signing records
+    publish-work.mjs  temporary publish workspace and prior release verification
   app/            application build, version and Node packaging tests
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
@@ -50,7 +51,7 @@ src/android/      Gradle setup, catalog and wrapper
                                      and the app lifecycle-to-PatrolController bridge
         session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v3 schema, profiles, sessions and transactions
-        storage/PatrolStore.kt       ranked counts, bests, receipts and earnings
+        storage/PatrolStore.kt       roster with ranked counts, bests, receipts and earnings
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
@@ -87,7 +88,7 @@ src/script-run/   Node script wrapper (copied template)
 Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking).
 
 - Shop state in GameViewModel (dk-a00bd0e7).
-- Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
+- Package grouping: dk-2e02ee49, dk-2dde3ea1.
 - Tooling and docs tidy-ups: dk-57c7363a.
 
 _Living doc - refresh with /project-docs when it drifts._
