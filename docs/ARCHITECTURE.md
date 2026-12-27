@@ -121,4 +121,11 @@ its local workspace on success or failure. Retry the same run after an interrupt
 The [action plan](plans/astro-math-action.md) supersedes the original garden design.
 Later slices use Star Sling's shared Worker and D1 service for accounts, family boards and World.
 
+### Game-services client boundary (planned)
+
+The client will reach these through a shared game-services plugin extracted from Star Sling:
+accounts and recovery, the 13+ age gate, kids' names, family boards and the world leaderboard.
+Math Hyperdrive builds no versions of its own. The plugin is not built or integrated yet
+(dk-1d117372, blocked on star-sling dk-4f25f349).
+
 _Living doc - refresh with /project-docs when it drifts._
