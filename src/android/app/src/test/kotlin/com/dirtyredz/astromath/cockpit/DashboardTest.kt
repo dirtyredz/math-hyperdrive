@@ -115,17 +115,14 @@ class DashboardTest {
         val questions = ProblemGenerator(Random(42)).rankedPatrol(120).toMutableList()
         questions[0] = RankedProblem(questions[0].slot, Arithmetic(8, Op.MUL, 1), listOf(8, 9, 6))
         val engine = CockpitEngine(RunEngine(questions), 1, true)
-        draw { flightScene(engine, false, views.first(), 5) }
-        val sceneFirst = pixels.contentHashCode()
-        draw { flightScene(engine, false, views.last(), 5) }
-        val sceneLast = pixels.contentHashCode()
         draw { flightView(engine, false, views.first(), 5, Sidekick.TEMPO) }
         val initial = pixels.copyOf()
         draw { flightView(engine, false, views.last(), 5, Sidekick.TEMPO) }
         assertFalse(initial.contentEquals(pixels))
         // Native SDK 35 AIM frames. Re-recorded for dk-79007520: Motion ON now opens with far rocks.
-        assertEquals(listOf(957854757, 1465766708, 0, 0),
-            listOf(sceneFirst, sceneLast, initial.contentHashCode(), pixels.contentHashCode()))
+        // The frames include the equipped companion.
+        assertEquals(1443806865, initial.contentHashCode())
+        assertEquals(2048962739, pixels.contentHashCode())
         draw { flightView(engine, false, views.first(), 5, Sidekick.TEMPO) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())

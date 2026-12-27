@@ -18,7 +18,7 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     flightSidekick(companion)
 }
 
-internal fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
+private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
