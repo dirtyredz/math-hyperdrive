@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "astro-math"
+rootProject.name = "math-hyperdrive"
 include(":app")

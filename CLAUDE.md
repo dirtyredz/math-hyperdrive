@@ -1,4 +1,4 @@
-# Astro Math (working title)
+# Math Hyperdrive
 
 Math Hyperdrive is a portrait-first kids' math arcade game. S1 is an offline native Android app.
 Later slices will use Star Sling's shared Worker and D1 service.

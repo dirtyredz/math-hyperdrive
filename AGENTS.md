@@ -1,4 +1,4 @@
-# astro-math
+# math-hyperdrive
 
 <!-- docket:agent-snippet begin v2 -->
 ## Work items (Docket)

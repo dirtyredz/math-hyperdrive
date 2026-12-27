@@ -5,12 +5,12 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: astro-math-android-release
+  group: math-hyperdrive-android-release
   cancel-in-progress: false
 jobs:
   unsigned:
     if: github.repository == 'dirtyredz/math-hyperdrive'
-    runs-on: [self-hosted, windows, astro-math-ci]
+    runs-on: [self-hosted, windows, math-hyperdrive-ci]
     timeout-minutes: 35
     defaults:
       run:

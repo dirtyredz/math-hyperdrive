@@ -16,7 +16,7 @@ without it.
   (`.tmp/upgrade-v019/evidence/`); old scores show under "Before ranks" and pilots start at Cadet I, as intended.
 - Unanswered owner checks: dk-8364f831 (shield lag), dk-55a7241f (smoothness), dk-eec57ab6 (update screen now,
   in-app update at 0.1.10).
-- Folder rename (dk-81950d0c): `scripts/release/rename-folder.ps1` is merged into local `main`; Skippy runs it.
+- Folder rename (dk-81950d0c): `scripts/release/rename-folder.ps1` is merged into local `main`; Skippy runs it. (done 2026-12; script since removed)
   Afterwards: the `anu-mcp` edits need commit, build and Folkvangr queue reinstall (the script prints the commands).
   The ANU registration step has never run for real, so check it.
 - Local `main` is ahead of `origin/main` and unpublished. The release gate still has the two rename script files

@@ -104,7 +104,7 @@ newer release. Leaving Settings cancels pending work.
 
 ## Android releases
 
-On a `v*` tag push, the Windows `astro-math-ci` runner checks the tag, main ancestry and
+On a `v*` tag push, the Windows `math-hyperdrive-ci` runner checks the tag, main ancestry and
 version, runs fastCheck and builds an unsigned APK. The Actions artifact and GitHub draft
 carry the same APK and run-specific provenance. The runner receives no signing key.
 

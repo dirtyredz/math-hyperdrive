@@ -103,7 +103,7 @@ try {
         $env:ACTIONS_RUNNER_INPUT_WINDOWSLOGONPASSWORD = $password
         try {
             Push-Location $runner
-            & .\config.cmd --unattended --url https://github.com/dirtyredz/math-hyperdrive --name anu-astro-math --labels astro-math-ci --work "$root\w" --runasservice --windowslogonaccount ".\$account"
+            & .\config.cmd --unattended --url https://github.com/dirtyredz/math-hyperdrive --name anu-astro-math --labels math-hyperdrive-ci --work "$root\w" --runasservice --windowslogonaccount ".\$account"
             if ($LASTEXITCODE) { throw "registration failed ($LASTEXITCODE)" }
         } finally {
             Pop-Location
