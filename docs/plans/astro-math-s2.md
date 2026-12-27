@@ -338,6 +338,8 @@ Validation: none (review assets and behaviour-preserving organization, with owne
 - Runs: One deterministic sequence per SHA.
 - Target: Balance equals total eligible earnings less exactly one purchase price, with correct ownership and equipment after restart.
 - Baseline: unavailable on v0.1.9 (ba08e56): it has no shop, points balance or purchasable companion.
+- Pre-release gate (amended 2026-12-26, Skippy): the emulator compare run above, which passed.
+- **Post-install check, PENDING** (amended 2026-12-26, Skippy; re-timed, not narrowed): family play on the owner's phone and the mounted 1080 × 1920 board with generated patrols and earned points, covering owner ask 2 (one-handed use and reach). It cannot run before 0.1.10 is installed, and closes only on the installed result. Tracked on dk-9425576c.
 
 ### S2-E — Accessories
 
