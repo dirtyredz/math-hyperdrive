@@ -1,7 +1,7 @@
 # Lead handoff: Math Hyperdrive v0.1.4 (2026-12-25)
 
 ## Read first
-- `astro-math-s2.md` (next work; "Chosen scope" and the owner approval note win), `astro-math-signing.md`.
+- [astro-math-s2.md](../plans/astro-math-s2.md) (next work; "Chosen scope" and the owner approval note win), [astro-math-signing.md](../plans/astro-math-signing.md).
 - Report to Skippy only. The repo is public: repo-local git email is the GitHub no-reply.
 
 ## State

@@ -1,7 +1,7 @@
 # Lead handoff: Math Hyperdrive after v0.1.5 (2026-12-25)
 
 ## Read first
-- This file, then `astro-math-missed-shot.md` (in the `smiss` worktree until merged) and `astro-math-ranks.md`.
+- This file, then [astro-math-missed-shot.md](../plans/astro-math-missed-shot.md) (in the `smiss` worktree until merged) and [astro-math-ranks.md](../plans/astro-math-ranks.md).
 - Report to Skippy only. The repo is public: repo-local git email is the GitHub no-reply.
 - Signing recipe, ANU runner and validator notes: `astro-math-handoff-lead-v014.md`.
 
@@ -40,7 +40,7 @@
 - So the plan must be revised before any build: K to 12 (grades 6 to 12 need new question types, answer
   formats and corrections), a higher per-rank threshold, and asteroid speed as a difficulty lever.
   The mockup job was briefed with K to 5 and 18; redraw ladder-dependent states after the revision.
-- Fresh lead: amend `astro-math-ranks.md` (ranks K to 12, propose the new promotion count, asteroid
+- Fresh lead: amend [astro-math-ranks.md](../plans/astro-math-ranks.md) (ranks K to 12, propose the new promotion count, asteroid
   speed as a difficulty lever) and get the mockups updated. The mockups from this job show the old
   grade-5 defaults.
 

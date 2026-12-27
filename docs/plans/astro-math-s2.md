@@ -108,8 +108,8 @@ Keep the existing sibling game-package layout. Moving `cockpit/`, `learning/` an
 
 | Path | Responsibility |
 |---|---|
-| `docs/mockups/{export,screens,customize,shop,sidekicks,arcade,bridge}.mjs` | Register S2 sheets, reuse original artwork and preserve earlier studies. |
-| `docs/mockups/{players,missions,progression,shop-states,catch,moon,reactor,rush}.mjs` | Dedicated S2 review drawings. Extract each activity’s expanded storyboard from the single-frame arcade overview. |
+| `docs/mockups/export.mjs`, `docs/mockups/shop/shop.mjs`, `docs/mockups/gallery/{screens,customize,sidekicks,arcade,bridge}.mjs` | Register S2 sheets, reuse original artwork and preserve earlier studies. |
+| `docs/mockups/gallery/{players,missions,progression,shop-states,catch,moon,reactor,rush}.mjs` | Dedicated S2 review drawings. Extract each activity’s expanded storyboard from the single-frame arcade overview. |
 | `docs/mockups/{index.html,README.md}`, `docs/mockups/{phone,board,compact}-s2-*.{html,png}` | Gallery, reviewed revision and approval record, generated review artifacts. |
 | `src/android/{gradle/libs.versions.toml,app/build.gradle.kts}` | Add a pinned test-only Android SQLite test environment for migration and transactional tests. Keep production dependencies unchanged. |
 | `src/android/app/{version.properties,packaging.test.mjs}` | Advance version and published-code floor at actual release boundaries under the separate signing process. |

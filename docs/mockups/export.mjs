@@ -1,18 +1,18 @@
-import { flightSheets, flightScreen, flightPreview } from './flight.mjs'
-import { comparison, grips } from './hands.mjs'
-import { cockpit } from './bridge.mjs'
+import { flightSheets, flightScreen, flightPreview } from './gallery/flight.mjs'
+import { comparison, grips } from './gallery/hands.mjs'
+import { cockpit } from './gallery/bridge.mjs'
 import { capture } from './capture.mjs'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { cadetDefs } from './customize.mjs'
-import { names, sheet, tempoDef } from './sidekicks.mjs'
-import { defs } from './art.mjs'
-import { title, screen } from './screens.mjs'
-import { pilotSheets, pilotScreen } from './players.mjs'
-import { rankSheets, rankScreen } from './ranks.mjs'
-import { stories, motionFrame, preview } from './motion.mjs'
+import { cadetDefs } from './gallery/customize.mjs'
+import { names, sheet, tempoDef } from './gallery/sidekicks.mjs'
+import { defs } from './gallery/art.mjs'
+import { title, screen } from './gallery/screens.mjs'
+import { pilotSheets, pilotScreen } from './gallery/players.mjs'
+import { rankSheets, rankScreen } from './ranks/ranks.mjs'
+import { stories, motionFrame, preview } from './gallery/motion.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const handsOnly = process.argv.includes('--hands')
@@ -153,10 +153,11 @@ h1{font:italic 900 clamp(38px,8vw,96px) 'Arial Black',sans-serif;color:#ffdf54;m
 section{border-top:1px solid #364378;margin-top:3em}div,nav{display:flex;flex-wrap:wrap;gap:20px}
 figure{width:min(100%,256px);margin:0}img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:8px}
 </style><header>SHIP ARCADE &nbsp; / &nbsp; REV 07 &nbsp; / &nbsp; PENDING APPROVAL<h1>${title}</h1>
-${flightLink} · <a href="#s15">Cockpit</a> · <a href="#s14">Ranks</a></header>`
+${flightLink} · <a href="#s15">Cockpit</a> · <a href="#s14">Ranks</a>`
 writeFileSync(
   'index.html',
   header +
+    ' · <a href="shop/index.html">Companion shop</a></header>' +
     `<p>Earlier motion studies · <a href="motion-jump.html">Play between waves</a> · <a href="motion-idle.html">Tap Tempo</a> · <a href="#s11">Review S2-P · Local pilots</a></p>
 <nav>${sheets.map(([t], i) => `<a href="#s${i + 1}">${i + 1}. ${t}</a>`).join('')}</nav>${gallery.join('')}</html>`,
 )
@@ -168,7 +169,7 @@ if (legacyMotion) {
 
 if (review) writeFileSync('flight.html', flightPreview(defs))
 if (legacyMotion && !motionOnly) {
-  const { overview, width, height } = await import('./approach.mjs')
+  const { overview, width, height } = await import('./gallery/approach.mjs')
   writeFileSync('approach.html', overview)
   frames.set('approach', [width, height])
 }
@@ -232,7 +233,7 @@ async function checkPlayback(send) {
     if (reviewOnly) {
       const folder = resolve('../../.tmp/review-cockpit-ranks')
       mkdirSync(folder, { recursive: true })
-      const index = header + gallery.slice(-2).reverse().join('') + '</html>'
+      const index = header + '</header>' + gallery.slice(-2).reverse().join('') + '</html>'
       for (const [, file] of index.matchAll(/(?:href|src)="([^#"]+)"/g))
         copyFileSync(file, resolve(folder, file))
       writeFileSync(resolve(folder, 'index.html'), index)

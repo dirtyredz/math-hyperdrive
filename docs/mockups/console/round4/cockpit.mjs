@@ -1,4 +1,4 @@
-import { box, dot, group, ice, line, path, repeat } from '../../art.mjs'
+import { box, dot, group, ice, line, path, repeat } from '../../gallery/art.mjs'
 import { mirror, paint } from '../panels.mjs'
 import {
   base,

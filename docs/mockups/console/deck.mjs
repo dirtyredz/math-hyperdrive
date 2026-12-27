@@ -1,4 +1,4 @@
-import { box, dot, group, line, path, repeat } from '../art.mjs'
+import { box, dot, group, line, path, repeat } from '../gallery/art.mjs'
 import {
   canopy,
   field,

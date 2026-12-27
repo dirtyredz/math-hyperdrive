@@ -19,7 +19,7 @@ import { pixel } from './art.mjs'
 import { cockpit, hub } from './bridge.mjs'
 import { arcade } from './arcade.mjs'
 
-import { shop } from './shop.mjs'
+import { shop } from '../shop/shop.mjs'
 import { customize } from './customize.mjs'
 
 export const title = 'Math Hyperdrive'
