@@ -25,6 +25,12 @@ class RankCatalogTest {
         }
     }
 
+    @Test fun patrolSizeKeepsSavedCreditAndRunLength() {
+        assertEquals(6, RankCatalog.QUESTIONS_PER_PATROL)
+        assertEquals(RankCatalog.QUESTIONS_PER_PATROL, RunEngine.QUESTION_COUNT)
+        assertEquals(18, Player("Maya", Picture.SUN, savedPatrols = 3).completedQuestions)
+    }
+
     @Test fun everyPromotionAndFinalCap() {
         assertEquals("Cadet I", RankCatalog.earned(0).title)
         assertEquals("Scout I", RankCatalog.earned(144).title)
