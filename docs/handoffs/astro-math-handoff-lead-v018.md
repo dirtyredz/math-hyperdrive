@@ -32,7 +32,7 @@
   https://dirtyredz.com/review/astro-math/20261226T092423187Z-review-console/
 - The old full build is held on `work/dk-752c267f/scockpit` (worktree `.worktrees/astro-math/cockpit`, head
   `d716bdb`), not merged, keep it: arrival phase, console, borderless rocks, three planet views, background fix
-  `852bf7a`. It numbers itself 0.1.8, so renumber it. Its plan (`astro-math-cockpit.md` on that branch) ends with
+  `852bf7a`. It numbers itself 0.1.8, so renumber it. Its plan ([astro-math-cockpit.md](../plans/astro-math-cockpit.md) on that branch) ends with
   the hold and a parked validation note (first validator run INCONCLUSIVE; no defect shown; emulator pacing
   target unreachable). The plan on `main` lacks those additions.
 - `docs/mockups/flight.*` on `main` still shows the rejected console.
@@ -67,7 +67,7 @@ to dk-752c267f, this handoff). They ride the v0.1.8 review.
 
 ## After that
 1. dk-6381d76f: settings page and in-app update buttons (copy Star Sling / Family HQ).
-2. dk-f987fad0: ranks, per `astro-math-ranks.md`. One K-12 release, fractions later (dk-407e0957), 36 questions
+2. dk-f987fad0: ranks, per [astro-math-ranks.md](../plans/astro-math-ranks.md). One K-12 release, fractions later (dk-407e0957), 36 questions
    per rank. **Automated upper-grade testing from a seeded database is not owner-approved; ask first.**
 - Small: dk-24c26531 (share the export.mjs playback loop).
 

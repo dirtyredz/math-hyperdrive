@@ -1,5 +1,5 @@
-import { box, dot, gold, group, hot, ice, ink, line, mint, path, txt, use } from './art.mjs'
-import { companion, names } from './sidekicks.mjs'
+import { box, dot, gold, group, hot, ice, ink, line, mint, path, txt, use } from '../gallery/art.mjs'
+import { companion, names } from '../gallery/sidekicks.mjs'
 
 const glasses =
   [-16, 16]

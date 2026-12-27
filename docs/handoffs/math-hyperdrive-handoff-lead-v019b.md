@@ -14,7 +14,7 @@ Contents (owner: "Bulk menu page and tanks into the next release aswell"): conso
   validation); `c1ff3fc` adds only `scripts/release/rename-repo.ps1`, a runner-script line and STRUCTURE.md.
 - ANU on `033101e`: fastCheck `j-my4veu9h070e4c0e` (82 tests), androidDebug `j-my4vl39f9e50497b`, APK SHA-256
   `88ff3120a01fc5bd473d9c8850c9dbae2748169136f2b51c5b0efc816f42848d`.
-- Plans: `astro-math-cockpit.md` (on the branch), `math-hyperdrive-settings.md` and `astro-math-ranks.md` (on local
+- Plans: [astro-math-cockpit.md](../plans/astro-math-cockpit.md) (on the branch), [math-hyperdrive-settings.md](../plans/math-hyperdrive-settings.md) and [astro-math-ranks.md](../plans/astro-math-ranks.md) (on local
   `main`; main's copies are newer).
 
 ## Validation so far

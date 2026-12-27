@@ -1,6 +1,6 @@
 ## Status
 
-Completed. The published 0.1.2 certificate check, `signing.lineage`, key provisioning and the removal of `project-debug.keystore` are done, and `scripts/owner/provision-signing.ps1` is deleted. Do not repeat those steps below. Release with the "Signing recipe" in [astro-math-handoff-lead-v014.md](astro-math-handoff-lead-v014.md).
+Completed. The published 0.1.2 certificate check, `signing.lineage`, key provisioning and the removal of `project-debug.keystore` are done, and `scripts/owner/provision-signing.ps1` is deleted. Do not repeat those steps below. Release with the "Signing recipe" in [astro-math-handoff-lead-v014.md](../handoffs/astro-math-handoff-lead-v014.md).
 
 ## Chosen scope (overrides everything below)
 

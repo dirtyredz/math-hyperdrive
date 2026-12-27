@@ -1,5 +1,5 @@
-import { box, dot, group, line, path, repeat, txt } from '../art.mjs'
-import { flightScreen } from '../flight.mjs'
+import { box, dot, group, line, path, repeat, txt } from '../gallery/art.mjs'
+import { flightScreen } from '../gallery/flight.mjs'
 
 const paint = (id) => 'url(#' + id + ')'
 const mirror = (s) =>

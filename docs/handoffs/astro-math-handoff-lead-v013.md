@@ -1,7 +1,7 @@
 # Lead handoff: Math Hyperdrive v0.1.3 (2026-12-25)
 
 ## Read first
-- `astro-math-action.md` (game design), `astro-math-approach.md` (v0.1.3 asteroid approach), `astro-math-signing.md` (next slice).
+- [astro-math-action.md](../plans/astro-math-action.md) (game design), [astro-math-approach.md](../plans/astro-math-approach.md) (v0.1.3 asteroid approach), [astro-math-signing.md](../plans/astro-math-signing.md) (next slice).
 - Report to Skippy only. Repo is public: repo-local git email is the GitHub no-reply; never add a personal one.
 
 ## State
@@ -11,7 +11,7 @@
 - Email history rewrite done 2026-12-25 (all old SHAs changed). About 55 other public repos still show the personal address: reported to Skippy, nothing changed.
 
 ## Next: release signing (dk-18199fe3)
-- Plan `astro-math-signing.md`; its "Chosen scope" amendment wins: star-sling pattern (tag-push workflow on a self-hosted ANU runner, no hosted runners), minSdk 28, v3 rotation lineage. Plan not trimmed; no code written.
+- Plan [astro-math-signing.md](../plans/astro-math-signing.md); its "Chosen scope" amendment wins: star-sling pattern (tag-push workflow on a self-hosted ANU runner, no hosted runners), minSdk 28, v3 rotation lineage. Plan not trimmed; no code written.
 - Three setup steps waiting to be routed (when the release code is merged):
   1. Register an ANU self-hosted runner for dirtyredz/astro-math, label `astro-math-ci`, as star-sling's.
   2. 1Password vault `Agents`: Document "Math Hyperdrive signing key" (PKCS12, alias astro-math, RSA 4096, 10000 days, CN=Math Hyperdrive) and Password "Math Hyperdrive signing password" (`scripts/owner/provision-signing.ps1` creates them; not written yet).

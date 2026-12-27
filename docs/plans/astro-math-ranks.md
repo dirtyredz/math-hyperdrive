@@ -123,9 +123,9 @@ Keep `FlightGeometry.kt`, `cockpit/Miss.kt`, `cockpit/jump/Jump.kt`, audio and a
 
 | Path | Responsibility |
 |---|---|
-| `docs/mockups/ranks.mjs` | Revise the existing rank proposal from `work/dk-f987fad0/smock`, including meter, titles, transitions and final state. |
+| `docs/mockups/ranks/ranks.mjs` | Revise the existing rank proposal from `work/dk-f987fad0/smock`, including meter, titles, transitions and final state. |
 | `docs/mockups/rank-flight.mjs` | New review sheets for extended questions, targets, timing and teaching views. |
-| `docs/mockups/{customize,players,export}.mjs` | Retain the shared appearance and badge exports from the mockup branch. Register revised sheets and compact coverage in the existing exporter. |
+| `docs/mockups/export.mjs`, `docs/mockups/gallery/{customize,players}.mjs` | Retain the shared appearance and badge exports from the mockup branch. Register revised sheets and compact coverage in the existing exporter. |
 | `docs/mockups/{README.md,index.html}` and `docs/mockups/{phone,board,compact}-ranks-<view>.{html,png}` | Gallery instructions and regenerated review frames. |
 | `T/` files listed under Tests | Mirror each changed responsibility. |
 | `STRUCTURE.md`, `docs/{ARCHITECTURE,DECISIONS,FEATURES,GOTCHAS,ROADMAP}.md`, `docs/plans/astro-math-s2.md` | Living design, migration and sequencing decisions described under Docs. |

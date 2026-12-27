@@ -11,8 +11,11 @@ server, following the sibling project Star Sling. See [docs/ARCHITECTURE.md](doc
 
 ```
 docs/             living docs, plans and Docket items
-docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporter
-docs/mockups/shop/  approved companion shop screens (index.html)
+docs/plans/       product and implementation plans
+docs/handoffs/    release and lead handoffs
+docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
+docs/mockups/gallery/  shared SVG artwork and gallery sources
+docs/mockups/{console,ranks,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
@@ -51,7 +54,7 @@ scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook
 scripts/release/  release-time PowerShell steps
 .github/workflows/ tag-triggered unsigned Android build
-tests/releases/   draft asset recovery tests
+tests/releases/   draft asset recovery and publish cleanup tests
 src/script-run/   Node script wrapper (copied template)
 ```
 
@@ -81,6 +84,6 @@ Last full review: 2026-12-26 (four lenses, P2 findings only; nothing blocking).
 
 - App view model and storage helper carry several jobs: dk-e20be9b4, dk-fb179ae4, dk-a00bd0e7 (shop).
 - Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
-- Tooling and docs tidy-ups: dk-9bc8228f, dk-bcbf7dc2, dk-f9d2924d, dk-57c7363a, dk-7589b17e.
+- Tooling and docs tidy-ups: dk-57c7363a, dk-7589b17e.
 
 _Living doc - refresh with /project-docs when it drifts._

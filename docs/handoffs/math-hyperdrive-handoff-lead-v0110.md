@@ -25,7 +25,7 @@ without it.
 ## Shop, 0.1.10
 
 `work/dk-9425576c/sshop` at `a4ae602` (main merged, versionCode 11). ANU `fastCheck` `j-my57dtuh82844705` (92 tests)
-and `androidDebug` `j-my57dvw60671510f` passed. Left: the S2-S validator block in `astro-math-s2.md` (record its
+and `androidDebug` `j-my57dvw60671510f` passed. Left: the S2-S validator block in [astro-math-s2.md](../plans/astro-math-s2.md) (record its
 baseline; upgrade continuity needs a release-ID build, a `.dev` install cannot show it), sign-off, merge, tag, and
 send Skippy the tag and green run id.
 

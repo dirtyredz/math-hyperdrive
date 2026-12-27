@@ -105,7 +105,8 @@ After reviewing the tagged publisher and successful run, the supervisor invokes
 `sign_android_release_profile` with `profile=astro-math`, the tag and numeric `runId`.
 The publisher matches the draft to the run, checks previous signed versions, aligns and
 signs with v3, checks the active signer and predecessor, and verifies downloaded outputs
-before removing unsigned inputs. Retry the same run after an interrupted asset replacement.
+before removing unsigned inputs. Prior APKs share one download slot. Each attempt removes
+its local workspace on success or failure. Retry the same run after an interrupted asset replacement.
 
 ## Product direction
 

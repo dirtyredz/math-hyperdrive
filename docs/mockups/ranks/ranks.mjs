@@ -12,11 +12,11 @@ import {
   soft,
   txt,
   use,
-} from './art.mjs'
-import { bridge, deck, flightScreen } from './flight.mjs'
-import { appearance } from './customize.mjs'
-import { badge } from './players.mjs'
-import { button, title } from './screens.mjs'
+} from '../gallery/art.mjs'
+import { bridge, deck, flightScreen } from '../gallery/flight.mjs'
+import { appearance } from '../gallery/customize.mjs'
+import { badge } from '../gallery/players.mjs'
+import { button, title } from '../gallery/screens.mjs'
 
 export const rankSheets = [
   'ranks-new Guest · Cadet I',

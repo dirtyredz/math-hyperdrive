@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { repo, unsigned, signed, sha256, provenance } from "./contract.mjs";
 import { checkDraftAssets, outputs, replaceAssets } from "./draft-assets.mjs";
+import { withPublishWork, checkHistory } from "./publish-work.mjs";
 
 function requireRelease(valid, message) {
   if (!valid) throw new Error(message);
@@ -110,144 +111,133 @@ const attempt = checkSource();
 const original = draft();
 const names = assetNames(original);
 checkDraft(original, names);
-mkdirSync(".tmp", { recursive: true });
-const work = mkdtempSync(".tmp/release-");
-const ci = join(work, "ci");
-const staged = join(work, "draft");
-const checked = join(work, "checked");
-for (const path of [ci, staged, checked]) mkdirSync(path);
-gh(
-  "run",
-  "download",
-  runId,
-  "-R",
-  repo,
-  "-n",
-  `unsigned-${tag}-${runId}-${attempt}`,
-  "-D",
-  ci,
-);
-release("download", tag, "-D", staged);
-const source = join(ci, unsigned);
-const value = provenance(source, tag, commit, runId, attempt);
-requireRelease(
-  isDeepStrictEqual(json(join(ci, "unsigned.json")), value),
-  "Draft or CI provenance mismatch",
-);
-checkDraftAssets(names, staged, ci);
-const expected = { code: value.versionCode, name: value.versionName };
-requireRelease(
-  isDeepStrictEqual(identity(source), expected),
-  "Unexpected APK version",
-);
-const unsignedCheck = execute("java", ["-jar", signer, "verify", source]);
-requireRelease(
-  unsignedCheck.status === 1 &&
-    (unsignedCheck.stderr + unsignedCheck.stdout).includes("DOES NOT VERIFY"),
-  "Expected unsigned APK",
-);
-
-const published = gh(
-  "api",
-  "--paginate",
-  "repos/" + repo + "/releases?per_page=100",
-  "--jq",
-  ".[] | select(.draft == false) | .tag_name",
-);
-for (const prior of published ? published.split(/\r?\n/) : []) {
-  if (/^v\d+\.\d+\.\d+-s\d+$/.test(prior)) continue;
-  requireRelease(/^v\d+\.\d+\.\d+$/.test(prior), "Unexpected previous release");
-  const directory = join(work, prior);
-  mkdirSync(directory);
-  release("download", prior, "-p", signed, "-D", directory);
-  const previous = verified(join(directory, signed));
-  requireRelease(
-    previous.code < expected.code && "v" + previous.name === prior,
-    "Increase versionCode",
+withPublishWork((work) => {
+  const ci = join(work, "ci");
+  const staged = join(work, "draft");
+  const checked = join(work, "checked");
+  for (const path of [ci, staged, checked]) mkdirSync(path);
+  gh(
+    "run",
+    "download",
+    runId,
+    "-R",
+    repo,
+    "-n",
+    `unsigned-${tag}-${runId}-${attempt}`,
+    "-D",
+    ci,
   );
-}
+  release("download", tag, "-D", staged);
+  const source = join(ci, unsigned);
+  const value = provenance(source, tag, commit, runId, attempt);
+  requireRelease(
+    isDeepStrictEqual(json(join(ci, "unsigned.json")), value),
+    "Draft or CI provenance mismatch",
+  );
+  checkDraftAssets(names, staged, ci);
+  const expected = { code: value.versionCode, name: value.versionName };
+  requireRelease(
+    isDeepStrictEqual(identity(source), expected),
+    "Unexpected APK version",
+  );
+  const unsignedCheck = execute("java", ["-jar", signer, "verify", source]);
+  requireRelease(
+    unsignedCheck.status === 1 &&
+      (unsignedCheck.stderr + unsignedCheck.stdout).includes("DOES NOT VERIFY"),
+    "Expected unsigned APK",
+  );
 
-const target = join(work, signed);
-const aligned = join(work, "aligned.apk");
-run(join(tools, "zipalign"), ["-p", "4", source, aligned]);
-run(
-  "java",
-  [
+  const published = gh(
+    "api",
+    "--paginate",
+    "repos/" + repo + "/releases?per_page=100",
+    "--jq",
+    ".[] | select(.draft == false) | .tag_name",
+  );
+  checkHistory(work, published, expected, release, verified);
+
+  const target = join(work, signed);
+  const aligned = join(work, "aligned.apk");
+  run(join(tools, "zipalign"), ["-p", "4", source, aligned]);
+  run(
+    "java",
+    [
+      "-jar",
+      signer,
+      "sign",
+      "--ks",
+      key,
+      "--ks-key-alias",
+      "astro-math",
+      "--ks-pass",
+      "env:ASTRO_MATH_SIGN_PASSWORD",
+      "--key-pass",
+      "env:ASTRO_MATH_SIGN_PASSWORD",
+      "--lineage",
+      "src/android/releases/signing.lineage",
+      "--rotation-min-sdk-version",
+      "28",
+      "--v1-signing-enabled",
+      "false",
+      "--v2-signing-enabled",
+      "false",
+      "--v3-signing-enabled",
+      "true",
+      "--v4-signing-enabled",
+      "false",
+      "--out",
+      target,
+      aligned,
+    ],
+    true,
+  );
+  run(join(tools, "zipalign"), ["-c", "-p", "4", target]);
+  requireRelease(
+    isDeepStrictEqual(verified(target), expected),
+    "Signed identity changed",
+  );
+  const lineage = run("java", [
     "-jar",
     signer,
-    "sign",
-    "--ks",
-    key,
-    "--ks-key-alias",
-    "astro-math",
-    "--ks-pass",
-    "env:ASTRO_MATH_SIGN_PASSWORD",
-    "--key-pass",
-    "env:ASTRO_MATH_SIGN_PASSWORD",
-    "--lineage",
-    "src/android/releases/signing.lineage",
-    "--rotation-min-sdk-version",
-    "28",
-    "--v1-signing-enabled",
-    "false",
-    "--v2-signing-enabled",
-    "false",
-    "--v3-signing-enabled",
-    "true",
-    "--v4-signing-enabled",
-    "false",
-    "--out",
+    "lineage",
+    "--in",
     target,
-    aligned,
-  ],
-  true,
-);
-run(join(tools, "zipalign"), ["-c", "-p", "4", target]);
-requireRelease(
-  isDeepStrictEqual(verified(target), expected),
-  "Signed identity changed",
-);
-const lineage = run("java", [
-  "-jar",
-  signer,
-  "lineage",
-  "--in",
-  target,
-  "--print-certs",
-]);
-requireRelease(
-  lineage
-    .toLowerCase()
-    .includes(
-      "8fa7ea2a18666f3eb362709ac4064a1d2ec79652d1944ad6205a4bc44506a8db",
-    ),
-  "Missing predecessor certificate",
-);
-const sums = join(work, "SHA256SUMS");
-writeFileSync(sums, sha256(target) + "  " + signed + "\n");
-const current = draft();
-checkDraft(current, names);
-requireRelease(
-  original.databaseId &&
-    current.databaseId === original.databaseId &&
-    checkSource() === attempt,
-  "Release changed",
-);
-replaceAssets({ tag, names, work, staged, checked, release });
-const finalDraft = draft();
-checkDraft(finalDraft, outputs);
-requireRelease(
-  finalDraft.databaseId === original.databaseId && checkSource() === attempt,
-  "Release changed",
-);
-release(
-  "edit",
-  tag,
-  "--title",
-  "Math Hyperdrive " + tag,
-  "--notes",
-  "Signed Android APK from " + commit,
-  "--draft=false",
-  "--latest",
-);
-console.log("Published verified Math Hyperdrive " + tag);
+    "--print-certs",
+  ]);
+  requireRelease(
+    lineage
+      .toLowerCase()
+      .includes(
+        "8fa7ea2a18666f3eb362709ac4064a1d2ec79652d1944ad6205a4bc44506a8db",
+      ),
+    "Missing predecessor certificate",
+  );
+  const sums = join(work, "SHA256SUMS");
+  writeFileSync(sums, sha256(target) + "  " + signed + "\n");
+  const current = draft();
+  checkDraft(current, names);
+  requireRelease(
+    original.databaseId &&
+      current.databaseId === original.databaseId &&
+      checkSource() === attempt,
+    "Release changed",
+  );
+  replaceAssets({ tag, names, work, staged, checked, release });
+  const finalDraft = draft();
+  checkDraft(finalDraft, outputs);
+  requireRelease(
+    finalDraft.databaseId === original.databaseId && checkSource() === attempt,
+    "Release changed",
+  );
+  release(
+    "edit",
+    tag,
+    "--title",
+    "Math Hyperdrive " + tag,
+    "--notes",
+    "Signed Android APK from " + commit,
+    "--draft=false",
+    "--latest",
+  );
+  console.log("Published verified Math Hyperdrive " + tag);
+});

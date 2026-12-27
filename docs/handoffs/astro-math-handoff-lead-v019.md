@@ -46,5 +46,5 @@ Delete the merged and contained branches after v0.1.9 ships. Detached worktrees 
 
 ## After that
 1. dk-6381d76f: settings page and in-app update buttons (copy Star Sling / Family HQ).
-2. dk-f987fad0: ranks (`astro-math-ranks.md`). Automated upper-grade testing from a seeded database is not
+2. dk-f987fad0: ranks ([astro-math-ranks.md](../plans/astro-math-ranks.md)). Automated upper-grade testing from a seeded database is not
    owner-approved; ask first.

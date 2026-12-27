@@ -1,27 +1,18 @@
-import { flightSheets, flightScreen, flightPreview } from './flight.mjs'
-import { comparison, grips } from './hands.mjs'
-import { cockpit } from './bridge.mjs'
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import {
-  copyFileSync,
-  mkdirSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { flightSheets, flightScreen, flightPreview } from './gallery/flight.mjs'
+import { comparison, grips } from './gallery/hands.mjs'
+import { cockpit } from './gallery/bridge.mjs'
+import { capture } from './capture.mjs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { cadetDefs } from './customize.mjs'
-import { names, sheet, tempoDef } from './sidekicks.mjs'
-import { defs } from './art.mjs'
-import { title, screen } from './screens.mjs'
-import { pilotSheets, pilotScreen } from './players.mjs'
-import { rankSheets, rankScreen } from './ranks.mjs'
-import { stories, motionFrame, preview } from './motion.mjs'
+import { cadetDefs } from './gallery/customize.mjs'
+import { names, sheet, tempoDef } from './gallery/sidekicks.mjs'
+import { defs } from './gallery/art.mjs'
+import { title, screen } from './gallery/screens.mjs'
+import { pilotSheets, pilotScreen } from './gallery/players.mjs'
+import { rankSheets, rankScreen } from './ranks/ranks.mjs'
+import { stories, motionFrame, preview } from './gallery/motion.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const handsOnly = process.argv.includes('--hands')
@@ -162,10 +153,11 @@ h1{font:italic 900 clamp(38px,8vw,96px) 'Arial Black',sans-serif;color:#ffdf54;m
 section{border-top:1px solid #364378;margin-top:3em}div,nav{display:flex;flex-wrap:wrap;gap:20px}
 figure{width:min(100%,256px);margin:0}img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:8px}
 </style><header>SHIP ARCADE &nbsp; / &nbsp; REV 07 &nbsp; / &nbsp; PENDING APPROVAL<h1>${title}</h1>
-${flightLink} · <a href="#s15">Cockpit</a> · <a href="#s14">Ranks</a></header>`
+${flightLink} · <a href="#s15">Cockpit</a> · <a href="#s14">Ranks</a>`
 writeFileSync(
   'index.html',
   header +
+    ' · <a href="shop/index.html">Companion shop</a></header>' +
     `<p>Earlier motion studies · <a href="motion-jump.html">Play between waves</a> · <a href="motion-idle.html">Tap Tempo</a> · <a href="#s11">Review S2-P · Local pilots</a></p>
 <nav>${sheets.map(([t], i) => `<a href="#s${i + 1}">${i + 1}. ${t}</a>`).join('')}</nav>${gallery.join('')}</html>`,
 )
@@ -177,97 +169,33 @@ if (legacyMotion) {
 
 if (review) writeFileSync('flight.html', flightPreview(defs))
 if (legacyMotion && !motionOnly) {
-  const { overview, width, height } = await import('./approach.mjs')
+  const { overview, width, height } = await import('./gallery/approach.mjs')
   writeFileSync('approach.html', overview)
   frames.set('approach', [width, height])
 }
 
-const browser = [
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-].find(existsSync)
-if (!browser) throw Error('Install path for Chrome or Edge required')
-const profile = mkdtempSync(resolve('.capture-'))
-const child = spawn(
-  browser,
-  [
-    '--headless',
-    '--disable-crashpad-for-testing',
-    '--disable-background-networking',
-    '--disable-component-update',
-    '--disable-features=OptimizationHints,OptimizationGuideModelDownloading,OptimizationTargetPrediction',
-    '--disable-sync',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-gpu',
-    '--remote-debugging-port=0',
-    '--user-data-dir=' + profile,
-    'about:blank',
-  ],
-  { windowsHide: true, stdio: 'ignore' },
-)
-const stopped = once(child, 'exit')
-let ws
-try {
-  const portFile = resolve(profile, 'DevToolsActivePort')
-  for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(50)
-  const port = readFileSync(portFile, 'utf8').split('\n')[0]
-  const tabs = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()
-  ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl)
-  await once(ws, 'open')
-  let seq = 0
-  async function send(method, params = {}) {
-    const id = ++seq
-    ws.send(JSON.stringify({ id, method, params }))
-    for (;;) {
-      const [event] = await once(ws, 'message')
-      const data = JSON.parse(event.data)
-      if (data.id !== id) continue
-      if (data.error) throw Error(data.error.message)
-      return data.result
-    }
-  }
-  for (const [id, [width, height]] of frames) {
-    await send('Emulation.setDeviceMetricsOverride', {
-      width,
-      height,
-      deviceScaleFactor: 1,
-      mobile: false,
+await capture(frames, { checkFrame, checkPlayback })
+
+async function checkFrame(id, send) {
+  if (id.endsWith('-customize')) {
+    const test = await send('Runtime.evaluate', {
+      expression: `Array.from(document.querySelectorAll('[data-choice]')).every(button=>{
+        const {choice,index,value}=button.dataset
+        const selected=()=>document.querySelector('[data-choice="'+choice+'"][aria-pressed=true]')
+        const previous=selected()
+        button.dispatchEvent(new MouseEvent('click'))
+        const updated=selected()===button && (choice==='grade' || (value.startsWith('#')
+          ? document.getElementById('setup').style.getPropertyValue('--'+choice)===value
+          : document.querySelector('[data-part="'+choice+'"][visibility=visible]').dataset.index===index))
+        previous.dispatchEvent(new MouseEvent('click'))
+        return updated
+      })`,
     })
-    await send('Page.navigate', {
-      url: pathToFileURL(resolve(id + '.html')).href,
-    })
-    const expression = `document.URL.endsWith('/${id}.html') && document.readyState==='complete' && Array.from(document.querySelectorAll('text')).filter(t=>{const b=t.getBoundingClientRect();return b.left<0||b.right>innerWidth||b.bottom>innerHeight||b.top<0}).map(t=>t.textContent)`
-    let check
-    for (let i = 0; i < 100 && !check; i++) {
-      await sleep(15)
-      check = (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
-    }
-    if (!check || check.length) throw Error(id + ' bounds ' + JSON.stringify(check))
-    if (id.endsWith('-customize')) {
-      const test = await send('Runtime.evaluate', {
-        expression: `Array.from(document.querySelectorAll('[data-choice]')).every(button=>{
-          const {choice,index,value}=button.dataset
-          const selected=()=>document.querySelector('[data-choice="'+choice+'"][aria-pressed=true]')
-          const previous=selected()
-          button.dispatchEvent(new MouseEvent('click'))
-          const updated=selected()===button && (choice==='grade' || (value.startsWith('#')
-            ? document.getElementById('setup').style.getPropertyValue('--'+choice)===value
-            : document.querySelector('[data-part="'+choice+'"][visibility=visible]').dataset.index===index))
-          previous.dispatchEvent(new MouseEvent('click'))
-          return updated
-        })`,
-      })
-      if (!test.result.value) throw Error(id + ' preview selection')
-    }
-    const png = Buffer.from(
-      (await send('Page.captureScreenshot', { format: 'png' })).data,
-      'base64',
-    )
-    if (png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height)
-      throw Error(id + ' dimensions')
-    writeFileSync(id + '.png', png)
+    if (!test.result.value) throw Error(id + ' preview selection')
   }
+}
+
+async function checkPlayback(send) {
   if (review) {
     const url = pathToFileURL(resolve('flight.html')).href
     await send('Page.navigate', { url })
@@ -305,7 +233,7 @@ try {
     if (reviewOnly) {
       const folder = resolve('../../.tmp/review-cockpit-ranks')
       mkdirSync(folder, { recursive: true })
-      const index = header + gallery.slice(-2).reverse().join('') + '</html>'
+      const index = header + '</header>' + gallery.slice(-2).reverse().join('') + '</html>'
       for (const [, file] of index.matchAll(/(?:href|src)="([^#"]+)"/g))
         copyFileSync(file, resolve(folder, file))
       writeFileSync(resolve(folder, 'index.html'), index)
@@ -365,12 +293,4 @@ try {
       if (result !== 'ok') throw Error(id + ' playback ' + result)
     }
   }
-  await send('Page.navigate', { url: 'about:blank' })
-  console.log(frames.size + ' frames exported')
-} finally {
-  if (ws?.readyState === 1) ws.send(JSON.stringify({ id: 0, method: 'Browser.close' }))
-  const timer = setTimeout(() => child.kill(), 15000)
-  await stopped
-  clearTimeout(timer)
-  rmSync(profile, { recursive: true, maxRetries: 8, retryDelay: 250 })
 }

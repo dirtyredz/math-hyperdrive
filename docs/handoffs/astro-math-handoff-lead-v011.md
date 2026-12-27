@@ -1,8 +1,8 @@
 # Lead handoff: Math Hyperdrive v0.1.1 (2026-12-25)
 
 ## Read first
-- `astro-math-action.md`: game design, Chosen scope, owner asks rows 1-23 (playtest changes win).
-- `astro-math-mvp.md`: privacy, accounts, shared Star Sling Worker, release (S4 onwards).
+- [astro-math-action.md](../plans/astro-math-action.md): game design, Chosen scope, owner asks rows 1-23 (playtest changes win).
+- [astro-math-mvp.md](../plans/astro-math-mvp.md): privacy, accounts, shared Star Sling Worker, release (S4 onwards).
 
 ## State
 - Local `main` holds the app (0.1.1) and mockups. ANU project `astro-math`: `fastCheck`, `androidDebug`. No Gradle on Valhalla; nothing has run on an emulator. The owner playtests on their phone.

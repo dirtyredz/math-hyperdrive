@@ -36,7 +36,7 @@ Rename (dk-81950d0c): rename the GitHub repository **before** the first updater 
 
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |
 |---|---|---|---|---|
-| 1 | "missing a settings page and update buttons" — owner, Mailbox answer on installing v0.1.4, 2026-12-25, operation `cf38cccb`, [dk-6381d76f](docs/items/dk-6381d76f.md) | S1–S4 | On the installed app, a settings page opens, and its update control finds a newer published release and gets it installed. | kept |
+| 1 | "missing a settings page and update buttons" — owner, Mailbox answer on installing v0.1.4, 2026-12-25, operation `cf38cccb`, [dk-6381d76f](../items/dk-6381d76f.md) | S1–S4 | On the installed app, a settings page opens, and its update control finds a newer published release and gets it installed. | kept |
 
 ## Goal
 
@@ -90,7 +90,7 @@ Reuse `players/CadetSwitches.kt`, `players/Cadet.kt`, `GameViewModel.configure` 
 ### S1 — essential — Settings entry and page
 
 1. Start from merged console F, `work/dk-752c267f/sfconsole` inspected at `57313e6`. F reserves `0.1.9`, code `10`, and changes the cockpit, `GameViewModel`, tests, packaging floor and living docs. Reconcile against the actual merged revision before implementation. The updater has no dependency on F's renderer.
-2. Prepare phone, compact and board mockups showing the hub gear, Settings, available update and permission guidance. Follow the existing visual review convention. The old `settings()` mockup in `docs/mockups/screens.mjs` depicts Pause and supplies no approved standalone Settings design.
+2. Prepare phone, compact and board mockups showing the hub gear, Settings, available update and permission guidance. Follow the existing visual review convention. The old `settings()` mockup in `docs/mockups/gallery/screens.mjs` depicts Pause and supplies no approved standalone Settings design.
 3. Extract Pause and its control helper. Preserve its existing Sound, Motion, Resume and Leave patrol behaviour. F's `CockpitScreen` owns its own geometry-based controls.
 4. Adapt Star Sling's `SettingsHost` and route. Offer a gear on Hub, Locker, pilot picker, Device bests, Results and Pause. Keep it away from active flight, editing, customization, loading, saving and failures. Use a minimum 48 dp target with the accessible name “Settings”. Reserve the hub title's space explicitly.
 5. Keep the originating screen composed but unplaced while Settings is visible, following Star Sling. Suppress covered focus, semantics, input and hub animation. Preserve scroll positions. Both Back controls close Settings first. Returning to Pause must leave the patrol paused.

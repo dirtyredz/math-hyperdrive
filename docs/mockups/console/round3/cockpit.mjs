@@ -8,8 +8,8 @@ import {
   path,
   repeat,
   txt,
-} from '../../art.mjs'
-import { flightScreen } from '../../flight.mjs'
+} from '../../gallery/art.mjs'
+import { flightScreen } from '../../gallery/flight.mjs'
 import { gradient, mirror, paint, shield } from '../panels.mjs'
 
 const dark = '#081331'

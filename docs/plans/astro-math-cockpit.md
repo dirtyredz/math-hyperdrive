@@ -88,7 +88,7 @@ Ask 7 adds continuous star and planet drift on resumed flight time across all ph
 | 6 | "instead of popping the asteroids in they can come in fast from far away" — owner, `docs/items/dk-752c267f.md` | C1, C3–C4 | On the installed app, each new asteroid flies in from the distance; none appears in place. | kept |
 | 7 | "the movement of the background animation stops when the shot misses and the asteroid comes at me" — owner, installed v0.1.7 | C3–C4 | With Motion ON, stars and planets move smoothly through a miss, incoming asteroid, shield hit, teaching, retry, reveal and correct shot. Pause freezes them and Motion OFF keeps them still. | kept |
 
-Source for asks 1–6 is the owner's Mailbox answer of 2026-12-25, operation `94bf0f01`. The subsequent **“Yes, build it”** approval, operation `61194c7f`, explicitly settles the ENERGY and grip interpretations in [the v0.1.6 handoff](astro-math-handoff-lead-v016.md).
+Source for asks 1–6 is the owner's Mailbox answer of 2026-12-25, operation `94bf0f01`. The subsequent **“Yes, build it”** approval, operation `61194c7f`, explicitly settles the ENERGY and grip interpretations in [the v0.1.6 handoff](../handoffs/astro-math-handoff-lead-v016.md).
 
 ## Goal
 
@@ -112,7 +112,7 @@ These are experiential references. Retain Math Hyperdrive's original artwork, co
 
 `A/` denotes `src/android/app/src/main/kotlin/com/dirtyredz/astromath/`. `T/` denotes the matching package under `src/android/app/src/test/kotlin/`.
 
-The visual authority is [flight.html](../mockups/flight.html), [flight.mjs](../mockups/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
+The visual authority is [flight.html](../mockups/flight.html), [flight.mjs](../mockups/gallery/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
 
 ### Production
 

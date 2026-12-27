@@ -1,7 +1,7 @@
 # Lead handoff: Math Hyperdrive after v0.1.6 (2026-12-25)
 
 ## Read first
-- This file, then `astro-math-ranks.md` ("Chosen scope" wins) and `docs/items/dk-752c267f.md`.
+- This file, then [astro-math-ranks.md](../plans/astro-math-ranks.md) ("Chosen scope" wins) and `docs/items/dk-752c267f.md`.
 - Report to Skippy only. The repo is public: repo-local git email is the GitHub no-reply.
 - Signing recipe and ANU runner notes: `astro-math-handoff-lead-v014.md`.
 
@@ -28,13 +28,13 @@
 
 ## Build order (Large work: each slice gets its plan first)
 
-**Superseded 2026-12-26:** v0.1.7 is the missed-shot fix (`astro-math-miss-visible.md`); the cockpit is v0.1.8
-(`astro-math-cockpit.md`, Chosen scope).
+**Superseded 2026-12-26:** v0.1.7 is the missed-shot fix ([astro-math-miss-visible.md](../plans/astro-math-miss-visible.md)); the cockpit is v0.1.8
+([astro-math-cockpit.md](../plans/astro-math-cockpit.md), Chosen scope).
 1. Cockpit redesign, v0.1.7, dk-752c267f. It needs its own plan; the console's question area must hold a
    two-line prompt and the asteroid fly-in must finish before the answer timer starts. It reworks
    `cockpit/`, including the v0.1.6 missed shot.
 2. Settings page and in-app update buttons, dk-6381d76f (copy Star Sling / Family HQ).
-3. Ranks, dk-f987fad0, per `astro-math-ranks.md`.
+3. Ranks, dk-f987fad0, per [astro-math-ranks.md](../plans/astro-math-ranks.md).
 
 ## Carried forward
 - `f45e4a6` raises the `packaging.test.mjs` version floor to 6; unpushed, rides the next release review.
