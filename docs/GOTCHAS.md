@@ -22,6 +22,10 @@
   clears for 360 ms and cuts immediately on Continue.
   Six first hits earn 60. Older bests store only totals. Display whole tens capped at 60
   without rewriting records. An old 60 could represent five first hits plus bonuses or six hits.
+- **The fly-in ends far away, not full size** -> `incoming` progress multiplies the AIM-zero pose,
+  so changing `project` alone leaves a size jump at the handoff if that is lost. The deck bounds the
+  near pose; make room for the approach by moving the far pose back, not the near one down
+  (dk-79007520: clearance had cut outer travel to one unit).
 - Release ID `com.dirtyredz.astromath.debug` preserves 0.1.2 (code 3) installs.
   Debug builds now use `com.dirtyredz.astromath.dev`. The unrelated 0.1.0 and 0.1.1
   certificates cannot follow this rotation.

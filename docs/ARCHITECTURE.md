@@ -30,6 +30,9 @@
   is dropped, so that sliver is not charged.
   Release ticks the clock first, so expiry wins a tie. FlightGeometry uses one 412-wide
   projection for the incoming, selectable and frozen field, shots and controls.
+  Input opens with the rocks still far away, at 0.68 scale. Over the rank deadline they grow to 1.12,
+  the outer pair dropping 72 units and spreading 20 each, the middle one dropping 42.
+  Motion OFF holds the full-sized ready triangle.
   Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors
   both beams to the raised housing and keeps the correction action above it.
   Stars, trails and planets share resumed flight time across misses, teaching and retries.

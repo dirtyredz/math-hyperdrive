@@ -13,20 +13,30 @@ class FlightGeometryTest {
     @Test fun stableProjection() = with(FlightGeometry(412f, 915f)) {
         assertEquals(549f, deckY, .001f)
         assertEquals(476.846f, field, .001f)
-        assertEquals(83f, project(0, -1f, false).x, 0f)
-        assertEquals(414.47f, project(0, 0f, false).y, 8f)
-        assertEquals(Asteroid(206f, .32f * 669f - 7f, 1f, 4f), project(1, 0f, false))
+        val early = project(0, -1f, false)
+        assertEquals(103f, early.x, 0f)
+        assertEquals(field - 140f, early.y, .001f)
+        assertEquals(.68f, early.scale, 0f)
+        assertEquals(206f, project(1, 0f, false).x, 0f)
+        assertEquals(.32f * 669f - 7f + .04f * 669f - 42f, project(1, 0f, false).y, .001f)
         val late = project(2, 2f, false)
         assertEquals(329f, late.x, 0f)
         assertEquals(field - 68f, late.y, .001f)
-        assertEquals(1.12f, late.scale, 0f)
+        assertEquals(1.12f, late.scale, .001f)
         assertEquals(27f, late.tilt, 0f)
+        // Motion OFF holds the full-sized ready triangle for the whole question.
+        for (t in listOf(0f, .5f, 1f)) {
+            assertEquals(Asteroid(83f, field - 69f, 1f, -19f), project(0, t, true))
+            assertEquals(Asteroid(206f, .32f * 669f - 7f, 1f, 4f), project(1, t, true))
+        }
     }
 
     @Test fun boardMatchesRaisedField() = with(FlightGeometry(1080f, 1920f)) {
         assertEquals(382f, field, 1f)
-        assertEquals(148.6f, project(1, 0f, false).y, 1f)
-        assertEquals(299.4f, project(2, 0f, false).y, 1f)
+        assertEquals(138f, project(1, 0f, false).y, 1f)
+        assertEquals(241.7f, project(2, 0f, false).y, 1f)
+        assertEquals(148.6f, project(1, 0f, true).y, 1f)
+        assertEquals(299.4f, project(2, 0f, true).y, 1f)
     }
 
     @Test fun controlsEncloseTheirArtworkAndStayClearOfTheDeck() {
@@ -54,7 +64,8 @@ class FlightGeometryTest {
                 val t = step / 100f
                 for (i in 0..2) {
                     val p = project(i, t, reduced)
-                    if (reduced) assertEquals(incoming(i, 1f), p)
+                    if (reduced) assertEquals(project(i, 0f, true), p)
+                    else if (step == 0) assertEquals(incoming(i, 1f), p)
                     val reach = maxOf(29f / unit, p.radius)
                     assertTrue(p.x in reach..(412f - reach))
                     assertTrue(p.y in (62f + reach)..(field - 1f - reach))

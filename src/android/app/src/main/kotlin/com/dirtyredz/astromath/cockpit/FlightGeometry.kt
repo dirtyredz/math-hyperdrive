@@ -37,18 +37,25 @@ class FlightGeometry(width: Float, height: Float) {
     }
 
     fun project(choice: Int, approach: Float, reduced: Boolean): Asteroid {
-        val t = if (reduced) 0f else approach.coerceIn(0f, 1f)
         val row = if (choice == 1) .32f else .63f
-        val start = minOf(projection * row - 7f, field - 69f)
-        val travel = minOf(projection * .04f, field - 68f - start)
-        return Asteroid(83f + choice * 123, start + travel * t, 1f + .12f * t, choice * 23f - 19)
+        val ready = minOf(projection * row - 7f, field - 69f)
+        val tilt = choice * 23f - 19
+        if (reduced) return Asteroid(83f + choice * 123, ready, 1f, tilt)
+        val t = approach.coerceIn(0f, 1f)
+        // The deck bounds the near pose. The far pose sits a set climb above it.
+        val near = if (choice == 1) maxOf(ready + minOf(projection * .04f, field - 68f - ready), 180f)
+            else minOf(projection * .67f - 7f, field - 68f)
+        val climb = if (choice == 1) 42f else 72f
+        return Asteroid(206f + (choice - 1) * (103f + 20f * t), near - climb * (1f - t),
+            .68f + .44f * t, tilt)
     }
 
-    fun incoming(choice: Int, scale: Float): Asteroid {
+    // Progress runs from the focus point to the pose that answering starts from.
+    fun incoming(choice: Int, progress: Float): Asteroid {
         val end = project(choice, 0f, false)
-        if (scale == 1f) return end
-        return Asteroid(MUZZLE_X + (end.x - MUZZLE_X) * scale,
-            focus + (end.y - focus) * scale, scale, end.tilt)
+        if (progress == 1f) return end
+        return Asteroid(MUZZLE_X + (end.x - MUZZLE_X) * progress,
+            focus + (end.y - focus) * progress, end.scale * progress, end.tilt)
     }
 
     fun targetAt(x: Float, y: Float, approach: Float, reduced: Boolean): Int? {
