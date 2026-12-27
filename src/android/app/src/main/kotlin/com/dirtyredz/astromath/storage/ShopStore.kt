@@ -2,7 +2,6 @@ package com.dirtyredz.astromath.storage
 
 import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
-import com.dirtyredz.astromath.session.PatrolLaunch
 import com.dirtyredz.astromath.shop.*
 
 internal fun SQLiteDatabase.createShop() {
@@ -23,13 +22,9 @@ internal fun SQLiteDatabase.ensureStarter(pilot: String) {
 }
 
 internal fun SQLiteDatabase.shop(pilot: String): Shop {
-    val earned = rawQuery("""SELECT coalesce(sum(points),0) FROM receipt
-        WHERE pilot=? AND activity=? AND mission=? AND rules IN (${CREDIT_RULES.joinToString()})""",
-        arrayOf(pilot, PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION)
-    ).use { it.moveToFirst(); it.getLong(0) }
     val owned = mutableSetOf<Sidekick>()
     var equipped: Sidekick? = null
-    var balance = earned
+    var balance = patrolEarnings(pilot)
     rawQuery("""SELECT p.item,p.cost,e.item FROM purchase p
         JOIN equipment e ON p.pilot=e.pilot WHERE p.pilot=?""", arrayOf(pilot)).use {
         while (it.moveToNext()) {

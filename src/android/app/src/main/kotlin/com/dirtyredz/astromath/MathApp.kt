@@ -46,7 +46,7 @@ fun MathApp() {
                 Screen.SHOP -> ShopScreen(vm)
                 Screen.LOCKER -> Locker(vm)
                 Screen.SETTINGS -> SettingsScreen(vm)
-                Screen.FLIGHT -> CockpitScreen(vm)
+                Screen.FLIGHT -> CockpitScreen(vm.flight, vm.foreground, vm.session.shop.equipped, vm::pause)
                 Screen.RESULTS -> Results(vm)
                 Screen.PILOTS, Screen.BESTS -> PlayerPicker(vm, vm.screen == Screen.BESTS)
                 Screen.ADD, Screen.EDIT -> PlayerEditor(vm)

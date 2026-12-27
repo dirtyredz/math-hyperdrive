@@ -57,6 +57,12 @@ class GameViewModelTest {
 
     private val store = Guest()
     private var time = 0L
+    private fun queuedIo(queue: ArrayDeque<Runnable>) = object : kotlinx.coroutines.CoroutineDispatcher() {
+        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+            queue.addLast(block)
+        }
+    }
+
     private fun session() = GameViewModel(store, { time }, Dispatchers.Unconfined,
         CoroutineScope(Dispatchers.Unconfined))
 
@@ -69,17 +75,17 @@ class GameViewModelTest {
 
     private fun settle(vm: GameViewModel) {
         if (!vm.settings.reduced) {
-            assertEquals(Phase.ARRIVAL, vm.phase)
+            assertEquals(Phase.ARRIVAL, vm.flight.phase)
             vm.shown()
             time += Phase.ARRIVAL.duration
-            vm.update()
+            vm.flight.advanceFrame()
         }
-        assertEquals(Phase.AIM, vm.phase)
+        assertEquals(Phase.AIM, vm.flight.phase)
         assertEquals(0L, vm.flight.age)
         vm.shown()
     }
 
-    private fun GameViewModel.shown(agoMs: Long = 0) = viewPresented(flight.viewToken, agoMs)
+    private fun GameViewModel.shown(agoMs: Long = 0) = flight.viewPresented(flight.viewToken, agoMs)
 
     @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
         val vm = session()
@@ -113,7 +119,7 @@ class GameViewModelTest {
         vm.start()
         vm.shown()
         time += 389
-        vm.update()
+        vm.flight.advanceFrame()
         vm.pause()
         time += 5000
         vm.resume()
@@ -121,13 +127,13 @@ class GameViewModelTest {
         time += 5000
         vm.visibility(true)
         vm.shown()
-        vm.update()
-        assertEquals(Phase.ARRIVAL, vm.phase)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.ARRIVAL, vm.flight.phase)
         assertEquals(389L, vm.flight.age)
         vm.pause()
         vm.configure(vm.settings.withMotion(false))
         vm.resume()
-        vm.update()
+        vm.flight.advanceFrame()
         settle(vm)
         assertEquals(1, store.attempts.size)
     }
@@ -139,46 +145,51 @@ class GameViewModelTest {
             vm.visibility(true)
             vm.start()
             settle(vm)
-            val q = vm.flight.run.current
+            val q = vm.flight.current
             val wrong = q.choices.indexOfFirst { it != q.answer }
             val correct = q.choices.indexOf(q.answer)
-            vm.update { down(1, wrong); up(1) }
+            vm.flight.press(1, wrong)
+            vm.flight.release(1)
             time += 1100
-            vm.update()
+            vm.flight.advanceFrame()
             assertEquals(0L, vm.flight.age)
-            vm.missDrawn()
+            vm.flight.missDrawn()
             time += 100
-            vm.update { down(2, correct); up(2); proceed(vm.settings.reduced) }
+            vm.flight.press(2, correct)
+            vm.flight.release(2)
+            vm.flight.proceed()
             vm.pause()
             time += 5000
             vm.resume()
-            vm.update()
+            vm.flight.advanceFrame()
             assertEquals(100L, vm.flight.age)
             repeat(if (motion) 9 else 7) {
-                vm.missDrawn()
+                vm.flight.missDrawn()
                 time += 100
-                vm.update()
+                vm.flight.advanceFrame()
             }
-            vm.missDrawn()
+            vm.flight.missDrawn()
             time += if (motion) 599L else 99L
-            vm.update { down(3, correct); up(3); proceed(vm.settings.reduced) }
+            vm.flight.press(3, correct)
+            vm.flight.release(3)
+            vm.flight.proceed()
             vm.visibility(false)
             time += 5000
-            vm.update()
+            vm.flight.advanceFrame()
             vm.visibility(true)
-            vm.update()
-            assertEquals(Phase.MISS, vm.phase)
-            assertEquals(wrong, vm.flight.fired)
+            vm.flight.advanceFrame()
+            assertEquals(Phase.MISS, vm.flight.phase)
+            assertEquals("Shot missed. Asteroid incoming!", vm.flight.description)
             assertEquals(3, vm.flight.shield)
             time++
-            vm.update()
-            assertEquals(Phase.RETRY, vm.phase)
+            vm.flight.advanceFrame()
+            assertEquals(Phase.RETRY, vm.flight.phase)
             assertEquals(0L, vm.flight.age)
             assertEquals(2, vm.flight.shield)
             time += 500
-            vm.update()
+            vm.flight.advanceFrame()
             assertEquals(2, vm.flight.shield)
-            assertSame(q, vm.flight.run.current)
+            assertSame(q, vm.flight.current)
         }
     }
 
@@ -187,27 +198,28 @@ class GameViewModelTest {
         vm.visibility(true)
         vm.start()
         settle(vm)
-        val next = vm.flight.run.next
-        val q = vm.flight.run.current
-        vm.update { down(1, q.choices.indexOf(q.answer)); up(1) }
+        val q = vm.flight.current
+        vm.flight.press(1, q.choices.indexOf(q.answer))
+        vm.flight.release(1)
         time += 434
-        vm.update()
+        vm.flight.advanceFrame()
         time += 1099
-        vm.update()
+        vm.flight.advanceFrame()
+        val preview = vm.flight.description
         vm.pause()
         time += 5000
         vm.resume()
         vm.visibility(false)
         time += 5000
         vm.visibility(true)
-        vm.update()
-        assertEquals(Phase.JUMP, vm.phase)
-        assertSame(q, vm.flight.run.current)
-        assertSame(next, vm.flight.run.next)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.JUMP, vm.flight.phase)
+        assertSame(q, vm.flight.current)
+        assertEquals(preview, vm.flight.description)
         time++
-        vm.update()
-        assertEquals(Phase.AIM, vm.phase)
-        assertSame(next, vm.flight.run.current)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.AIM, vm.flight.phase)
+        assertEquals("Next question. ${vm.flight.current.prompt}.", preview)
         assertEquals(0L, vm.flight.age)
         assertTrue(store.attempts.isEmpty())
     }
@@ -217,23 +229,24 @@ class GameViewModelTest {
         vm.configure(vm.settings.withMotion(false))
         vm.visibility(true)
         vm.start()
-        val q = vm.flight.run.current
-        vm.update { down(1, q.choices.indexOf(q.answer)); up(1) }
+        val q = vm.flight.current
+        vm.flight.press(1, q.choices.indexOf(q.answer))
+        vm.flight.release(1)
         time = 434
-        vm.update()
-        assertEquals(Phase.JUMP, vm.phase)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.JUMP, vm.flight.phase)
         vm.visibility(false)
         time += 5000
         vm.visibility(true)
         time += 359
-        vm.update()
-        assertEquals(Phase.JUMP, vm.phase)
-        assertSame(q, vm.flight.run.current)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.JUMP, vm.flight.phase)
+        assertSame(q, vm.flight.current)
         time++
-        vm.update()
-        assertEquals(Phase.AIM, vm.phase)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.AIM, vm.flight.phase)
         assertEquals(0L, vm.flight.age)
-        assertEquals(1, vm.flight.run.index)
+        assertNotSame(q, vm.flight.current)
     }
 
     @Test fun losingLastShieldOnFinalQuestionRestartsWithoutSaving() {
@@ -241,51 +254,52 @@ class GameViewModelTest {
         vm.visibility(true)
         vm.start()
         settle(vm)
-        val first = vm.flight.run.current
+        val first = vm.flight.current
         fun shoot(correct: Boolean) {
-            val question = vm.flight.run.current
+            val question = vm.flight.current
             val choice = question.choices.indexOfFirst { (it == question.answer) == correct }
-            vm.update { down(1, choice); up(1) }
+            vm.flight.press(1, choice)
+            vm.flight.release(1)
             if (!correct) {
                 repeat(10) {
-                    vm.missDrawn()
+                    vm.flight.missDrawn()
                     time += 100
-                    vm.update()
+                    vm.flight.advanceFrame()
                 }
-                vm.missDrawn()
+                vm.flight.missDrawn()
             }
-            time += vm.phase.duration - vm.flight.age
-            vm.update()
+            time += vm.flight.phase.duration - vm.flight.age
+            vm.flight.advanceFrame()
             if (correct) {
                 time += Phase.JUMP.duration
-                vm.update()
+                vm.flight.advanceFrame()
             }
         }
         shoot(false)
         time += 500
-        vm.update { proceed(vm.settings.reduced) }
+        vm.flight.proceed()
         settle(vm)
         shoot(true)
         repeat(4) { shoot(true) }
-        assertEquals(5, vm.flight.run.index)
+        assertEquals(Phase.AIM, vm.flight.phase)
         shoot(false)
         time += 500
-        vm.update { proceed(vm.settings.reduced) }
+        vm.flight.proceed()
         settle(vm)
         time += 25_000
-        vm.update()
-        assertEquals(Phase.GAME_OVER, vm.phase)
+        vm.flight.advanceFrame()
+        assertEquals(Phase.GAME_OVER, vm.flight.phase)
         assertTrue(store.scores.isEmpty())
         assertEquals(0, vm.flight.shield)
         vm.pause()
         time += 5000
         vm.resume()
-        vm.update()
+        vm.flight.advanceFrame()
         assertEquals(0, vm.flight.shield)
         time += 1500
-        vm.update()
+        vm.flight.advanceFrame()
         assertEquals(Screen.FLIGHT, vm.screen)
-        assertSame(first, vm.flight.run.current)
+        assertSame(first, vm.flight.current)
         assertEquals(3, vm.flight.shield)
         assertTrue(store.scores.isEmpty())
     }
@@ -294,29 +308,29 @@ class GameViewModelTest {
         val vm = session()
         vm.visibility(true)
         vm.start()
-        val q = vm.flight.run.current
+        val q = vm.flight.current
         settle(vm)
         time += 24_999
-        vm.update { down(1, q.choices.indexOf(q.answer)) }
+        vm.flight.press(1, q.choices.indexOf(q.answer))
         vm.pause()
         time += 50_000
         vm.resume()
-        vm.update { up(1) }
-        assertEquals(Phase.AIM, vm.phase)
-        vm.update { down(2, 0) }
+        vm.flight.release(1)
+        assertEquals(Phase.AIM, vm.flight.phase)
+        vm.flight.press(2, 0)
         vm.visibility(false)
         time += 50_000
-        vm.update()
+        vm.flight.advanceFrame()
         vm.visibility(true)
-        vm.update { up(2) }
-        assertEquals(Phase.AIM, vm.phase)
+        vm.flight.release(2)
+        assertEquals(Phase.AIM, vm.flight.phase)
         vm.shown()
-        vm.update { down(3, q.choices.indexOf(q.answer)) }
+        vm.flight.press(3, q.choices.indexOf(q.answer))
         time++
-        vm.update { up(3) }
-        assertEquals(Phase.RETRY, vm.phase)
+        vm.flight.release(3)
+        assertEquals(Phase.RETRY, vm.flight.phase)
         assertEquals(2, vm.flight.shield)
-        assertNull(vm.flight.run.wrong)
+        assertEquals("Time’s up! Shield hit!", vm.flight.description)
     }
 
     @Test fun lateReportsKeepSpentTimeAcrossPauseAndBackground() {
@@ -330,23 +344,23 @@ class GameViewModelTest {
             vm.shown()
             val stale = vm.flight.viewToken
             time = 5_500
-            vm.update()
+            vm.flight.advanceFrame()
             time = 5_600
             if (background) vm.visibility(false) else vm.pause()
             assertEquals(2_600L, vm.flight.age)
             time = 10_600
             if (background) vm.visibility(true) else vm.resume()
             time = 11_200
-            vm.viewPresented(stale, 8_000)
+            vm.flight.viewPresented(stale, 8_000)
             assertEquals(2_600L, vm.flight.age)
             vm.shown(agoMs = 600)
             assertEquals(3_200L, vm.flight.age)
             time = 32_999
-            vm.update()
-            assertEquals(Phase.AIM, vm.phase)
+            vm.flight.advanceFrame()
+            assertEquals(Phase.AIM, vm.flight.phase)
             time = 33_000
-            vm.update()
-            assertEquals(Phase.RETRY, vm.phase)
+            vm.flight.advanceFrame()
+            assertEquals(Phase.RETRY, vm.flight.phase)
             assertEquals(2, vm.flight.shield)
         }
     }
@@ -374,7 +388,7 @@ class GameViewModelTest {
         assertEquals("Scout I", vm.player.rank.title)
         vm.start()
         assertEquals(24_600L, vm.flight.deadline)
-        assertEquals(1, vm.flight.run.current.slot.band)
+        assertEquals(1, vm.flight.current.slot.band)
     }
 
     @Test fun unavailableRecordsAllowPlayAndRetry() {
@@ -415,7 +429,7 @@ class GameViewModelTest {
         assertEquals(60, store.scores[0])
         vm.start()
         assertEquals(Screen.FLIGHT, vm.screen)
-        assertEquals(0, vm.flight.run.score)
+        assertEquals(0, vm.flight.score)
         vm.pause()
         vm.hub()
         val restored = session()
@@ -429,11 +443,7 @@ class GameViewModelTest {
     @Test fun shopRequiresConfirmationLocksPendingWritesAndRetriesThroughReview() {
         store.shop = Shop(150)
         val queue = ArrayDeque<Runnable>()
-        val io = object : kotlinx.coroutines.CoroutineDispatcher() {
-            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                queue.addLast(block)
-            }
-        }
+        val io = queuedIo(queue)
         val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
         queue.removeFirst().run()
         vm.navigate(Screen.SHOP)
@@ -485,11 +495,7 @@ class GameViewModelTest {
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {
         val queue = ArrayDeque<Runnable>()
-        val io = object : kotlinx.coroutines.CoroutineDispatcher() {
-            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                queue.addLast(block)
-            }
-        }
+        val io = queuedIo(queue)
         store.loadFailed = true
         val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
         vm.start()
@@ -531,21 +537,40 @@ class GameViewModelTest {
         assertNotEquals(store.attempts.first().launch.id, vm.result.receipt.launch.id)
     }
 
-    private fun playPatrol(vm: GameViewModel) {
+    @Test fun finalTickAtPauseOrBackgroundSavesOnceWithoutChangingRoute() {
+        for (background in listOf(false, true)) {
+            val queue = ArrayDeque<Runnable>()
+            val io = queuedIo(queue)
+            val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
+            queue.removeFirst().run()
+            vm.visibility(true)
+            fun suspendFlight() = if (background) vm.visibility(false) else vm.pause()
+            playPatrol(vm, ::suspendFlight)
+            assertEquals(Screen.SAVING, vm.screen)
+            val receipt = vm.pending
+            suspendFlight()
+            vm.back()
+            assertEquals(1, queue.size)
+            queue.removeFirst().run()
+            assertEquals(Screen.RESULTS, vm.screen)
+            assertSame(receipt, vm.result.receipt)
+            assertEquals(60, receipt.score)
+        }
+    }
+
+    private fun playPatrol(vm: GameViewModel, finalTick: () -> Unit = { vm.flight.advanceFrame() }) {
         vm.start()
         settle(vm)
         repeat(6) {
-            val q = vm.flight.run.current
+            val q = vm.flight.current
             val choice = q.choices.indexOf(q.answer)
-            vm.update {
-                down(1, choice)
-                up(1)
-            }
+            vm.flight.press(1, choice)
+            vm.flight.release(1)
             time += Phase.HIT.duration
-            vm.update()
-            if (vm.phase == Phase.JUMP) {
+            if (it == 5) finalTick() else vm.flight.advanceFrame()
+            if (vm.flight.phase == Phase.JUMP) {
                 time += Phase.JUMP.duration
-                vm.update()
+                vm.flight.advanceFrame()
             }
         }
     }

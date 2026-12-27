@@ -51,6 +51,20 @@ export async function capture(frames, { ready = 'true', checkFrame, checkPlaybac
         return data.result
       }
     }
+    async function navigate(file) {
+      const url = pathToFileURL(resolve(file)).href
+      await send('Page.navigate', { url })
+      return url
+    }
+    async function evaluate(expression, { awaitPromise = false } = {}) {
+      const { result, exceptionDetails } = await send('Runtime.evaluate', {
+        expression,
+        awaitPromise,
+        returnByValue: true,
+      })
+      return awaitPromise ? (exceptionDetails?.exception?.description ?? result.value) : result.value
+    }
+    const session = { navigate, evaluate }
     for (const [id, [width, height]] of frames) {
       await send('Emulation.setDeviceMetricsOverride', {
         width,
@@ -58,17 +72,15 @@ export async function capture(frames, { ready = 'true', checkFrame, checkPlaybac
         deviceScaleFactor: 1,
         mobile: false,
       })
-      await send('Page.navigate', {
-        url: pathToFileURL(resolve(id + '.html')).href,
-      })
+      await navigate(id + '.html')
       const expression = `document.URL.endsWith('/${id}.html') && document.readyState==='complete' && ${ready} && Array.from(document.querySelectorAll('text')).filter(t=>{const b=t.getBoundingClientRect();return b.left<0||b.right>innerWidth||b.bottom>innerHeight||b.top<0}).map(t=>t.textContent)`
       let check
       for (let i = 0; i < 100 && !check; i++) {
         await sleep(15)
-        check = (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
+        check = await evaluate(expression)
       }
       if (!check || check.length) throw Error(id + ' bounds ' + JSON.stringify(check))
-      await checkFrame?.(id, send)
+      await checkFrame?.(id, session)
       const png = Buffer.from(
         (await send('Page.captureScreenshot', { format: 'png' })).data,
         'base64',
@@ -77,7 +89,7 @@ export async function capture(frames, { ready = 'true', checkFrame, checkPlaybac
         throw Error(id + ' dimensions')
       writeFileSync(id + '.png', png)
     }
-    await checkPlayback?.(send)
+    await checkPlayback?.(session)
     await send('Page.navigate', { url: 'about:blank' })
     console.log(frames.size + ' frames exported')
   } finally {

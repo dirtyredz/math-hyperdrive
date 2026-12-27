@@ -75,6 +75,7 @@ a tag filter. Never approve untrusted jobs on it. Signing stays with the vault b
 
 **Why:** Owner ask: same pattern for the board, accounts, family boards and worldwide scoreboard.
 **Rejected:** not recorded.
+See the planned [game-services client boundary](ARCHITECTURE.md#game-services-client-boundary-planned).
 
 ## 2026-12-25 - Portrait-first
 

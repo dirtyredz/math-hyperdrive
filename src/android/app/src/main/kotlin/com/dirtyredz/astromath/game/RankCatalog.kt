@@ -9,7 +9,8 @@ object RankCatalog {
     val ranksPerGrade = stages.size
     val levels = titles.size * ranksPerGrade
     const val PATROLS_PER_RANK = 6
-    const val QUESTIONS_PER_RANK = PATROLS_PER_RANK * RunEngine.QUESTION_COUNT
+    const val QUESTIONS_PER_PATROL = 6
+    const val QUESTIONS_PER_RANK = PATROLS_PER_RANK * QUESTIONS_PER_PATROL
     val completion = levels * QUESTIONS_PER_RANK
 
     data class Rank internal constructor(val level: Int, val grade: Int, val title: String) {

@@ -15,11 +15,12 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
-docs/mockups/{console,ranks,shop}/  study sources and review pages
+docs/mockups/{console,ranks,settings,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
   releases/       APK provenance, staging, publication and public signing records
+    publish-work.mjs  temporary publish workspace and prior release verification
   app/            application build, version and Node packaging tests
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
@@ -29,10 +30,11 @@ src/android/      Gradle setup, catalog and wrapper
         results/Results.kt           score, shop earnings and promotions
         shop/                        sidekick catalog, shared art, previews and confirmation
         math/, game/                 curriculum and run rules
-        game/RankCatalog.kt          earned levels, grade titles and ranked approach duration
+        game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
         cockpit/, learning/          flight simulation, art, input and teaching
+        cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
         cockpit/PresentedFrame.kt    when the frame holding a draw finished rendering
@@ -45,8 +47,11 @@ src/android/      Gradle setup, catalog and wrapper
         settings/SettingsScreen.kt   shared controls, version and manual update states
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
-        session/                     ranked launches, promotion results and session refresh
-        storage/GameDatabase.kt      SQLite v3 profiles, receipts and transactions
+        session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, shop, save retries
+                                     and the app lifecycle-to-PatrolController bridge
+        session/                     launch receipts, promotion results and session refresh
+        storage/GameDatabase.kt      SQLite v3 schema, profiles, sessions and transactions
+        storage/PatrolStore.kt       roster with ranked counts, bests, receipts and earnings
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
@@ -80,10 +85,9 @@ src/script-run/   Node script wrapper (copied template)
 
 ## Structural debt
 
-Last full review: 2026-12-26 (four lenses, P2 findings only; nothing blocking).
+Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking).
 
-- App view model and storage helper carry several jobs: dk-e20be9b4, dk-fb179ae4, dk-a00bd0e7 (shop).
-- Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
-- Tooling and docs tidy-ups: dk-57c7363a, dk-7589b17e.
+- Shop state in GameViewModel (dk-a00bd0e7).
+- Package grouping: dk-2e02ee49, dk-2dde3ea1.
 
 _Living doc - refresh with /project-docs when it drifts._

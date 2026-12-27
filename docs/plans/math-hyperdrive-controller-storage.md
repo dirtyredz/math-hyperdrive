@@ -205,3 +205,9 @@ Added 2026-12-27 after the first sign-off; replaces the earlier "Validation: non
 - Metric: pass/fail.
 - Method: build the last pre-ranks release (rules 1) and the candidate with matching debug signers; on the pre-ranks build earn a historical best by playing patrols (no database edits); record it in the database and on screen; install the candidate over it and record again. Folkvangr emulator, `-gpu host`.
 - Target: the same best and receipts in the database and on screen before and after; no crash.
+
+### Results (2026-12-27)
+- A and B: PASS (`.tmp/validate-p3/report.md`).
+- A2: PASS (`.tmp/validate-p3b/report.md`); its historical score was seeded.
+- A3: PASS. Before 42d025f586dce7a6109906fcae8ea25c0ef92b03 (v0.1.8), after f5c15bea126dfcd49e2b8e5636ee065b8904177b. Best 60/60 and receipts 60 and 50 earned by play, identical after upgrade; 110 shop points; schema 2 to 3; no database edits; no crash (report `C:\Users\dirty\projects\math-hyperdrive\.tmp\validate-p3c\report3.md`).
+- Skippy ruled that a PASS releases with no further review round (sign-off round 3 had said ESCALATE on the seeded score).

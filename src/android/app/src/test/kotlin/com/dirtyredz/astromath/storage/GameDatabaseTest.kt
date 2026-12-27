@@ -195,25 +195,27 @@ class GameDatabaseTest {
             vm.select(other, true)
             assertEquals(Screen.FLIGHT, vm.screen)
             repeat(6) { index ->
-                val question = vm.flight.run.current
+                val question = vm.flight.current
                 if (index == 0) {
                     val wrong = question.choices.indexOfFirst { it != question.answer }
-                    vm.update { down(1, wrong); up(1) }
+                    vm.flight.press(1, wrong)
+                    vm.flight.release(1)
                     repeat(9) {
-                        vm.missDrawn()
+                        vm.flight.missDrawn()
                         clock += 100
-                        vm.update()
+                        vm.flight.advanceFrame()
                     }
-                    assertEquals(Phase.RETRY, vm.phase)
+                    assertEquals(Phase.RETRY, vm.flight.phase)
                     clock += CockpitEngine.IMPACT_MS
-                    vm.update { proceed(vm.settings.reduced) }
+                    vm.flight.proceed()
                 }
-                vm.update { down(2, question.choices.indexOf(question.answer)); up(2) }
-                clock += vm.phase.duration
-                vm.update()
-                if (vm.phase == Phase.JUMP) {
+                vm.flight.press(2, question.choices.indexOf(question.answer))
+                vm.flight.release(2)
+                clock += vm.flight.phase.duration
+                vm.flight.advanceFrame()
+                if (vm.flight.phase == Phase.JUMP) {
                     clock += Phase.JUMP.duration
-                    vm.update()
+                    vm.flight.advanceFrame()
                 }
             }
             assertEquals(Screen.RESULTS, vm.screen)
@@ -269,15 +271,16 @@ class GameDatabaseTest {
                 assertEquals(maxOf(20_000L, 25_000L - 100L * (level - 1)), vm.flight.deadline)
                 val slots = PatrolMix.forPatrol(saved)
                 repeat(6) { index ->
-                    assertEquals(Phase.AIM, vm.phase)
-                    val question = vm.flight.run.current
+                    assertEquals(Phase.AIM, vm.flight.phase)
+                    val question = vm.flight.current
                     assertEquals(slots[index], question.slot)
-                    vm.update { down(1, question.choices.indexOf(question.answer)); up(1) }
+                    vm.flight.press(1, question.choices.indexOf(question.answer))
+                    vm.flight.release(1)
                     clock += Phase.HIT.duration
-                    vm.update()
-                    if (vm.phase == Phase.JUMP) {
+                    vm.flight.advanceFrame()
+                    if (vm.flight.phase == Phase.JUMP) {
                         clock += Phase.JUMP.duration
-                        vm.update()
+                        vm.flight.advanceFrame()
                     }
                 }
                 assertEquals(Screen.RESULTS, vm.screen)
@@ -306,6 +309,42 @@ class GameDatabaseTest {
             assertEquals("Fleet Admiral IV", pilot.rank.title)
             assertEquals(1878, pilot.completedQuestions)
             assertTrue(pilot.ladderComplete)
+        }
+    }
+
+    @Test fun firstZeroImprovesAndTiedZeroKeepsItsOwnRetryResult() {
+        GameDatabase(context).use { db ->
+            val first = db.complete(RunCommit(PatrolLaunch(db.load()!!.active), 0))!!
+            assertTrue(first.improved)
+            assertEquals(0, first.best)
+            val tie = db.complete(RunCommit(PatrolLaunch(first.after), 0))!!
+            assertFalse(tie.improved)
+            assertEquals(0, tie.best)
+            assertEquals(first.copy(session = tie.session), db.complete(first.receipt))
+            assertEquals(tie, db.complete(tie.receipt))
+            assertEquals(2, db.readableDatabase.countRows("receipt"))
+            assertEquals(1, db.readableDatabase.countRows("best WHERE points=0"))
+        }
+    }
+
+    @Test fun earlierReceiptKeepsOriginalBestAndRefreshesTheSelectedPilot() {
+        GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            val other = db.save(Player("Rio", Picture.MOON))!!.active
+            db.complete(RunCommit(PatrolLaunch(other), 30))!!
+            val earlier = db.complete(RunCommit(PatrolLaunch(db.select(guest.id)!!.active), 20))!!
+            db.select(other.id)!!
+            val latest = db.complete(RunCommit(PatrolLaunch(earlier.after), 60))!!.session
+
+            val retry = db.complete(earlier.receipt)!!
+            assertEquals(earlier.copy(session = latest), retry)
+            assertEquals(20, retry.best)
+            assertTrue(retry.improved)
+            assertEquals(other.id, retry.session.active.id)
+            assertEquals(30L, retry.session.shop.balance)
+            assertEquals(60, retry.session.best(guest))
+            assertEquals(80L, db.select(guest.id)!!.shop.balance)
+            assertEquals(3, db.readableDatabase.countRows("receipt"))
         }
     }
 

@@ -3,7 +3,7 @@
 ## Offline Android client
 
 - MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, flight, pause, save and results.
-  The resumed lifecycle gates input, elapsed time and synthesized AudioTrack cues.
+  It owns GameAudio and enables playback only while foreground and unmuted.
   Settings and Pause share the device Sound and Motion preferences.
 - Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
@@ -18,6 +18,11 @@
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
+- Play, Fly and replay each create a PatrolController with a frozen launch and a private CockpitEngine.
+  CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
+  resumed time, publishes frames and selects cues. A final tick at pause or background can
+  reach DONE and hand one RunCommit to GameViewModel before navigation changes. The view
+  model retries that same receipt and signals COMPLETE after installing the session and entering Results.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   The engine ends ARRIVAL two display refreshes early, so the AIM frame lands at 390 ms on screen.
   Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.
@@ -65,18 +70,21 @@
   guest from cadet preferences. Upgrading v2 preserves the roster and selection.
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
-- ShopStore totals the active pilot’s Sum Patrol receipts across grades and rules 1 and 2,
-  then subtracts recorded costs. Each purchase row grants ownership. Equipment references
+- ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
+  for rules 1 and 2 of Sum Patrol. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. GameViewModel blocks
   navigation and repeated writes until the result arrives. The gallery, hub and cockpit
   share SidekickArt.
-- PlayerSession loads each pilot’s rules-2 receipt count, ranked bests for the active
-  earned grade and a separate list of rules-1 bests. Each receipt earns six questions.
+- PatrolStore joins pilots to rules-2 receipt counts and reads ranked bests for the active
+  earned grade alongside separate rules-1 history. Each ranked receipt earns six questions.
+  GameDatabase assembles PlayerSession inside the transaction.
+  Ordinary loads can omit unavailable records and history but require counts and shop data.
   A profile edit or switch refreshes the roster and records before navigation resumes.
 - PatrolLaunch freezes the pilot, saved count, grade, activity, mission, rules and run ID.
-  DONE attaches the score. One transaction checks the starting count, inserts the receipt,
-  updates the launch-grade best and reloads the session for replay. CommittedRun exposes
+  DONE attaches the score. Inside GameDatabase’s transaction, PatrolStore checks the starting
+  count, inserts the receipt and updates the launch-grade best if improved. GameDatabase
+  requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact
   retry returns the original result with the latest session. Pending saves live in memory.
 
@@ -112,5 +120,12 @@ its local workspace on success or failure. Retry the same run after an interrupt
 
 The [action plan](plans/astro-math-action.md) supersedes the original garden design.
 Later slices use Star Sling's shared Worker and D1 service for accounts, family boards and World.
+
+### Game-services client boundary (planned)
+
+The client will reach these through a shared game-services plugin extracted from Star Sling:
+accounts and recovery, the 13+ age gate, kids' names, family boards and the world leaderboard.
+Math Hyperdrive builds no versions of its own. The plugin is not built or integrated yet
+(dk-1d117372, blocked on star-sling dk-4f25f349).
 
 _Living doc - refresh with /project-docs when it drifts._

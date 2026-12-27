@@ -6,12 +6,12 @@ import { repo, signed } from "../releases/contract.mjs";
 const app = (name) => readFileSync(new URL(name, import.meta.url));
 const gradle = app("build.gradle.kts").toString();
 
-test("release updates advance beyond 0.1.9", () => {
+test("release updates advance beyond 0.1.10", () => {
   const version = app("version.properties").toString();
   const code = Number(/^versionCode=(\d+)$/m.exec(version)?.[1]);
   assert.ok(
-    Number.isSafeInteger(code) && code > 10,
-    "versionCode must exceed 10",
+    Number.isSafeInteger(code) && code > 11,
+    "versionCode must exceed 11",
   );
   assert.match(
     gradle,
