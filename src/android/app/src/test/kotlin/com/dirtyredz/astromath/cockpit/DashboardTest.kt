@@ -114,14 +114,15 @@ class DashboardTest {
         val questions = ProblemGenerator(Random(42)).rankedPatrol(120).toMutableList()
         questions[0] = RankedProblem(questions[0].slot, Arithmetic(8, Op.MUL, 1), listOf(8, 9, 6))
         val engine = CockpitEngine(RunEngine(questions), 1, true)
-        draw { flightView(engine, false, views.first(), 5) }
+        draw { flightView(engine, true, views.first(), 5) }
         val initial = pixels.copyOf()
-        draw { flightView(engine, false, views.last(), 5) }
+        draw { flightView(engine, true, views.last(), 5) }
         assertFalse(initial.contentEquals(pixels))
-        // Native SDK 35 AIM frames captured before caching the Aurora draw path.
+        // Native SDK 35 AIM frames captured before caching the Aurora draw path. Drawn with Motion OFF:
+        // it keeps the full-sized ready rocks those frames hold (Motion ON now opens far away).
         assertEquals(-185515632, initial.contentHashCode())
         assertEquals(-2054381529, pixels.contentHashCode())
-        draw { flightView(engine, false, views.first(), 5) }
+        draw { flightView(engine, true, views.first(), 5) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())
         val q = engine.run.current
