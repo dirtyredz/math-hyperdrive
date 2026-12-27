@@ -122,10 +122,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
             if (!it.moveToFirst()) throw SQLException("Missing pilot selection")
             it.getString(0)
         }
-        rawQuery("""SELECT id,nickname,picture,grade,style,hair,skin,eyes,coalesce(saved,0)
-            FROM pilot LEFT JOIN (
-                SELECT pilot,count(*) AS saved FROM receipt WHERE rules=? GROUP BY pilot
-            ) AS progress ON pilot.id=progress.pilot ORDER BY pilot.rowid""", arrayOf(PatrolLaunch.RULES.toString())).use {
+        pilotsWithProgress().use {
             while (it.moveToNext()) {
                 val cadet = Cadet(it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7))
                 pilots.add(Player(it.getString(1), Picture.valueOf(it.getString(2)), cadet, it.getString(0),
@@ -134,24 +131,14 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
         }
         val active = pilots.firstOrNull { it.id == selected } ?: throw SQLException("Missing pilot")
         val shop = shop(selected)
-        return try {
-            val scores = mutableMapOf<String, Int>()
-            val history = mutableListOf<HistoricalBest>()
-            val key = arrayOf(PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION,
-                active.rank.grade.toString(), PatrolLaunch.RULES.toString())
-            rawQuery("""SELECT pilot,grade,points,rules FROM best WHERE activity=? AND mission=?
-                AND (rules=1 OR (grade=? AND rules=?)) ORDER BY pilot,grade""", key).use {
-                while (it.moveToNext()) {
-                    if (it.getInt(3) == 1) history.add(HistoricalBest(it.getString(0), it.getInt(1), it.getInt(2)))
-                    else scores[it.getString(0)] = it.getInt(2)
-                }
-            }
-            PlayerSession(active, pilots, scores, history, shop)
+        val records = try {
+            patrolRecords(active.rank.grade)
         } catch (error: SQLException) {
             if (requireRecords) throw error
             // A loaded pilot can still fly when only the leaderboard is unavailable.
-            PlayerSession(active, pilots, emptyMap(), shop = shop)
+            PatrolRecords(emptyMap(), emptyList())
         }
+        return PlayerSession(active, pilots, records.scores, records.history, shop)
     }
 
     override fun updateShop(pilot: String, item: Sidekick, action: ShopAction) = transaction {
@@ -160,35 +147,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
     }
 
     override fun complete(run: RunCommit) = transaction {
-        val launch = run.launch
-        val key = with(launch) { arrayOf(player.id, grade.toString(), activity, mission, rules.toString()) }
-        val filter = "pilot=? AND grade=? AND activity=? AND mission=? AND rules=?"
-        // Receipts are append-only. Match a retry against its original ordinal, even after promotion.
-        rawQuery("""SELECT improved,result_best,
-            (SELECT count(*) FROM receipt AS prior WHERE prior.pilot=r.pilot
-                AND prior.rules=r.rules AND prior.rowid<r.rowid)
-            FROM receipt AS r WHERE run=? AND $filter AND points=?""",
-            arrayOf(launch.id, *key, run.score.toString())).use {
-            if (it.moveToFirst()) {
-                if (it.getInt(2) != launch.player.savedPatrols) throw SQLException("Conflicting patrol")
-                return@transaction CommittedRun(run, it.getInt(1), it.getInt(0) == 1, session(requireRecords = true))
-            }
-        }
-        rawQuery("SELECT count(*) FROM receipt WHERE pilot=? AND rules=?",
-            arrayOf(launch.player.id, launch.rules.toString())).use {
-            it.moveToFirst()
-            if (it.getInt(0) != launch.player.savedPatrols) throw SQLException("Stale patrol")
-        }
-        val previous = rawQuery("SELECT points FROM best WHERE $filter", key).use {
-            if (it.moveToFirst()) it.getInt(0) else null
-        }
-        val improved = previous == null || run.score > previous
-        val best = maxOf(previous ?: 0, run.score)
-        execSQL("INSERT INTO receipt VALUES(?,?,?,?,?,?,?,?,?)",
-            arrayOf<Any>(launch.id, *key, run.score, if (improved) 1 else 0, best))
-        if (improved) {
-            execSQL("INSERT OR REPLACE INTO best VALUES(?,?,?,?,?,?)", arrayOf<Any>(*key, best))
-        }
-        CommittedRun(run, best, improved, session(requireRecords = true))
+        val result = savePatrol(run)
+        CommittedRun(run, result.best, result.improved, session(requireRecords = true))
     }
 }
