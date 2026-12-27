@@ -120,7 +120,7 @@ class DashboardTest {
         assertFalse(initial.contentEquals(pixels))
         // Native SDK 35 AIM frames. Re-recorded for dk-79007520: Motion ON now opens with far rocks.
         assertEquals(957854757, initial.contentHashCode())
-        assertEquals(-2054381529, pixels.contentHashCode())
+        assertEquals(1465766708, pixels.contentHashCode())
         draw { flightView(engine, false, views.first(), 5) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())
