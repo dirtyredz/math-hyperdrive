@@ -56,6 +56,7 @@ internal class PatrolController(
     fun pause() {
         if (!resumed) return
         advanceFrame()
+        if (phase == Phase.DONE) return
         resumed = false
         engine.pause()
     }

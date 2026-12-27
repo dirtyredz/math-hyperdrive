@@ -4,10 +4,8 @@ import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dirtyredz.astromath.audio.*
-import com.dirtyredz.astromath.cockpit.*
-import com.dirtyredz.astromath.game.RunEngine
-import com.dirtyredz.astromath.math.ProblemGenerator
+import com.dirtyredz.astromath.audio.GameAudio
+import com.dirtyredz.astromath.cockpit.PatrolController
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
@@ -35,18 +33,13 @@ class GameViewModel(
     val player get() = session.active
     val best get() = session.best(player)
     private lateinit var retryLoad: () -> Unit
-    private lateinit var patrol: PatrolLaunch
     lateinit var pending: RunCommit
         private set
     lateinit var result: CommittedRun
         private set
     var loadingPlayer by mutableStateOf<Player?>(null)
         private set
-    var phase by mutableStateOf(Phase.AIM)
-        private set
-    var frame by mutableLongStateOf(0)
-        private set
-    lateinit var flight: CockpitEngine
+    internal lateinit var flight: PatrolController
         private set
 
     init {
@@ -84,13 +77,10 @@ class GameViewModel(
     }
 
     fun visibility(active: Boolean) {
-        // Time up to this edge is spent.
-        if (!active) update()
+        if (!active && screen == Screen.FLIGHT) flight.pause()
         foreground = active
         audio.enabled = active && !settings.muted
-        if (screen == Screen.FLIGHT) {
-            if (active) flight.resume(now()) else flight.pause()
-        }
+        if (active && screen == Screen.FLIGHT) flight.resume()
     }
 
     var preview by mutableStateOf(Sidekick.TEMPO)
@@ -182,54 +172,24 @@ class GameViewModel(
     }
 
     private fun beginPatrol() {
-        patrol = PatrolLaunch(player)
-        val questions = ProblemGenerator().rankedPatrol(patrol.player.savedPatrols)
-        flight = CockpitEngine(RunEngine(questions), patrol.player.rank.level, settings.reduced)
-        phase = flight.phase
-        enterFlight()
-        audio.play(Cue.START)
+        flight = PatrolController(player, foreground, now, { settings.reduced }, audio::play) { receipt ->
+            pending = receipt
+            save()
+        }
+        screen = Screen.FLIGHT
     }
 
     fun pause() {
-        update()
         if (screen != Screen.FLIGHT) return
         flight.pause()
-        screen = Screen.PAUSE
+        // The last tick can finish the patrol and start saving synchronously.
+        if (screen == Screen.FLIGHT) screen = Screen.PAUSE
     }
 
     fun resume() {
         if (screen != Screen.PAUSE) return
-        enterFlight()
-    }
-
-    private fun enterFlight() {
         screen = Screen.FLIGHT
-        if (foreground) flight.resume(now())
-    }
-
-    internal fun missDrawn() = flight.missDrawn(now())
-    internal fun viewPresented(token: Int, agoMs: Long) {
-        val shownAt = now() - agoMs
-        update { viewPresented(token, shownAt) }
-    }
-
-    fun update(action: CockpitEngine.() -> Unit = {}) {
-        if (!foreground || screen != Screen.FLIGHT) return
-        flight.tick(now(), settings.reduced)
-        flight.action()
-        frame++
-        if (phase == flight.phase) return
-        phase = flight.phase
-        when (phase) {
-            Phase.HIT, Phase.CORRECTED -> audio.play(Cue.BOLT)
-            Phase.MISS -> audio.play(Cue.MISS)
-            Phase.RETRY, Phase.REVEAL, Phase.GAME_OVER -> audio.play(Cue.KNOCK)
-            Phase.DONE -> {
-                pending = RunCommit(patrol, flight.run.score)
-                save()
-            }
-            Phase.ARRIVAL, Phase.AIM, Phase.JUMP -> Unit
-        }
+        if (foreground) flight.resume()
     }
 
     private fun save() {
@@ -244,7 +204,7 @@ class GameViewModel(
             result = saved
             current = saved.session
             screen = Screen.RESULTS
-            audio.play(Cue.COMPLETE)
+            flight.saveSucceeded()
         }
     }
 

@@ -195,25 +195,27 @@ class GameDatabaseTest {
             vm.select(other, true)
             assertEquals(Screen.FLIGHT, vm.screen)
             repeat(6) { index ->
-                val question = vm.flight.run.current
+                val question = vm.flight.current
                 if (index == 0) {
                     val wrong = question.choices.indexOfFirst { it != question.answer }
-                    vm.update { down(1, wrong); up(1) }
+                    vm.flight.press(1, wrong)
+                    vm.flight.release(1)
                     repeat(9) {
-                        vm.missDrawn()
+                        vm.flight.missDrawn()
                         clock += 100
-                        vm.update()
+                        vm.flight.advanceFrame()
                     }
-                    assertEquals(Phase.RETRY, vm.phase)
+                    assertEquals(Phase.RETRY, vm.flight.phase)
                     clock += CockpitEngine.IMPACT_MS
-                    vm.update { proceed(vm.settings.reduced) }
+                    vm.flight.proceed()
                 }
-                vm.update { down(2, question.choices.indexOf(question.answer)); up(2) }
-                clock += vm.phase.duration
-                vm.update()
-                if (vm.phase == Phase.JUMP) {
+                vm.flight.press(2, question.choices.indexOf(question.answer))
+                vm.flight.release(2)
+                clock += vm.flight.phase.duration
+                vm.flight.advanceFrame()
+                if (vm.flight.phase == Phase.JUMP) {
                     clock += Phase.JUMP.duration
-                    vm.update()
+                    vm.flight.advanceFrame()
                 }
             }
             assertEquals(Screen.RESULTS, vm.screen)
@@ -269,15 +271,16 @@ class GameDatabaseTest {
                 assertEquals(maxOf(20_000L, 25_000L - 100L * (level - 1)), vm.flight.deadline)
                 val slots = PatrolMix.forPatrol(saved)
                 repeat(6) { index ->
-                    assertEquals(Phase.AIM, vm.phase)
-                    val question = vm.flight.run.current
+                    assertEquals(Phase.AIM, vm.flight.phase)
+                    val question = vm.flight.current
                     assertEquals(slots[index], question.slot)
-                    vm.update { down(1, question.choices.indexOf(question.answer)); up(1) }
+                    vm.flight.press(1, question.choices.indexOf(question.answer))
+                    vm.flight.release(1)
                     clock += Phase.HIT.duration
-                    vm.update()
-                    if (vm.phase == Phase.JUMP) {
+                    vm.flight.advanceFrame()
+                    if (vm.flight.phase == Phase.JUMP) {
                         clock += Phase.JUMP.duration
-                        vm.update()
+                        vm.flight.advanceFrame()
                     }
                 }
                 assertEquals(Screen.RESULTS, vm.screen)

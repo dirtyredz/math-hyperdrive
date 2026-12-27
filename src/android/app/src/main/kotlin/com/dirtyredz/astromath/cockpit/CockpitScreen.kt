@@ -13,32 +13,35 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.astromath.cockpit.jump.jump
-import com.dirtyredz.astromath.session.GameViewModel
+import com.dirtyredz.astromath.shop.Sidekick
 
 @Composable
-fun CockpitScreen(vm: GameViewModel) {
-    val flight = vm.flight
-    val companion = vm.session.shop.equipped
+internal fun CockpitScreen(
+    flight: PatrolController,
+    foreground: Boolean,
+    companion: Sidekick,
+    onPause: () -> Unit,
+) {
     val window = checkNotNull(LocalActivity.current).window
-    val presented = remember(vm) { PresentedFrame(vm::viewPresented) }
+    val presented = remember(flight) { PresentedFrame(flight::viewPresented) }
     DisposableEffect(window, presented) {
         val stop = presented.listen(window)
         onDispose { stop() }
     }
     val teaching by remember(flight) {
         derivedStateOf {
-            vm.frame
+            flight.frame
             flight.teaching
         }
     }
     val description by remember(flight) {
         derivedStateOf {
-            vm.frame
-            flight.description(vm.settings.reduced)
+            flight.frame
+            flight.description
         }
     }
-    if (vm.foreground) LaunchedEffect(flight) {
-        while (true) withFrameNanos { vm.update() }
+    if (foreground) LaunchedEffect(flight) {
+        while (true) withFrameNanos { flight.advanceFrame() }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val geometry = remember(maxWidth, maxHeight) { FlightGeometry(maxWidth.value, maxHeight.value) }
@@ -50,18 +53,16 @@ fun CockpitScreen(vm: GameViewModel) {
                 val start = first.position
                 val x = start.x / density
                 val y = start.y / density
-                if (flight.phase != Phase.AIM) return@awaitEachGesture
-                val choice = geometry.targetAt(x, y, flight.approach, vm.settings.reduced)
-                    ?: return@awaitEachGesture
+                val choice = flight.targetAt(geometry, x, y) ?: return@awaitEachGesture
                 first.consume()
-                flight.down(id, choice)
+                flight.press(id, choice)
                 try {
                     while (true) {
                         val change = awaitPointerEvent().changes.firstOrNull { it.id == first.id } ?: break
                         if (change.isConsumed || (change.position - start).getDistance() > viewConfiguration.touchSlop) break
                         change.consume()
                         if (!change.pressed) {
-                            vm.update { up(id) }
+                            flight.release(id)
                             break
                         }
                     }
@@ -70,18 +71,14 @@ fun CockpitScreen(vm: GameViewModel) {
                 }
             }
         }.semantics { contentDescription = "$description. Flying with ${companion.title}" }, height = geometry.height) {
-            vm.frame
-            flight.refreshRate = window.decorView.display?.refreshRate ?: 0f
-            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level, companion)
-            if (flight.phase == Phase.MISS) vm.missDrawn()
-            if (flight.unpresented) presented.drawn(flight.viewToken)
+            flight.frame
+            val refreshRate = window.decorView.display?.refreshRate ?: 0f
+            flight.draw(this, geometry, companion, refreshRate)?.let(presented::drawn)
         }
-        geometry.pauseButton.control("Pause", vm::pause)
+        geometry.pauseButton.control("Pause", onPause)
         if (teaching) {
-            val action = if (vm.phase == Phase.RETRY) "Try again" else "Continue"
-            geometry.teachingButton.control(action) {
-                vm.update { proceed(vm.settings.reduced) }
-            }
+            val action = if (flight.phase == Phase.RETRY) "Try again" else "Continue"
+            geometry.teachingButton.control(action, flight::proceed)
         }
     }
 }
