@@ -56,7 +56,7 @@ src/script-run/   Node script wrapper (copied template)
 
 - `docs/` - living docs, plans and Docket items
 - `scripts/ci-runner/` - Windows runner setup and capacity hook
-- `scripts/release/` - release-time steps; `rename-repo.ps1` (`-DryRun`) switches the GitHub repository name
+- `scripts/release/` - release-time steps; `rename-repo.ps1` (`-DryRun`) switches the GitHub repository name; `rename-folder.ps1` (dry run unless `-Apply`) renames the local project folder, tested by `rename-folder.test.ps1`
 - `tests/releases/` - release script tests
 - `.github/workflows/` - tag-triggered release build
 - `scripts/owner/` - owner-run steps; `owner-run.ps1` 1.0.0 and its example, copied from `~/.claude/templates/scripts`
