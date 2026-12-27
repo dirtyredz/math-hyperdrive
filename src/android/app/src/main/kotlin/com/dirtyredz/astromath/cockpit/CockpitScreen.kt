@@ -98,7 +98,7 @@ internal fun CockpitEngine.description(reduced: Boolean): String {
             "${deadline / 1000.0} seconds. ${question.choices.joinToString()}"
         phase == Phase.ARRIVAL -> "Asteroids approaching. ${question.prompt}."
         phase == Phase.GAME_OVER -> "Shields down! Restarting Sum Patrol."
-        phase == Phase.MISS -> "Shot missed. Asteroid incoming!"
+        phase == Phase.MISS -> if (run.wrong == null) "Asteroids incoming!" else "Shot missed. Asteroids incoming!"
         impact -> if (run.wrong == null) "Time’s up! Shield hit!" else "Shield hit!"
         teaching -> "$missMessage. ${question.steps.joinToString(". ")}"
         jump(reduced).incoming -> "Next question. ${checkNotNull(run.next).prompt}."

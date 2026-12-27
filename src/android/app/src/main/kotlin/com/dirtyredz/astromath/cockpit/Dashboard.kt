@@ -51,7 +51,7 @@ internal fun CockpitEngine.status() = when {
         val tenths = (deadline - age + 99) / 100
         "${tenths / 10}.${tenths % 10} s"
     }
-    phase == Phase.MISS -> "SHOT MISSED"
+    phase == Phase.MISS -> if (run.wrong == null) "0.0 s" else "SHOT MISSED"
     impact -> "SHIELD HIT"
     teaching -> "LET’S SOLVE IT"
     phase == Phase.GAME_OVER -> "SHIELDS DOWN"

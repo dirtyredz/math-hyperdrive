@@ -81,6 +81,26 @@ class PatrolControllerTest {
         assertEquals(listOf(Cue.START, Cue.KNOCK), cues)
     }
 
+    @Test fun animatedTimeoutOnlyKnocksAtImpact() {
+        val sounds = mutableListOf<Cue>()
+        val patrol = PatrolController(player, true, { time }, { false }, { sounds.add(it) }, {})
+        patrol.viewPresented(patrol.viewToken, 0)
+        time += Phase.ARRIVAL.duration
+        patrol.advanceFrame()
+        patrol.viewPresented(patrol.viewToken, 0)
+        time += patrol.deadline
+        patrol.advanceFrame()
+        repeat(12) {
+            assertEquals(Phase.MISS, patrol.phase)
+            assertEquals(listOf(Cue.START), sounds)
+            patrol.missDrawn()
+            time += 50
+            patrol.advanceFrame()
+        }
+        assertEquals(Phase.RETRY, patrol.phase)
+        assertEquals(listOf(Cue.START, Cue.KNOCK), sounds)
+    }
+
     private fun miss() {
         fire(false)
         tick(1500)

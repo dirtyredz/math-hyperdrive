@@ -43,8 +43,8 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         get() = Phase.ARRIVAL.duration - if (refreshRate >= 30f) (2_000 / refreshRate).roundToLong() else 0L
     // The flight is drawn over the shortened ARRIVAL, so it still lands on the settled field.
     val arrivalDrawAge get() = age * Phase.ARRIVAL.duration / arrivalEnd
-    private var shotAge = 0L
-    private val approachAge get() = if (phase == Phase.AIM) age else shotAge
+    private var frozenAimAge = 0L
+    private val approachAge get() = if (phase == Phase.AIM) age else frozenAimAge
     val approach get() = approachAge.toFloat() / deadline
     var elapsed = 0L
         private set
@@ -81,24 +81,30 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         viewToken++
         heldFrom = last ?: heldFrom
         if (next == Phase.AIM || next == Phase.ARRIVAL) success = null
+        if (next == Phase.AIM) frozenAimAge = 0L
         phase = next
         since = elapsed
     }
 
+    // Expiry can happen after a stall. Start from the last field the player saw.
+    internal fun aimDrawn() {
+        if (phase == Phase.AIM) frozenAimAge = age
+    }
+
     internal fun missDrawn(now: Long) {
         if (phase != Phase.MISS || last == null) return
-        // Include time spent waiting for the canvas in elapsed, but start the shot here.
+        // Include time spent waiting for the canvas in elapsed, but start the rush here.
         if (drawnMissAge == null) tick(now)
         drawnMissAge = age
     }
 
     // The view was on screen from shownAt, so the time held since then is charged here.
-    internal fun viewPresented(token: Int, shownAt: Long) {
+    internal fun viewPresented(token: Int, shownAt: Long, reduced: Boolean = false) {
         val now = last ?: return
         if (!unpresented || token != viewToken) return
         since -= (now - maxOf(shownAt, heldFrom)).coerceAtLeast(0)
         shown = true
-        tick(now)
+        tick(now, reduced)
     }
 
     fun tick(now: Long, reduced: Boolean = false) {
@@ -111,9 +117,8 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
             Phase.ARRIVAL -> if (reduced || age >= arrivalEnd) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {
                 fired = 1
-                shotAge = deadline
                 run.answer(null)
-                impact()
+                if (reduced) impact() else enter(Phase.MISS)
             }
             Phase.HIT, Phase.CORRECTED -> {
                 if (run.next != null && chain() == Chain.CLEAR) enter(Phase.JUMP)
@@ -121,14 +126,21 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
             }
             Phase.JUMP -> if (age >= (if (reduced) STATIC_HOLD else phase.duration)) advance()
             Phase.MISS -> {
+                val timeout = run.wrong == null
                 val drawn = drawnMissAge
                 // Ticks between draws share one step. Discard stalls only from MISS.
                 if (drawn == null) since = elapsed
-                else if (drawn < PASS_MS) {
-                    val limit = drawn + 100
+                else if (timeout || drawn < PASS_MS) {
+                    val limit = drawn + if (timeout) 50 else 100
                     if (age > limit) since = elapsed - limit
                 }
-                if (age >= (if (reduced) STILL_MISS_MS else phase.duration)) impact()
+                val duration = when {
+                    timeout && reduced -> 0L
+                    timeout -> TIMEOUT_RUSH_MS
+                    reduced -> STILL_MISS_MS
+                    else -> phase.duration
+                }
+                if (age >= duration) impact()
             }
             Phase.GAME_OVER -> if (age >= phase.duration) {
                 run.restart()
@@ -168,7 +180,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         if (pointer != id) return
         cancel()
         fired = target
-        shotAge = age
+        frozenAimAge = age
         val attempt = run.answer(run.current.choices[fired])
         success = attempt.takeIf { it == Attempt.FIRST || it == Attempt.CORRECTED }
         enter(when (attempt) {

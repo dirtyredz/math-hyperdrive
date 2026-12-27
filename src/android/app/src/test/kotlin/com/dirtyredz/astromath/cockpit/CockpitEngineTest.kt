@@ -23,6 +23,15 @@ class CockpitEngineTest {
         shown()
     }
 
+    private fun CockpitEngine.finishRush() {
+        assertEquals(Phase.MISS, phase)
+        assertNull(run.wrong)
+        repeat(12) {
+            missDrawn(elapsed)
+            step(elapsed + 50)
+        }
+    }
+
     private val engine = patrol(reduced = true)
 
     @Test fun answeringTimeStartsOnlyWhenTheAimViewIsDrawn() = with(patrol(reduced = true)) {
@@ -37,7 +46,7 @@ class CockpitEngineTest {
         presented(6_000)
         tick(27_999)
         assertEquals(Phase.AIM, phase)
-        tick(28_000)
+        tick(28_000, reduced = true)
         assertEquals(Phase.RETRY, phase)
     }
 
@@ -57,7 +66,7 @@ class CockpitEngineTest {
         assertEquals(Phase.AIM, phase)
         assertEquals("0.1 s", status())
         assertEquals(3, shield)
-        tick(28_000)
+        tick(28_000, reduced = true)
         assertEquals(Phase.RETRY, phase)
         assertEquals(2, shield)
         assertNull(run.wrong)
@@ -69,7 +78,7 @@ class CockpitEngineTest {
         for ((release, expected) in listOf(27_999L to Phase.HIT, 28_000L to Phase.RETRY)) {
             with(lateReport()) {
                 down(1, 1)
-                tick(release)
+                tick(release, reduced = true)
                 up(1)
                 assertEquals(expected, phase)
             }
@@ -78,7 +87,7 @@ class CockpitEngineTest {
 
     @Test fun reportAfterTheDeadlineExpiresAtOnce() = with(patrol(reduced = true)) {
         tick(29_000)
-        viewPresented(viewToken, 3_000)
+        viewPresented(viewToken, 3_000, reduced = true)
         assertEquals(Phase.RETRY, phase)
         assertEquals(2, shield)
     }
@@ -171,7 +180,7 @@ class CockpitEngineTest {
                 tick(end + 40 + deadline - 1)
                 assertEquals(Phase.AIM, phase)
                 tick(end + 40 + deadline)
-                assertEquals(Phase.RETRY, phase)
+                assertEquals(Phase.MISS, phase)
             }
         }
     }
@@ -246,12 +255,18 @@ class CockpitEngineTest {
         assertEquals(Phase.JUMP, phase)
         advanceBy(1100)
         assertEquals(Phase.AIM, phase)
-        advanceBy(deadline)
-        advanceBy(500)
+        fun timeout() {
+            advanceBy(deadline)
+            repeat(12) {
+                missDrawn(elapsed)
+                advanceBy(50)
+            }
+            advanceBy(500)
+        }
+        timeout()
         proceed(false)
         advanceBy(390)
-        advanceBy(deadline)
-        advanceBy(500)
+        timeout()
         assertEquals(Phase.REVEAL, phase)
         assertTrue(teaching)
         advanceBy(200)
@@ -268,41 +283,45 @@ class CockpitEngineTest {
         step(25_389)
         assertEquals(Phase.AIM, phase)
         step(25_390)
+        finishRush()
         assertEquals(Phase.RETRY, phase)
-        step(25_889)
+        step(elapsed + 499)
         proceed(false)
         assertFalse(teaching)
-        step(25_890)
+        step(elapsed + 1)
         proceed(false)
         assertEquals(Phase.ARRIVAL, phase)
-        step(26_280)
+        step(elapsed + 390)
         assertEquals(Phase.AIM, phase)
         assertEquals(0L, age)
-        step(51_279)
+        step(elapsed + deadline - 1)
         assertEquals(Phase.AIM, phase)
-        step(51_280)
+        step(elapsed + 1)
+        finishRush()
         assertEquals(Phase.REVEAL, phase)
-        step(51_780)
+        step(elapsed + 500)
         proceed(false)
         assertEquals(Phase.JUMP, phase)
         assertNull(success)
         assertEquals(0, displayScore)
-        step(52_879)
+        step(elapsed + 1099)
         assertEquals(0, run.index)
-        step(52_880)
+        step(elapsed + 1)
         assertEquals(1, run.index)
         assertEquals(0L, age)
-        step(77_879)
+        step(elapsed + deadline - 1)
         assertEquals(Phase.AIM, phase)
-        step(77_880)
+        step(elapsed + 1)
+        finishRush()
         assertEquals(Phase.GAME_OVER, phase)
-        step(80_000)
+        step(elapsed + 2120)
         assertEquals(Phase.ARRIVAL, phase)
-        step(80_400)
+        step(elapsed + 400)
         assertEquals(0L, age)
-        step(105_399)
+        step(elapsed + deadline - 1)
         assertEquals(Phase.AIM, phase)
-        step(105_400)
+        step(elapsed + 1)
+        finishRush()
         assertEquals(Phase.RETRY, phase)
     }
 
@@ -317,7 +336,7 @@ class CockpitEngineTest {
             assertEquals(Phase.AIM, phase)
         }
         repeat(2) {
-            step(elapsed + deadline)
+            step(elapsed + deadline, reduced = true)
             step(elapsed + 500)
             proceed(it == 0)
         }
@@ -348,7 +367,7 @@ class CockpitEngineTest {
         step(26_533)
         assertEquals(Phase.AIM, phase)
         step(26_534)
-        assertEquals(Phase.RETRY, phase)
+        assertEquals(Phase.MISS, phase)
     }
 
     @Test fun previewDoesNotAnnounceAnswersAndAimRoundsTenthsUp() = with(patrol()) {
@@ -597,6 +616,7 @@ class CockpitEngineTest {
                 step(start + duration - 1, reduced)
                 assertEquals(Phase.AIM, phase)
                 step(start + duration, reduced)
+                if (!reduced) finishRush()
                 assertEquals(Phase.RETRY, phase)
                 assertEquals(2, shield)
             }
@@ -606,9 +626,9 @@ class CockpitEngineTest {
     @Test fun expiryCancelsReleaseAndRetryHasFullTime() = with(engine) {
         step(24_999)
         down(1, 1)
-        step(25_000)
+        step(25_000, reduced = true)
         up(1)
-        step(25_000)
+        step(25_000, reduced = true)
         assertEquals(Phase.RETRY, phase)
         assertEquals(2, shield)
         assertNull(run.wrong)
@@ -639,10 +659,11 @@ class CockpitEngineTest {
         step(2100)
         proceed(true)
         step(27_100)
+        finishRush()
         assertEquals(Phase.REVEAL, phase)
         assertNull(run.wrong)
         assertEquals(1, shield)
-        step(27_600)
+        step(elapsed + 500)
         proceed(true)
         assertEquals(Phase.AIM, phase)
         assertEquals(1, run.index)

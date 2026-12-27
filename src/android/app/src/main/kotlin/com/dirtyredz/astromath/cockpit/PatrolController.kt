@@ -71,12 +71,13 @@ internal class PatrolController(
 
     fun viewPresented(token: Int, agoMs: Long) {
         val shownAt = now() - agoMs
-        update { engine.viewPresented(token, shownAt) }
+        update { engine.viewPresented(token, shownAt, reduced()) }
     }
 
     fun draw(art: Art, geometry: FlightGeometry, companion: Sidekick, refreshRate: Float): Int? {
         engine.refreshRate = refreshRate
         art.flightView(engine, reduced(), geometry, level, companion)
+        if (phase == Phase.AIM) engine.aimDrawn()
         if (phase == Phase.MISS) missDrawn()
         return if (engine.unpresented) viewToken else null
     }
@@ -94,7 +95,7 @@ internal class PatrolController(
         phase = engine.phase
         when (phase) {
             Phase.HIT, Phase.CORRECTED -> play(Cue.BOLT)
-            Phase.MISS -> play(Cue.MISS)
+            Phase.MISS -> if (engine.run.wrong != null) play(Cue.MISS)
             Phase.RETRY, Phase.REVEAL, Phase.GAME_OVER -> play(Cue.KNOCK)
             Phase.DONE -> {
                 resumed = false

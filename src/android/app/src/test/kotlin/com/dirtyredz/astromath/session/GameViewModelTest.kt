@@ -179,7 +179,7 @@ class GameViewModelTest {
             vm.visibility(true)
             vm.flight.advanceFrame()
             assertEquals(Phase.MISS, vm.flight.phase)
-            assertEquals("Shot missed. Asteroid incoming!", vm.flight.description)
+            assertEquals("Shot missed. Asteroids incoming!", vm.flight.description)
             assertEquals(3, vm.flight.shield)
             time++
             vm.flight.advanceFrame()
@@ -249,6 +249,15 @@ class GameViewModelTest {
         assertNotSame(q, vm.flight.current)
     }
 
+    private fun finishRush(vm: GameViewModel, frames: Int = 12) {
+        repeat(frames) {
+            assertEquals(Phase.MISS, vm.flight.phase)
+            vm.flight.missDrawn()
+            time += 50
+            vm.flight.advanceFrame()
+        }
+    }
+
     @Test fun losingLastShieldOnFinalQuestionRestartsWithoutSaving() {
         val vm = session()
         vm.visibility(true)
@@ -288,6 +297,8 @@ class GameViewModelTest {
         settle(vm)
         time += 25_000
         vm.flight.advanceFrame()
+        assertEquals(1, vm.flight.shield)
+        finishRush(vm)
         assertEquals(Phase.GAME_OVER, vm.flight.phase)
         assertTrue(store.scores.isEmpty())
         assertEquals(0, vm.flight.shield)
@@ -328,6 +339,14 @@ class GameViewModelTest {
         vm.flight.press(3, q.choices.indexOf(q.answer))
         time++
         vm.flight.release(3)
+        assertEquals("Asteroids incoming!", vm.flight.description)
+        finishRush(vm, 6)
+        vm.pause()
+        time += 5_000
+        vm.resume()
+        assertEquals(300L, vm.flight.age)
+        assertEquals(3, vm.flight.shield)
+        finishRush(vm, 6)
         assertEquals(Phase.RETRY, vm.flight.phase)
         assertEquals(2, vm.flight.shield)
         assertEquals("Time’s up! Shield hit!", vm.flight.description)
