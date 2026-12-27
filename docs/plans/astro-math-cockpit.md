@@ -33,7 +33,7 @@ This ships as **v0.1.9 (code 10)**, after v0.1.8. The baseline is the v0.1.8 SHA
 
 Geometry follows the F renders where it differs from the C1/C2 numbers; touch areas, two-line questions and
 "nothing clipped or covered" still apply. No hands, grips or ENERGY meter. The mockup's "21.1 s", 1240 score and
-level 40 are sample values: show real values, and LEVEL keeps showing the selected grade.
+level 40 are sample values: show real values, and LEVEL shows the earned level (1-52), not a selected grade.
 
 Validation changes: V1 compares with the F renders, not Review 07. V5 is relative only, one run pair: candidate
 pacing no worse than the v0.1.8 baseline (the 33.4 ms target is unreachable on the SwiftShader AVD, where v0.1.7
@@ -307,6 +307,8 @@ A `.dev` debug installation cannot establish signed-release upgrade compatibilit
 
 ## Validation
 
+Baseline: 033101e, presented Play arrival 279.58 ms (validator A1); amended result on d086f97 387 ms median.
+
 The independent `validator` under `agents/validator.md` owns all measurements. The orchestrator records the baseline **before developer dispatch** against the unmodified pre-change main HEAD, currently `a360f63d2a15ff1fc25927bb696c6b2bb327b71c`, or its later pre-implementation successor.
 
 ### Common method
@@ -389,7 +391,7 @@ The existing Features and Roadmap wording about S2-P awaiting initial Android va
 | Topic | Planning assumption |
 |---|---|
 | Approval | All six asks are kept. The later mockup approval supersedes the item's earlier uncertainty about ENERGY and hands. No further design approval is required for those removals. |
-| Level | The current selected school grade supplies the console's level value until ranks ship. Do not display fictional earned ranks, progression or the mockup's 21.1-second deadline. |
+| Level | The console shows the pilot's earned level (1-52), not a selected grade. Do not display the mockup's sample values, including its 21.1-second deadline. |
 | First entry and retry | The preview specifies between-question motion only. Reuse its 390 ms incoming portion for launch, retry and restart so Motion ON never introduces a fresh field already in place. |
 | Active approach | Preserve slow growth after settlement using the conservative C1 bounds. The approved ready geometry takes precedence over the previous smaller starting positions. |
 | Scenery | The preview loops one transition. Extend it deterministically across all five question advances, preserving the first approved passage exactly. |

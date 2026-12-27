@@ -51,7 +51,8 @@
   rock and triggers no hit effect. The fired asteroid accelerates from the shot's start and hits
   at 1,600 ms; the other two stay while the beam is up.
   Motion OFF holds a still beam for 900 ms before impact. Both start on the first
-  MISS draw and allow at most 100 ms of shot time per draw, so stalls extend the shot.
+  MISS draw. Through the beam interval each draw allows at most 100 ms of shot time, so
+  stalls there extend the shot; after it the Motion ON approach is uncapped.
   Expiry hits immediately without a shot. Both cost one shield at impact
   and show impact for 500 ms before teaching while shields remain.
   Each tick changes timed phase at most once and starts the next phase at age zero.

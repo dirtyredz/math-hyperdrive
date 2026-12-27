@@ -14,7 +14,7 @@
 ## Chosen scope
 
 Status: approved by the owner 2026-12-25 (Mailbox operation 61194c7f): all grades in one release, fraction
-answers later. The seeded-database pass for grades 6–12 is still not approved. Nothing here is built. Where this section differs from the plan below,
+answers later. The seeded-database pass for grades 6–12 is still not approved. Rank screens and progression are implemented; device validation is in progress. Where this section differs from the plan below,
 this section wins. Build order: after v0.1.6 and the cockpit redesign (dk-752c267f); ranks are drawn and
 built on the redesigned cockpit.
 
@@ -603,6 +603,8 @@ The inspected `main` revision is `4a4c7e0`. The missed-shot and proposed rank-ga
 Planning was read-only. No build, test, installation or Docket change was performed. `dk show --json` and filtered `dk list --json` returned `DOCKET_NOT_A_REPO` in this sandbox. The authoritative item body was read directly.
 
 ## Validation
+
+Baseline: 63617fc's predecessor f2d65b1, old scores listed 0 of 3 (validator A2b).
 
 The independent `validator` agent owns measurement under `agents/validator.md`. The orchestrator records the actual pre-change SHA baseline before developer dispatch, following the landed v0.1.6 work.
 
