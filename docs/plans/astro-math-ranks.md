@@ -13,7 +13,7 @@
 
 ## Chosen scope
 
-**Review-curve proof narrowed by the owner** (Mailbox answer 2026-12-26, operation 59b3094d, Needs You key math-hyperdrive-ranks-proof, after sign-off round 1): ask 2's schedule (review slots, 0/0/1/3/4/4, older-grade rotation) is accepted on `PatrolMixTest` and `RankedPatrolTest` plus the earned-play session, not on-screen band classification.
+**Review-curve proof narrowed by the owner** (Mailbox answer 2026-12-26, operation 59b3094d, Needs You key math-hyperdrive-ranks-proof, after sign-off round 1): ask 2's schedule (review slots, 0/0/1/3/4/4, older-grade rotation) is accepted on `RankCatalogTest` and `RankedPatrolTest` plus the earned-play session, not on-screen band classification.
 
 **R5 Validation amended before any results** (Skippy, 2026-12-26): timing is in-app monotonic time from the presented AIM frame to expiry, tolerance two frames (about 268 ms), not screen recording.
 
@@ -552,7 +552,7 @@ Use JVM tests under `T/`, with the existing Robolectric native SQLite environmen
 | Test path | Coverage |
 |---|---|
 | `T/game/RankProgressTest.kt` | All 52 mappings, four ranks per grade, transitions at 35/36, 143/144, 863/864, 1,727/1,728, 1,835/1,836 and 1,871/1,872. Continued practice, nonnegative progress and no demotion. |
-| `T/math/PatrolMixTest.kt` | Exact six-patrol schedule, fixed review positions, all older-grade rotations, Kindergarten entry, adjacent-band continuity, grade boundaries, final practice and deterministic restart. |
+| `T/game/RankCatalogTest.kt` | Exact six-patrol schedule, fixed review positions, all older-grade rotations, Kindergarten entry, adjacent-band continuity, grade boundaries, final practice and deterministic restart. |
 | `T/math/AnswerTest.kt` | Reduction, sign normalization, zero, equivalent fractions, positive denominators, invalid denominator rejection and compact representations. |
 | `T/math/{ArithmeticCurriculum,MiddleSchoolCurriculum,HighSchoolCurriculum}Test.kt` | Independently recompute each family's legal answers and intermediate values. Check operand restrictions, distinct candidate capacity, bridges, bounded results, exact division and valid inverse domains. |
 | `T/math/AnswerChoicesTest.kt` | Three mathematically and visually distinct choices, exactly one correct, legal signs, fraction equivalence rejection, edge values and plausible distractors. |
