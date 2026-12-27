@@ -57,6 +57,12 @@ class GameViewModelTest {
 
     private val store = Guest()
     private var time = 0L
+    private fun queuedIo(queue: ArrayDeque<Runnable>) = object : kotlinx.coroutines.CoroutineDispatcher() {
+        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+            queue.addLast(block)
+        }
+    }
+
     private fun session() = GameViewModel(store, { time }, Dispatchers.Unconfined,
         CoroutineScope(Dispatchers.Unconfined))
 
@@ -429,11 +435,7 @@ class GameViewModelTest {
     @Test fun shopRequiresConfirmationLocksPendingWritesAndRetriesThroughReview() {
         store.shop = Shop(150)
         val queue = ArrayDeque<Runnable>()
-        val io = object : kotlinx.coroutines.CoroutineDispatcher() {
-            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                queue.addLast(block)
-            }
-        }
+        val io = queuedIo(queue)
         val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
         queue.removeFirst().run()
         vm.navigate(Screen.SHOP)
@@ -485,11 +487,7 @@ class GameViewModelTest {
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {
         val queue = ArrayDeque<Runnable>()
-        val io = object : kotlinx.coroutines.CoroutineDispatcher() {
-            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                queue.addLast(block)
-            }
-        }
+        val io = queuedIo(queue)
         store.loadFailed = true
         val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
         vm.start()
@@ -531,7 +529,28 @@ class GameViewModelTest {
         assertNotEquals(store.attempts.first().launch.id, vm.result.receipt.launch.id)
     }
 
-    private fun playPatrol(vm: GameViewModel) {
+    @Test fun finalTickAtPauseOrBackgroundSavesOnceWithoutChangingRoute() {
+        for (background in listOf(false, true)) {
+            val queue = ArrayDeque<Runnable>()
+            val io = queuedIo(queue)
+            val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
+            queue.removeFirst().run()
+            vm.visibility(true)
+            fun suspendFlight() = if (background) vm.visibility(false) else vm.pause()
+            playPatrol(vm, ::suspendFlight)
+            assertEquals(Screen.SAVING, vm.screen)
+            val receipt = vm.pending
+            suspendFlight()
+            vm.back()
+            assertEquals(1, queue.size)
+            queue.removeFirst().run()
+            assertEquals(Screen.RESULTS, vm.screen)
+            assertSame(receipt, vm.result.receipt)
+            assertEquals(60, receipt.score)
+        }
+    }
+
+    private fun playPatrol(vm: GameViewModel, finalTick: () -> Unit = { vm.update() }) {
         vm.start()
         settle(vm)
         repeat(6) {
@@ -542,7 +561,7 @@ class GameViewModelTest {
                 up(1)
             }
             time += Phase.HIT.duration
-            vm.update()
+            if (it == 5) finalTick() else vm.update()
             if (vm.phase == Phase.JUMP) {
                 time += Phase.JUMP.duration
                 vm.update()
