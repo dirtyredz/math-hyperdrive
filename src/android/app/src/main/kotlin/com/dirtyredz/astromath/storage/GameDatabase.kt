@@ -117,18 +117,11 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
     }
 
     private fun SQLiteDatabase.session(requireRecords: Boolean = false): PlayerSession {
-        val pilots = mutableListOf<Player>()
         val selected = rawQuery("SELECT pilot FROM selection", null).use {
             if (!it.moveToFirst()) throw SQLException("Missing pilot selection")
             it.getString(0)
         }
-        pilotsWithProgress().use {
-            while (it.moveToNext()) {
-                val cadet = Cadet(it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7))
-                pilots.add(Player(it.getString(1), Picture.valueOf(it.getString(2)), cadet, it.getString(0),
-                    savedPatrols = it.getInt(8), historicalGrade = it.getInt(3).takeIf { grade -> grade >= 0 }))
-            }
-        }
+        val pilots = pilotsWithProgress()
         val active = pilots.firstOrNull { it.id == selected } ?: throw SQLException("Missing pilot")
         val shop = shop(selected)
         val records = try {

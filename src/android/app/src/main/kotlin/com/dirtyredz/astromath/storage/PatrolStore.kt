@@ -2,17 +2,33 @@ package com.dirtyredz.astromath.storage
 
 import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
+import com.dirtyredz.astromath.players.Cadet
+import com.dirtyredz.astromath.players.Picture
+import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.session.HistoricalBest
 import com.dirtyredz.astromath.session.PatrolLaunch
 import com.dirtyredz.astromath.session.RunCommit
 import com.dirtyredz.astromath.shop.CREDIT_RULES
 
-/** GameDatabase reads id, nickname, picture, historical grade, style, hair, skin, eyes, saved patrols. */
-internal fun SQLiteDatabase.pilotsWithProgress() =
+internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
+    val pilots = mutableListOf<Player>()
     rawQuery("""SELECT id,nickname,picture,grade,style,hair,skin,eyes,coalesce(saved,0)
         FROM pilot LEFT JOIN (
             SELECT pilot,count(*) AS saved FROM receipt WHERE rules=? GROUP BY pilot
-        ) AS progress ON pilot.id=progress.pilot ORDER BY pilot.rowid""", arrayOf(PatrolLaunch.RULES.toString()))
+        ) AS progress ON pilot.id=progress.pilot ORDER BY pilot.rowid""", arrayOf(PatrolLaunch.RULES.toString())).use {
+        while (it.moveToNext()) {
+            pilots.add(Player(
+                id = it.getString(0),
+                nickname = it.getString(1),
+                picture = Picture.valueOf(it.getString(2)),
+                historicalGrade = it.getInt(3).takeIf { grade -> grade >= 0 },
+                cadet = Cadet(it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7)),
+                savedPatrols = it.getInt(8),
+            ))
+        }
+    }
+    return pilots
+}
 
 internal data class PatrolRecords(val scores: Map<String, Int>, val history: List<HistoricalBest>)
 
