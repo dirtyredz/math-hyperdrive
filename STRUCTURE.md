@@ -89,6 +89,5 @@ Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking)
 
 - Shop state in GameViewModel (dk-a00bd0e7).
 - Package grouping: dk-2e02ee49, dk-2dde3ea1.
-- Tooling and docs tidy-ups: dk-57c7363a.
 
 _Living doc - refresh with /project-docs when it drifts._
