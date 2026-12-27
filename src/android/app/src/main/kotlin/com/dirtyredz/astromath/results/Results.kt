@@ -31,7 +31,7 @@ fun Results(vm: GameViewModel) {
     val goal = if (earned.ladderComplete) "Keep practicing!"
         else "${earned.remaining} questions to ${earned.nextGoal}"
     val replay = if (result.gradeChanged) "Play again · ${earned.gradeLabel}" else "Play again"
-    val points = "+${result.receipt.score} points"
+    val points = "+${result.credit} points"
     val balance = result.session.shop.balance
     PilotSheet("Patrol complete!",
         "$mission. ${player.identity}, $score. $best. $points. Balance $balance. $progress. $title. $level. $goal",

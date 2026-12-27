@@ -12,7 +12,13 @@ internal fun Art.flightSidekick(item: Sidekick) {
     group(44f, 46f, .59f) { sidekick(item) }
 }
 
-internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
+internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int,
+                            companion: Sidekick) {
+    flightScene(f, reduced, view, level)
+    flightSidekick(companion)
+}
+
+internal fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))

@@ -72,8 +72,7 @@ fun CockpitScreen(vm: GameViewModel) {
         }.semantics { contentDescription = "$description. Flying with ${companion.title}" }, height = geometry.height) {
             vm.frame
             flight.refreshRate = window.decorView.display?.refreshRate ?: 0f
-            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level)
-            flightSidekick(companion)
+            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level, companion)
             if (flight.phase == Phase.MISS) vm.missDrawn()
             if (flight.unpresented) presented.drawn(flight.viewToken)
         }

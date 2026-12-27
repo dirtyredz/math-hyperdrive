@@ -47,7 +47,8 @@
   beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
   and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
   Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.
-  Each pilot keeps their own balance and selection offline.
+  It rides in the cockpit opposite Pause. The results screen shows the points that
+  patrol earned and the new balance. Each pilot keeps their own balance and selection offline.
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 

@@ -395,12 +395,7 @@ The existing Features and Roadmap wording about S2-P awaiting initial Android va
 | Approval | All six asks are kept. The later mockup approval supersedes the item's earlier uncertainty about ENERGY and hands. No further design approval is required for those removals. |
 | Level | The console shows the pilot's earned level (1-52), not a selected grade. Do not display the mockup's sample values, including its 21.1-second deadline. |
 | First entry and retry | The preview specifies between-question motion only. Reuse its 390 ms incoming portion for launch, retry and restart so Motion ON never introduces a fresh field already in place. |
-| Active approach | Preserve slow growth after settlement using the conservative C1 bounds. The approved ready geometry takes precedence over the previous smaller starting positions. |
-
-Superseded 2026-12-26 (dk-79007520): the C1 ready positions, the "up to 12% growth and 0.04F travel"
-bounds and the "Active approach" row above no longer apply with Motion ON. The owner reported rocks
-stopping close up. Asteroids now settle far away (scale 0.68) and close to 1.12 over the deadline;
-Motion OFF still holds the C1 ready triangle. Arrival timing is unchanged.
+| Active approach | Motion ON asteroids settle far away (scale 0.68) and close to 1.12 over the deadline (dk-79007520). Motion OFF holds the fixed C1 ready triangle. Arrival timing is unchanged. |
 | Scenery | The preview loops one transition. Extend it deterministically across all five question advances, preserving the first approved passage exactly. |
 | Reduced motion | Respect the existing shared device preference and its pause-screen switch. No settings-page work or new preference is included. |
 | Scope | `dk-6381d76f`, `dk-f987fad0`, curriculum changes, new sounds, music, accounts, storage changes and a renderer rewrite remain outside v0.1.7. |

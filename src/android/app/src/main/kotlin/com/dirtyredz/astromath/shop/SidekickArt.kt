@@ -19,14 +19,6 @@ fun Art.sidekick(item: Sidekick, face: TempoFace = TempoFace.SMILE) {
     }
 }
 
-private inline fun Art.pair(draw: Art.() -> Unit) {
-    draw()
-    group(0f, 0f) {
-        c.scale(-1f, 1f)
-        draw()
-    }
-}
-
 private fun gradient(y: Float, end: Float, top: Int, bottom: Int) =
     LinearGradient(0f, y, 0f, end, top, bottom, Shader.TileMode.CLAMP)
 
@@ -43,7 +35,7 @@ private fun Art.shape(data: String, color: Int = ICE, shader: Shader? = null) {
     path(data, INK, 2.6f)
 }
 
-private fun Art.eyes(x: Float, y: Float, r: Float = 6f) = pair {
+private fun Art.eyes(x: Float, y: Float, r: Float = 6f) = mirror(0f) {
     dot(x, y, r, INK)
     dot(x - 1, y - 2, r * .4f, ICE)
     dot(x + 2, y + 2, r * .18f, MINT)
@@ -53,7 +45,7 @@ private fun Art.grin(y: Float, scale: Float = 1f) = group(0f, y, scale) {
     shape("M-6 0Q0 2 6 0Q5 9 0 9T-6 0", HOT)
 }
 
-private fun Art.cheeks() = pair { path("M19 8h5", 0xffff829b.toInt(), 4f) }
+private fun Art.cheeks() = mirror(0f) { path("M19 8h5", 0xffff829b.toInt(), 4f) }
 
 private fun Art.spark(x: Float, y: Float, scale: Float, color: Int = ICE) = group(x, y, scale) {
     path("M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9", color)
@@ -66,7 +58,7 @@ private fun Art.ripple() {
     spark(38f, 17f, 1f, GOLD)
     shape("M0 -23C23 -24 34 -10 49 -32Q50 -3 29 11L7 27H-7L-29 11Q-50 -3 -49 -32C-34 -10 -23 -24 0 -23",
         shader = sea)
-    pair {
+    mirror(0f) {
         path("M26 -11Q34 -6 45 -21Q39 -6 30 -4Z", 0xff3071dc.toInt())
         dot(29f, 0f, 2f, MINT)
         dot(35f, -5f, 1.5f, ICE)
@@ -78,14 +70,14 @@ private fun Art.ripple() {
 }
 
 private fun Art.purl() {
-    pair {
+    mirror(0f) {
         shape("M7 -8C1 -50 29 -58 25 -31L21 -9Z", shader = ears)
         path("M15 -19L19 -35", 0xffffd5f8.toInt(), 5f)
         dot(16f, 33f, 11f, 0xffbb86ff.toInt())
         dot(16f, 33f, 11f, INK, 3f)
     }
     shape("M-34 6C-34 -34 34 -34 34 6Q34 33 0 30Q-34 33 -34 6", shader = rose)
-    pair {
+    mirror(0f) {
         path("M4 -14l4 3 4 -4M21 -6l4 3 2 -4", 0xffffcffb.toInt(), 2f)
         dot(16f, 3f, 6f, INK)
         dot(14f, 1f, 2f, ICE)
@@ -121,7 +113,7 @@ private fun Art.bud() {
     shape("M0 -6Q-36 -4 -40 -33Q-5 -39 0 -6", 0xff75cb40.toInt())
     shape("M-1 -4Q-4 -41 34 -42Q37 -9 -1 -4", 0xffc5f757.toInt())
     path("M-27 -26L0 -7L23 -33", 0xff378357.toInt(), 3f)
-    pair {
+    mirror(0f) {
         shape("M22 10Q48 -8 41 8Q35 21 22 22Z", 0xff97ed67.toInt())
         dot(14f, 33f, 9f, 0xff733651.toInt())
         dot(14f, 33f, 9f, INK, 2f)
@@ -159,7 +151,7 @@ private fun Art.nimbus() {
     shape("M-26 22C-53 21 -51 -10 -30 -10Q-30 -29 -14 -25C-4 -49 28 -35 25 -14C52 -15 53 23 27 22Q15 32 3 21Q-15 34 -26 22",
         shader = tempoShell)
     path("M-6 -22Q1 -32 10 -26", ICE, 4f)
-    pair {
+    mirror(0f) {
         path("M9 -1Q15 -13 21 -1", INK, 4f)
         spark(32f, 32f, .65f, MINT)
     }
@@ -174,7 +166,7 @@ private val tempoShell by lazy {
 enum class TempoFace { SMILE, BLINK, HEARTS }
 
 private fun Art.tempo(face: TempoFace) {
-    pair {
+    mirror(0f) {
         val fin = "M20 -1L39 -36L43 -14L29 7Z"
         path(fin, HOT)
         path(fin, INK, 2.6f)

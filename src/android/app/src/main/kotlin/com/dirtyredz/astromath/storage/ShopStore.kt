@@ -24,8 +24,8 @@ internal fun SQLiteDatabase.ensureStarter(pilot: String) {
 
 internal fun SQLiteDatabase.shop(pilot: String): Shop {
     val earned = rawQuery("""SELECT coalesce(sum(points),0) FROM receipt
-        WHERE pilot=? AND activity=? AND mission=? AND rules IN (1,?)""",
-        arrayOf(pilot, PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION, PatrolLaunch.RULES.toString())
+        WHERE pilot=? AND activity=? AND mission=? AND rules IN (${CREDIT_RULES.joinToString()})""",
+        arrayOf(pilot, PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION)
     ).use { it.moveToFirst(); it.getLong(0) }
     val owned = mutableSetOf<Sidekick>()
     var equipped: Sidekick? = null

@@ -19,3 +19,8 @@ data class Shop(
 }
 
 enum class ShopAction { BUY, EQUIP }
+
+/** Receipt rules versions whose points are shop credit. A rules bump adds its version here. */
+val CREDIT_RULES = setOf(1, 2)
+
+fun shopCredit(rules: Int, points: Int) = if (rules in CREDIT_RULES) points else 0

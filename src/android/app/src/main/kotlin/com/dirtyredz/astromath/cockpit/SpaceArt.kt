@@ -85,10 +85,10 @@ class Art {
         c.restore()
     }
 
-    inline fun mirror(body: Art.() -> Unit) {
+    inline fun mirror(x: Float = 206f, body: Art.() -> Unit) {
         body()
         c.save()
-        c.translate(412f, 0f)
+        c.translate(2 * x, 0f)
         c.scale(-1f, 1f)
         body()
         c.restore()
