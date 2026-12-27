@@ -168,3 +168,12 @@ Validation: none (behaviour-preserving refactors with no comparative or owner-vi
 - Docket returned `DOCKET_NOT_A_REPO` in this snapshot. The checked-in item bodies establish the claims and relative ranks `zzt` then `zzw`. Reconfirm live status and priority in the implementation worktree before claiming either item.
 - Leave `dk-a00bd0e7`, `dk-6e27e035`, `dk-2dde3ea1`, `dk-2e02ee49`, `dk-ac780364` and `dk-174c4184` outside both slices. In particular, preserve shop orchestration, historical-grade behavior, append-only practice receipts and current package boundaries. Do not edit `game/RankCatalog.kt`, `math/PatrolMix.kt` or `players/Player.kt` during the parallel rank work.
 - Keep the existing mixed VM and database responsibilities that belong to separate work items. The two extractions establish narrower ownership without expanding into unrelated cleanup.
+## Chosen scope
+
+Written by the lead 2026-12-27. The trim pass did not run: the host refused file reads to subagents.
+
+- Slice 1, controller extraction (dk-e20be9b4): **kept**; it is the item.
+- Slice 2, patrol storage extraction (dk-fb179ae4): **kept**; it is the item. Built after slice 1.
+- New tests: **cut** to `PatrolControllerTest` plus the pause/background-edge completion case, and for storage the zero/tie and earlier-receipt retry cases; other listed cases are **cut** where existing tests already cover them.
+- Manual running-app continuity: **deferred** to the emulator validation run on Folkvangr before release; no owner step.
+- Docs (STRUCTURE.md, ARCHITECTURE.md): **kept**, short.
