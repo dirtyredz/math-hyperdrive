@@ -13,7 +13,7 @@
 
 ## Chosen scope
 
-**Review-curve proof narrowed by the owner** (Mailbox answer 2026-12-26, operation 59b3094d, after sign-off round 1): ask 2's schedule (review slots, 0/0/1/3/4/4, older-grade rotation) is accepted on `PatrolMixTest` and `RankedPatrolTest` plus the earned-play session, not on-screen band classification.
+**Review-curve proof narrowed by the owner** (Mailbox answer 2026-12-26, operation 59b3094d, Needs You key math-hyperdrive-ranks-proof, after sign-off round 1): ask 2's schedule (review slots, 0/0/1/3/4/4, older-grade rotation) is accepted on `PatrolMixTest` and `RankedPatrolTest` plus the earned-play session, not on-screen band classification.
 
 Status: approved by the owner 2026-12-25 (Mailbox operation 61194c7f): all grades in one release, fraction
 answers later. The seeded-database pass for grades 6–12 is still not approved. Rank screens and progression are implemented; device validation is in progress. Where this section differs from the plan below,
