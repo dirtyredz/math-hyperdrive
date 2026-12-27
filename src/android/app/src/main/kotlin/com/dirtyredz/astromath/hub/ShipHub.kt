@@ -61,9 +61,13 @@ fun ShipHub(vm: GameViewModel) {
                 label("Tap the answer on a space rock!", 206f, 226f, 16f, SOFT, outline = true)
             }
         }
-        TempoLayer(height, center, scale, vm.foreground, vm.settings.reduced)
+        SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
         ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
-        PilotButton(deck + 249, "PLAY  ▶", primary = true, description = "Play Sum Patrol", action = vm::start)
+        PilotButton(deck + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)
+        val balance = vm.session.shop.balance
+        PilotButton(deck + 249, "Shop", 242f, 146f, description = "Shop, $balance points", detail = "✦  $balance pts") {
+            vm.navigate(Screen.SHOP)
+        }
         PilotButton(deck + 322, "Locker", 24f, 176f) { vm.navigate(Screen.LOCKER) }
         PilotButton(deck + 322, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
     }

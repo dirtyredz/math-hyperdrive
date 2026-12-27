@@ -72,12 +72,13 @@ class GameDatabaseTest {
             assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
             assertEquals(5, guest.historicalGrade)
             assertEquals("Cadet I", guest.rank.title)
-            assertEquals(2, db.readableDatabase.version)
+            assertEquals(3, db.readableDatabase.version)
             val history = listOf(0, 72, 48, 30, 50, 60).mapIndexed { grade, points ->
                 HistoricalBest(guest.id, grade, points)
             }
             assertEquals(history, db.load()!!.history)
             assertTrue(db.load()!!.records.isEmpty())
+            assertEquals(0L, db.load()!!.shop.balance)
             assertEquals(0, db.readableDatabase.countRows("receipt"))
             val result = db.complete(RunCommit(PatrolLaunch(guest), 40))!!
             assertEquals(40, result.best)
@@ -90,6 +91,9 @@ class GameDatabaseTest {
         legacyPreferences()
         GameDatabase(context).use { db ->
             val sql = db.writableDatabase
+            sql.execSQL("DROP TABLE equipment")
+            sql.execSQL("DROP TABLE purchase")
+            sql.version = 2
             sql.execSQL("INSERT INTO pilot VALUES('moon','Guest','MOON',3,1,2,3,4)")
             sql.execSQL("UPDATE selection SET pilot='moon'")
             sql.execSQL("INSERT INTO best SELECT id,grade,'sum-patrol','six',1,48 FROM pilot")
@@ -97,11 +101,12 @@ class GameDatabaseTest {
         }
         GameDatabase(context).use { db ->
             val loaded = db.load()!!
-            assertEquals(2, db.readableDatabase.version)
+            assertEquals(3, db.readableDatabase.version)
             assertEquals(listOf(5, 3), loaded.pilots.map { it.historicalGrade })
             assertTrue(loaded.pilots.all { it.completedQuestions == 0 && it.rank.title == "Cadet I" })
             assertEquals(Player("Guest", Picture.MOON, Cadet(1, 2, 3, 4), "moon", historicalGrade = 3), loaded.active)
             assertTrue(loaded.records.isEmpty())
+            assertEquals(48L, loaded.shop.balance)
             assertEquals(2, loaded.history.size)
             assertTrue(loaded.history.all { it.points == 48 })
             assertEquals(DeviceSettings(true, true), db.settings())
@@ -113,6 +118,7 @@ class GameDatabaseTest {
             assertEquals("Rio", restored.active.nickname)
             assertEquals(3, restored.active.historicalGrade)
             assertEquals(listOf(0, 6), restored.pilots.map { it.completedQuestions })
+            assertEquals(88L, restored.shop.balance)
             assertEquals(40, restored.best(restored.active))
             assertEquals(2, db.readableDatabase.countRows("receipt WHERE rules=1 AND points=48"))
         }
@@ -212,6 +218,7 @@ class GameDatabaseTest {
             }
             assertEquals(Screen.RESULTS, vm.screen)
             assertEquals(other, vm.result.receipt.launch.player)
+            assertEquals(50L, vm.session.shop.balance)
             assertEquals(50, vm.best)
             assertNull(vm.session.best(guest))
             vm.start()
@@ -222,6 +229,7 @@ class GameDatabaseTest {
         GameDatabase(context).use { db ->
             val restored = db.load()!!
             assertEquals(Picture.MOON, restored.active.picture)
+            assertEquals(50L, restored.shop.balance)
             assertEquals(50, restored.best(restored.active))
             assertEquals(1, restored.active.savedPatrols)
             assertEquals(0, restored.pilots.single { it.picture == Picture.SHIP }.savedPatrols)
@@ -278,6 +286,7 @@ class GameDatabaseTest {
                 assertEquals(60, result.best)
                 assertEquals(result.after, vm.player)
                 val count = saved + 1
+                assertEquals(count * 60L, result.session.shop.balance)
                 assertEquals(count < 312 && count % 6 == 0, result.promoted)
                 assertEquals(count < 312 && count % 24 == 0, result.gradeChanged)
                 assertEquals(count == 312, result.finishedLadder)
@@ -288,6 +297,7 @@ class GameDatabaseTest {
             val retry = db.complete(checkNotNull(promotion))!!
             assertTrue(retry.gradeChanged)
             assertEquals(144, retry.after.completedQuestions)
+            assertEquals(313 * 60L, retry.session.shop.balance)
             assertEquals(313, retry.session.active.savedPatrols)
             assertEquals(13, db.readableDatabase.countRows("best WHERE rules=2"))
         }
@@ -307,6 +317,7 @@ class GameDatabaseTest {
             sql.execSQL("""CREATE TRIGGER fail BEFORE INSERT ON best
                 BEGIN SELECT RAISE(ABORT, 'full'); END""")
             assertNull(db.complete(run))
+            assertEquals(0L, db.load()!!.shop.balance)
             assertEquals(0, sql.countRows("receipt"))
             assertTrue(db.load()!!.records.isEmpty())
             sql.execSQL("DROP TRIGGER fail")

@@ -168,7 +168,7 @@ Adopt the uniform scaling pattern already used by `players/PilotSheet.kt`. Work 
 | Console | Last 246 units, with angled shoulders extending 43 units above the deck |
 | Pause | (351, 16), 44 × 45 visual units, expanded to at least 48 dp for touch |
 
-Use the settled triangle as AIM age zero. Retain gradual approach during the active 25 seconds. Start with up to 12% additional growth and 0.04F downward travel over the attempt, bounded by clearance from the canopy, other rocks and deck. Motion OFF holds the settled triangle.
+Use the settled triangle as AIM age zero. Retain gradual approach during the active 25 seconds. The approach bounds first planned here were superseded (dk-79007520): the approach row below states the shipped Motion ON approach and the fixed Motion OFF pose.
 
 Drawing, frozen shots and touch must consume the same projection. Keep every target's minimum 58 × 58 dp touch area with distinct selectable regions, including narrow devices. Preserve choice ordering.
 
@@ -395,7 +395,7 @@ The existing Features and Roadmap wording about S2-P awaiting initial Android va
 | Approval | All six asks are kept. The later mockup approval supersedes the item's earlier uncertainty about ENERGY and hands. No further design approval is required for those removals. |
 | Level | The console shows the pilot's earned level (1-52), not a selected grade. Do not display the mockup's sample values, including its 21.1-second deadline. |
 | First entry and retry | The preview specifies between-question motion only. Reuse its 390 ms incoming portion for launch, retry and restart so Motion ON never introduces a fresh field already in place. |
-| Active approach | Preserve slow growth after settlement using the conservative C1 bounds. The approved ready geometry takes precedence over the previous smaller starting positions. |
+| Active approach | Motion ON asteroids settle far away (scale 0.68) and close to 1.12 over the deadline (dk-79007520). Motion OFF holds the fixed C1 ready triangle. Arrival timing is unchanged. |
 | Scenery | The preview loops one transition. Extend it deterministically across all five question advances, preserving the first approved passage exactly. |
 | Reduced motion | Respect the existing shared device preference and its pause-screen switch. No settings-page work or new preference is included. |
 | Scope | `dk-6381d76f`, `dk-f987fad0`, curriculum changes, new sounds, music, accounts, storage changes and a renderer rewrite remain outside v0.1.7. |

@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-26 - Companion shop
+
+The [approved screens](mockups/shop/index.html) separate buying from equipping.
+Confirming a purchase keeps the current companion flying. The selected companion
+appears beside the cadet and opposite Pause. The [S2 scope](plans/astro-math-s2.md)
+credits one point per saved score point, including earlier completed patrols.
+Using receipts and recorded costs keeps retries and price changes from changing
+past earnings or charges.
+
 ## 2026-12-26 - The rename keeps the Android identity
 
 The project, folder and repository are Math Hyperdrive. The application ID

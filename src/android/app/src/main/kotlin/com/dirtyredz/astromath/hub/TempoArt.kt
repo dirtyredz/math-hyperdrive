@@ -12,9 +12,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.core.graphics.ColorUtils
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.players.place
+import com.dirtyredz.astromath.shop.*
 
 @Composable
-internal fun BoxWithConstraintsScope.TempoLayer(
+internal fun BoxWithConstraintsScope.SidekickLayer(
+    item: Sidekick,
     height: Float, center: Float, scale: Float, foreground: Boolean, reduced: Boolean,
 ) {
     val pose = remember(reduced) { TempoMotion(reduced) }
@@ -39,13 +41,13 @@ internal fun BoxWithConstraintsScope.TempoLayer(
             group(-108 + 4 * bob, -20 - 5 * pose.drift, .39f, 17 + 7 * bob) { rock() }
             group(-88f, 43f, 1.2f) { twinkle(bob) }
             group(85f, -58f, .9f) { twinkle(-bob) }
-            group(121f, 30f, .92f) { tempo(pose, bob) }
+            group(121f, 30f, .92f) { companionPose(item, pose, bob) }
         }
     }
     val touch = 90 * .92f * scale
     Box(place(206 + 121 * scale - touch / 2, center + 30 * scale - touch / 2 - 12 * scale,
         touch, touch + 24 * scale)
-        .semantics { contentDescription = "Say hello to Tempo" }
+        .semantics { contentDescription = "Say hello to ${item.title}" }
         .clickable(enabled = foreground, role = Role.Button, indication = null,
             interactionSource = remember { MutableInteractionSource() }) {
             pose.tap()
@@ -59,11 +61,11 @@ private fun Art.twinkle(bob: Float) = group(0f, 0f, 1 + .24f * bob) {
     path("M0 -10L2 -2L8 0L2 2L0 10L-2 2L-8 0L-2 -2Z", color)
 }
 
-private fun Art.tempo(pose: TempoMotion, bob: Float) {
+private fun Art.companionPose(item: Sidekick, pose: TempoMotion, bob: Float) {
     val hop = pose.hop
     group(3 * hop, -12 * bob - 23 * hop, 1 + .08f * hop, 5 * bob - 20 * hop) {
         group(0f, 0f, angle = 9f) {
-            sidekickSlot(when {
+            sidekick(item, when {
                 pose.hearts -> TempoFace.HEARTS
                 pose.blink -> TempoFace.BLINK
                 else -> TempoFace.SMILE

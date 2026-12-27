@@ -31,23 +31,30 @@ fun Results(vm: GameViewModel) {
     val goal = if (earned.ladderComplete) "Keep practicing!"
         else "${earned.remaining} questions to ${earned.nextGoal}"
     val replay = if (result.gradeChanged) "Play again · ${earned.gradeLabel}" else "Play again"
-    PilotSheet("Patrol complete!", "$mission. ${player.identity}, $score. $best. $progress. $title. $level. $goal") { y ->
-        Illustration(place(0f, y - 8, 412f, 450f), 450f) {
+    val points = "+${result.credit} points"
+    val balance = result.session.shop.balance
+    PilotSheet("Patrol complete!",
+        "$mission. ${player.identity}, $score. $best. $points. Balance $balance. $progress. $title. $level. $goal",
+        bodyHeight = 620f) { y ->
+        Illustration(place(0f, y - 8, 412f, 500f), 500f) {
             label(mission, 206f, 76f, 18f, outline = true)
-            panel(104f, 343f, MINT)
+            panel(104f, 393f, MINT)
             badge(player.picture, 76f, 159f)
             label("${vm.session.displayName(player)} · $score", 126f, 143f, 23f, ICE, 242f, Paint.Align.LEFT)
             label(best, 126f, 175f, 16f, SOFT, 242f, Paint.Align.LEFT)
-            path("M43 206H369", STEEL, 1.5f)
-            label(progress, 206f, 233f, 16f, MINT, 332f, outline = true)
-            glow(206f, 301f, 78f, BLUE)
-            rankBadge(206f, 301f, 1f, earned.stage)
-            label(title, 206f, 367f, 26f, GOLD, 340f, outline = true)
-            label(level, 206f, 400f, 16f, ICE, 338f, outline = true)
-            label(goal, 206f, 426f, 15f, SOFT, 338f)
+            box(39f, 209f, 334f, 51f, 14f, INK, STEEL, 1.5f)
+            label(points, 52f, 234f, 16f, MINT, 117f, Paint.Align.LEFT)
+            label("Balance", 217f, 234f, 15f, SOFT, 76f)
+            label("✦ $balance pts", 360f, 234f, 17f, GOLD, 98f, Paint.Align.RIGHT)
+            label(progress, 206f, 283f, 16f, MINT, 332f, outline = true)
+            glow(206f, 351f, 78f, BLUE)
+            rankBadge(206f, 351f, 1f, earned.stage)
+            label(title, 206f, 417f, 26f, GOLD, 340f, outline = true)
+            label(level, 206f, 450f, 16f, ICE, 338f, outline = true)
+            label(goal, 206f, 476f, 15f, SOFT, 338f)
         }
-        PilotButton(y + 460, replay, primary = true, action = vm::start)
-        PilotButton(y + 542, "Hub", 24f, 176f, action = vm::hub)
-        PilotButton(y + 542, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
+        PilotButton(y + 510, replay, primary = true, action = vm::start)
+        PilotButton(y + 584, "Hub", 24f, 176f, action = vm::hub)
+        PilotButton(y + 584, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
     }
 }

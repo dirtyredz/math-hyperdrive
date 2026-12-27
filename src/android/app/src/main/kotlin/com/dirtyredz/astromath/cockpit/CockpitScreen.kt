@@ -18,6 +18,7 @@ import com.dirtyredz.astromath.session.GameViewModel
 @Composable
 fun CockpitScreen(vm: GameViewModel) {
     val flight = vm.flight
+    val companion = vm.session.shop.equipped
     val window = checkNotNull(LocalActivity.current).window
     val presented = remember(vm) { PresentedFrame(vm::viewPresented) }
     DisposableEffect(window, presented) {
@@ -68,10 +69,10 @@ fun CockpitScreen(vm: GameViewModel) {
                     flight.cancel()
                 }
             }
-        }.semantics { contentDescription = description }, height = geometry.height) {
+        }.semantics { contentDescription = "$description. Flying with ${companion.title}" }, height = geometry.height) {
             vm.frame
             flight.refreshRate = window.decorView.display?.refreshRate ?: 0f
-            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level)
+            flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level, companion)
             if (flight.phase == Phase.MISS) vm.missDrawn()
             if (flight.unpresented) presented.drawn(flight.viewToken)
         }

@@ -21,6 +21,7 @@
   The right tower shows score above the earned level (1–52). The windscreen
   shows the question number and remaining active time in tenths of a second.
   Tap one of three numbered asteroids within 20–25 active seconds from settlement, depending on rank.
+  They start far off and keep closing in for that whole time; Motion OFF holds them still.
   A correct shot splits one rock and its fragments destroy both others.
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
   as the next three asteroids rush into range.
@@ -38,10 +39,16 @@
 - Scores saved before earned ranks stay in Device bests as a separate "Before ranks" list
   (pilot, grade, points). They never enter the ranked standings.
 - Customize hair style and colour, skin tone and emoji eyes.
-  The selected cadet and Tempo appear in the hub. Settings and the pause menu
+  The selected cadet and equipped sidekick appear in the hub. Settings and the pause menu
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
+- Each saved Sum Patrol score earns the same number of shop points. Open **Shop**
+  beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
+  and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
+  Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.
+  It rides in the cockpit opposite Pause. The results screen shows the points that
+  patrol earned and the new balance. Each pilot keeps their own balance and selection offline.
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 

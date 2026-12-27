@@ -2,7 +2,7 @@
 
 ## Offline Android client
 
-- MainActivity hosts MathApp. GameViewModel routes the hub, locker, settings, flight, pause, save and results.
+- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, flight, pause, save and results.
   The resumed lifecycle gates input, elapsed time and synthesized AudioTrack cues.
   Settings and Pause share the device Sound and Motion preferences.
 - Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
@@ -14,7 +14,7 @@
   slots 1 and 4 for review and introduces the new band in 0, 0, 1, 3, 4, 4 progression slots.
   Curriculum supplies bounded integer expressions for each band. Keep the generated patrol
   for retries so questions and choices stay fixed.
-- ShipHub draws Tempo, stars and a drifting rock on a separate layer. TempoMotion advances
+- ShipHub draws the equipped sidekick, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
@@ -30,6 +30,9 @@
   is dropped, so that sliver is not charged.
   Release ticks the clock first, so expiry wins a tie. FlightGeometry uses one 412-wide
   projection for the incoming, selectable and frozen field, shots and controls.
+  Input opens with the rocks still far away, at 0.68 scale. Over the rank deadline they grow to 1.12,
+  the outer pair dropping 72 units and spreading 20 each, the middle one dropping 42.
+  Motion OFF holds the full-sized ready triangle.
   Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors
   both beams to the raised housing and keeps the correction action above it.
   Stars, trails and planets share resumed flight time across misses, teaching and retries.
@@ -58,9 +61,16 @@
   Each tick changes timed phase at most once and starts the next phase at age zero.
   The third impact enters GAME_OVER for 1.5 seconds, then resets RunEngine on the same
   question list and restores three shields. Only DONE triggers a save.
-- GameDatabase opens patrol.db v2 on the IO dispatcher. Creation and upgrade both seed one
-  guest from cadet preferences. Upgrade transfers v1 bests in the same SQLiteOpenHelper
-  transaction. Sound and Motion remain device preferences.
+- GameDatabase opens patrol.db v3 on the IO dispatcher. Creation and v1 import seed one
+  guest from cadet preferences. Upgrading v2 preserves the roster and selection.
+  SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
+  device preferences.
+- ShopStore totals the active pilot’s Sum Patrol receipts across grades and rules 1 and 2,
+  then subtracts recorded costs. Each purchase row grants ownership. Equipment references
+  an owned item for the same pilot. Confirm and Equip each check the selected pilot,
+  apply the change and reload PlayerSession in one transaction. GameViewModel blocks
+  navigation and repeated writes until the result arrives. The gallery, hub and cockpit
+  share SidekickArt.
 - PlayerSession loads each pilot’s rules-2 receipt count, ranked bests for the active
   earned grade and a separate list of rules-1 bests. Each receipt earns six questions.
   A profile edit or switch refreshes the roster and records before navigation resumes.

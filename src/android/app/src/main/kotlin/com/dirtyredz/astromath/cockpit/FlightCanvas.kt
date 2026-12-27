@@ -4,8 +4,21 @@ import com.dirtyredz.astromath.cockpit.jump.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.learning.correction
+import com.dirtyredz.astromath.shop.Sidekick
+import com.dirtyredz.astromath.shop.sidekick
 
-internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
+internal fun Art.flightSidekick(item: Sidekick) {
+    glow(44f, 46f, 44f, BLUE)
+    group(44f, 46f, .59f) { sidekick(item) }
+}
+
+internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int,
+                            companion: Sidekick) {
+    flightScene(f, reduced, view, level)
+    flightSidekick(companion)
+}
+
+private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))

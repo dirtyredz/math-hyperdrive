@@ -2,7 +2,7 @@
 
 - **Math Blaster is off limits** -> this is an original game -> take no name, character, art, music,
   level or look from it.
-- SQLite v2 imports `cadet` preferences even if patrol.db never existed. Ignore the old
+- SQLite v3 imports `cadet` preferences even if patrol.db never existed. Ignore the old
   `eyes` colour. Map `emoji` to hearts or dots. Preserve legacy palette indices when
   changing display order. Only `muted` and `reduced` stay live in preferences.
   Import v1 bests as rules 1. Never seed receipts from them. Existing pilot.grade
@@ -10,7 +10,10 @@
   Count rules-2 receipts per pilot. A failed count must fail loading.
   Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
   in insertion order so a late retry can recover its original promotion.
-- Tempo occupies the sidekick slot.
+- The shop counts rules-1 and rules-2 Sum Patrol receipts. Ranks count only rules 2.
+  Always subtract the price paid. A pilot edit must preserve the equipped companion.
+  Load the shop outside the optional leaderboard fallback so a failed read cannot show
+  an empty wallet or reset equipment.
 - In flight, scale both axes from the 412-unit width. The 246-unit offset belongs only
   to the incoming projection. Aurora starts its 350-unit grid at 60% of the safe height.
   The muzzle and teaching controls use the raised lip, 69 grid units above that origin.
@@ -22,6 +25,10 @@
   clears for 360 ms and cuts immediately on Continue.
   Six first hits earn 60. Older bests store only totals. Display whole tens capped at 60
   without rewriting records. An old 60 could represent five first hits plus bonuses or six hits.
+- **The fly-in ends far away, not full size** -> `incoming` progress multiplies the AIM-zero pose,
+  so changing `project` alone leaves a size jump at the handoff if that is lost. The deck bounds the
+  near pose; make room for the approach by moving the far pose back, not the near one down
+  (dk-79007520: clearance had cut outer travel to one unit).
 - Release ID `com.dirtyredz.astromath.debug` preserves 0.1.2 (code 3) installs.
   Debug builds now use `com.dirtyredz.astromath.dev`. The unrelated 0.1.0 and 0.1.1
   certificates cannot follow this rotation.

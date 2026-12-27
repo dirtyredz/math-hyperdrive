@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.session
 
 import com.dirtyredz.astromath.players.Player
+import com.dirtyredz.astromath.shop.shopCredit
 import java.util.UUID
 
 data class PatrolLaunch(val player: Player, val id: String = UUID.randomUUID().toString()) {
@@ -23,6 +24,7 @@ data class CommittedRun(
     val improved: Boolean,
     val session: PlayerSession,
 ) {
+    val credit = shopCredit(receipt.launch.rules, receipt.score)
     val before = receipt.launch.player
     val after = before.copy(savedPatrols = before.savedPatrols + 1)
     val promoted = before.rank != after.rank
