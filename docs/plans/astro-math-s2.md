@@ -337,7 +337,7 @@ Validation: none (review assets and behaviour-preserving organization, with owne
 - Method: Complete actual patrols until Ripple is affordable. Record earnings, select Ripple, confirm twice rapidly, equip, restart, switch pilots and return.
 - Runs: One deterministic sequence per SHA.
 - Target: Balance equals total eligible earnings less exactly one purchase price, with correct ownership and equipment after restart.
-- Baseline: pending
+- Baseline: unavailable on v0.1.9 (ba08e56): it has no shop, points balance or purchasable companion.
 
 ### S2-E — Accessories
 
