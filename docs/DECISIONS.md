@@ -11,9 +11,13 @@ past earnings or charges.
 
 ## 2026-12-26 - The rename keeps the Android identity
 
-The project, folder and repository are Math Hyperdrive. The application ID
-`com.dirtyredz.astromath`, the `astro-math` signing profile and the signing key stay
-unchanged, so installed copies keep updating in place with their pilots and scores.
+The project, folder and repository are Math Hyperdrive. These old names are deliberately kept:
+
+- Android application ID `com.dirtyredz.astromath` (releases add `.debug`), the Kotlin package,
+  the signing key, the `astro-math` signing profile, the key alias and the `ASTRO_MATH_*`
+  variables, so installed copies keep updating in place with their pilots and scores.
+- `G:\astro-math-runner` and the runner and service name `anu-astro-math`, which describe the
+  installed runner, until it is reinstalled.
 
 ## 2026-12-26 - Locker settings and updates
 
