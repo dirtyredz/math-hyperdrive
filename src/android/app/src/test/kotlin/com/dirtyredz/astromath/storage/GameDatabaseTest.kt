@@ -312,6 +312,42 @@ class GameDatabaseTest {
         }
     }
 
+    @Test fun firstZeroImprovesAndTiedZeroKeepsItsOwnRetryResult() {
+        GameDatabase(context).use { db ->
+            val first = db.complete(RunCommit(PatrolLaunch(db.load()!!.active), 0))!!
+            assertTrue(first.improved)
+            assertEquals(0, first.best)
+            val tie = db.complete(RunCommit(PatrolLaunch(first.after), 0))!!
+            assertFalse(tie.improved)
+            assertEquals(0, tie.best)
+            assertEquals(first.copy(session = tie.session), db.complete(first.receipt))
+            assertEquals(tie, db.complete(tie.receipt))
+            assertEquals(2, db.readableDatabase.countRows("receipt"))
+            assertEquals(1, db.readableDatabase.countRows("best WHERE points=0"))
+        }
+    }
+
+    @Test fun earlierReceiptKeepsOriginalBestAndRefreshesTheSelectedPilot() {
+        GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            val other = db.save(Player("Rio", Picture.MOON))!!.active
+            db.complete(RunCommit(PatrolLaunch(other), 30))!!
+            val earlier = db.complete(RunCommit(PatrolLaunch(db.select(guest.id)!!.active), 20))!!
+            db.select(other.id)!!
+            val latest = db.complete(RunCommit(PatrolLaunch(earlier.after), 60))!!.session
+
+            val retry = db.complete(earlier.receipt)!!
+            assertEquals(earlier.copy(session = latest), retry)
+            assertEquals(20, retry.best)
+            assertTrue(retry.improved)
+            assertEquals(other.id, retry.session.active.id)
+            assertEquals(30L, retry.session.shop.balance)
+            assertEquals(60, retry.session.best(guest))
+            assertEquals(80L, db.select(guest.id)!!.shop.balance)
+            assertEquals(3, db.readableDatabase.countRows("receipt"))
+        }
+    }
+
     @Test fun bestFailureRollsBackReceiptAndRetryIsIdempotent() {
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active
