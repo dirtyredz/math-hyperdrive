@@ -70,18 +70,21 @@
   guest from cadet preferences. Upgrading v2 preserves the roster and selection.
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
-- ShopStore totals the active pilot’s Sum Patrol receipts across grades and rules 1 and 2,
-  then subtracts recorded costs. Each purchase row grants ownership. Equipment references
+- ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
+  for rules 1 and 2 of Sum Patrol. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. GameViewModel blocks
   navigation and repeated writes until the result arrives. The gallery, hub and cockpit
   share SidekickArt.
-- PlayerSession loads each pilot’s rules-2 receipt count, ranked bests for the active
-  earned grade and a separate list of rules-1 bests. Each receipt earns six questions.
+- PatrolStore joins pilots to rules-2 receipt counts and reads ranked bests for the active
+  earned grade alongside separate rules-1 history. Each ranked receipt earns six questions.
+  GameDatabase assembles PlayerSession inside the transaction.
+  Ordinary loads can omit unavailable records and history but require counts and shop data.
   A profile edit or switch refreshes the roster and records before navigation resumes.
 - PatrolLaunch freezes the pilot, saved count, grade, activity, mission, rules and run ID.
-  DONE attaches the score. One transaction checks the starting count, inserts the receipt,
-  updates the launch-grade best and reloads the session for replay. CommittedRun exposes
+  DONE attaches the score. Inside GameDatabase’s transaction, PatrolStore checks the starting
+  count, inserts the receipt and updates the launch-grade best if improved. GameDatabase
+  requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact
   retry returns the original result with the latest session. Pending saves live in memory.
 

@@ -48,7 +48,8 @@ src/android/      Gradle setup, catalog and wrapper
         players/Player.kt            earned rank and saved patrol count per pilot
         session/GameViewModel.kt     navigation, settings, audio lifetime, shop and save retries
         session/                     launch receipts, promotion results and session refresh
-        storage/GameDatabase.kt      SQLite v3 profiles, receipts and transactions
+        storage/GameDatabase.kt      SQLite v3 schema, profiles, sessions and transactions
+        storage/PatrolStore.kt       ranked counts, bests, receipts and earnings
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
@@ -84,7 +85,7 @@ src/script-run/   Node script wrapper (copied template)
 
 Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking).
 
-- Patrol storage in GameDatabase (dk-fb179ae4) and shop state in GameViewModel (dk-a00bd0e7).
+- Shop state in GameViewModel (dk-a00bd0e7).
 - Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
 - Tooling and docs tidy-ups: dk-57c7363a, dk-7589b17e.
 
