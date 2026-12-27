@@ -54,7 +54,7 @@ scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook
 scripts/release/  release-time PowerShell steps
 .github/workflows/ tag-triggered unsigned Android build
-tests/releases/   draft asset recovery tests
+tests/releases/   draft asset recovery and publish cleanup tests
 src/script-run/   Node script wrapper (copied template)
 ```
 
@@ -84,6 +84,6 @@ Last full review: 2026-12-26 (four lenses, P2 findings only; nothing blocking).
 
 - App view model and storage helper carry several jobs: dk-e20be9b4, dk-fb179ae4, dk-a00bd0e7 (shop).
 - Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
-- Tooling and docs tidy-ups: dk-f9d2924d, dk-57c7363a, dk-7589b17e.
+- Tooling and docs tidy-ups: dk-57c7363a, dk-7589b17e.
 
 _Living doc - refresh with /project-docs when it drifts._
