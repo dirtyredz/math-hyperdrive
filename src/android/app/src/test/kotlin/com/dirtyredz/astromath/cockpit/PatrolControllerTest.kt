@@ -77,7 +77,7 @@ class PatrolControllerTest {
         time += flight.deadline - flight.age
         flight.release(2)
         assertEquals(Phase.RETRY, flight.phase)
-        assertNull(flight.wrong)
+        assertEquals("Time’s up! Shield hit!", flight.description)
         assertEquals(listOf(Cue.START, Cue.KNOCK), cues)
     }
 

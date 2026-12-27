@@ -35,13 +35,9 @@ internal class PatrolController(
     }
 
     val current get() = engine.run.current
-    val next get() = engine.run.next
-    val index get() = engine.run.index
     val score get() = engine.run.score
-    val wrong get() = engine.run.wrong
     val age get() = engine.age
     val deadline get() = engine.deadline
-    val fired get() = engine.fired
     val shield get() = engine.shield
     val viewToken get() = engine.viewToken
     val teaching get() = engine.teaching

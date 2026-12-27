@@ -179,7 +179,7 @@ class GameViewModelTest {
             vm.visibility(true)
             vm.flight.advanceFrame()
             assertEquals(Phase.MISS, vm.flight.phase)
-            assertEquals(wrong, vm.flight.fired)
+            assertEquals("Shot missed. Asteroid incoming!", vm.flight.description)
             assertEquals(3, vm.flight.shield)
             time++
             vm.flight.advanceFrame()
@@ -198,7 +198,6 @@ class GameViewModelTest {
         vm.visibility(true)
         vm.start()
         settle(vm)
-        val next = vm.flight.next
         val q = vm.flight.current
         vm.flight.press(1, q.choices.indexOf(q.answer))
         vm.flight.release(1)
@@ -206,6 +205,7 @@ class GameViewModelTest {
         vm.flight.advanceFrame()
         time += 1099
         vm.flight.advanceFrame()
+        val preview = vm.flight.description
         vm.pause()
         time += 5000
         vm.resume()
@@ -215,11 +215,11 @@ class GameViewModelTest {
         vm.flight.advanceFrame()
         assertEquals(Phase.JUMP, vm.flight.phase)
         assertSame(q, vm.flight.current)
-        assertSame(next, vm.flight.next)
+        assertEquals(preview, vm.flight.description)
         time++
         vm.flight.advanceFrame()
         assertEquals(Phase.AIM, vm.flight.phase)
-        assertSame(next, vm.flight.current)
+        assertEquals("Next question. ${vm.flight.current.prompt}.", preview)
         assertEquals(0L, vm.flight.age)
         assertTrue(store.attempts.isEmpty())
     }
@@ -246,7 +246,7 @@ class GameViewModelTest {
         vm.flight.advanceFrame()
         assertEquals(Phase.AIM, vm.flight.phase)
         assertEquals(0L, vm.flight.age)
-        assertEquals(1, vm.flight.index)
+        assertNotSame(q, vm.flight.current)
     }
 
     @Test fun losingLastShieldOnFinalQuestionRestartsWithoutSaving() {
@@ -281,7 +281,7 @@ class GameViewModelTest {
         settle(vm)
         shoot(true)
         repeat(4) { shoot(true) }
-        assertEquals(5, vm.flight.index)
+        assertEquals(Phase.AIM, vm.flight.phase)
         shoot(false)
         time += 500
         vm.flight.proceed()
@@ -330,7 +330,7 @@ class GameViewModelTest {
         vm.flight.release(3)
         assertEquals(Phase.RETRY, vm.flight.phase)
         assertEquals(2, vm.flight.shield)
-        assertNull(vm.flight.wrong)
+        assertEquals("Time’s up! Shield hit!", vm.flight.description)
     }
 
     @Test fun lateReportsKeepSpentTimeAcrossPauseAndBackground() {
