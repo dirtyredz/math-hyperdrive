@@ -309,6 +309,8 @@ A `.dev` debug installation cannot establish signed-release upgrade compatibilit
 
 Baseline: 033101e, presented Play arrival 279.58 ms (validator A1); amended result on d086f97 387 ms median.
 
+**V5 verdict rule (amended 2026-12-26 AFTER the results were seen; Skippy ruling).** V5, as replaced above, is a ceiling-only (no-regression) target: PASS when each of its four metrics (draws per frame, bytes per frame, median and p90 draw time) has a candidate median at most 10% above baseline. No improvement beyond run spread is required: draws tie at 1 by construction, so an improvement rule cannot apply to a no-regression target. The 10% target itself predates the results. This overrides the validator's standing improvement rule for V5 only; the retained data is re-scored, not re-measured.
+
 The independent `validator` under `agents/validator.md` owns all measurements. The orchestrator records the baseline **before developer dispatch** against the unmodified pre-change main HEAD, currently `a360f63d2a15ff1fc25927bb696c6b2bb327b71c`, or its later pre-implementation successor.
 
 ### Common method
