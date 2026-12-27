@@ -53,16 +53,15 @@
   FlightSpace mirrors three views for the second half of the patrol. Motion OFF skips
   ARRIVAL and cuts directly between scenes after a 360 ms solved hold on success
   or immediately on Continue. Final resolution goes to DONE without a passage.
-- During MISS the beam stays on the console lip for 1,000 ms. Its tip reaches past the
-  frozen target at 450 ms. The beam is drawn under all three
-  asteroids, so it runs on behind the fired
-  rock and triggers no hit effect. The fired asteroid accelerates from the shot's start and hits
-  at 1,600 ms; the other two stay while the beam is up.
-  Motion OFF holds a still beam for 900 ms before impact. Both start on the first
-  MISS draw. Through the beam interval each draw allows at most 100 ms of shot time, so
-  stalls there extend the shot; after it the Motion ON approach is uncapped.
-  Expiry hits immediately without a shot. Both cost one shield at impact
-  and show impact for 500 ms before teaching while shields remain.
+- On a wrong answer, MISS draws the beam behind all three asteroids for 1,000 ms.
+  Its tip passes the original target position at 450 ms. All three accelerate from
+  the start of the shot to separate shield contacts at 1,600 ms. Each draw allows
+  up to 100 ms during the beam, then the approach is uncapped.
+  Expiry starts a 600 ms MISS from the last drawn AIM positions without a beam or
+  shot cue. Each draw allows up to 50 ms so a stall cannot skip the rush.
+  Both clocks start on the first MISS draw. Motion OFF shows a still three-rock
+  impact at expiry or after a 900 ms still beam for a wrong answer.
+  One impact costs one shield and lasts 500 ms before teaching while shields remain.
   Each tick changes timed phase at most once and starts the next phase at age zero.
   The third impact enters GAME_OVER for 1.5 seconds, then resets RunEngine on the same
   question list and restores three shields. Only DONE triggers a save.

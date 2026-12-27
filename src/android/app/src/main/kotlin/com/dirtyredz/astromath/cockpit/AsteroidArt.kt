@@ -100,23 +100,19 @@ private fun Art.missedShot(bolt: Bolt) {
 
 internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Boolean) {
     val impact = f.phase != Phase.MISS
-    val miss = Miss(f.age, reduced)
-    val start = view.project(f.fired, f.approach, reduced)
+    val miss = Miss(f.age, reduced, timeout = f.run.wrong == null)
     val travel = if (impact) 1f else miss.travel
     // A miss passes behind the rocks, so the bolt is drawn before any of them.
     if (!impact) miss.bolt(view, f.fired, f.approach)?.let { missedShot(it) }
-    // The rocks the shot passed between stay while the bolt is up.
-    if (!impact && f.age <= PASS_MS) {
-        for (i in 0..2) if (i != f.fired) numbered(view.project(i, f.approach, reduced), f.run.current.choices[i])
+    if (impact) for (i in 0..2) {
+        val end = view.closing(i, f.approach, reduced, travel)
+        group(end.x, end.y, 1.4f) { flightBurst(CORAL, 1f) }
     }
-    fun move(a: Float, b: Float) = a + (b - a) * travel
-    val end = view.impact
-    val pos = Asteroid(move(start.x, end.x), move(start.y, end.y),
-        move(start.scale, end.scale), move(start.tilt, end.tilt))
-    if (impact) group(end.x, end.y, 1.65f) { flightBurst(CORAL, 1f) }
-    numbered(pos, f.run.current.choices[f.fired])
-    if (impact) group(end.x, end.y) {
-        val arc = "M-119 86Q22 15 209 121"
+    for (i in 0..2) {
+        numbered(view.closing(i, f.approach, reduced, travel), f.run.current.choices[i])
+    }
+    if (impact) group(MUZZLE_X, view.field) {
+        val arc = "M-198 4Q0 -86 198 4"
         path(arc, MINT, 9f)
         path(arc, ICE, 3f)
     }

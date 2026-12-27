@@ -20,7 +20,21 @@ class FlightGeometry(width: Float, height: Float) {
     // Round four lifts the incoming layer from flight.mjs seven units above its original projection.
     private val projection = this.height - 246f
     val focus = projection * .41f - 7f
-    val impact = Asteroid(147f, field - 137f, 1.73f, -32f)
+    private val impacts = listOf(
+        Asteroid(62f, field - 46f, 1.55f, -42f),
+        Asteroid(MUZZLE_X, field - 98f, 1.73f, -32f),
+        Asteroid(350f, field - 46f, 1.55f, 50f),
+    )
+
+    internal fun closing(choice: Int, approach: Float, reduced: Boolean, travel: Float): Asteroid {
+        val end = impacts[choice]
+        if (travel == 1f) return end
+        val start = project(choice, approach, reduced)
+        fun move(a: Float, b: Float) = a + (b - a) * travel
+        return Asteroid(move(start.x, end.x), move(start.y, end.y),
+            move(start.scale, end.scale), move(start.tilt, end.tilt))
+    }
+
     val cardTop = maxOf(72f, (field - 420f + 32f) / 2)
     val actionY = minOf(cardTop + 361f, field - 85f)
     val cardScale = (actionY - cardTop) / 361f

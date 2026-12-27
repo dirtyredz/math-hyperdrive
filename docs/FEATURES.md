@@ -25,10 +25,11 @@
   A correct shot splits one rock and its fragments destroy both others.
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
   as the next three asteroids rush into range.
-- On a wrong answer the ship fires a one-second beam past the asteroid. The asteroid
-  starts accelerating toward you as the beam fires, hits at 1.6 seconds and takes one
-  shield. Motion OFF shows a still beam for 900 ms before the hit.
-  A timeout costs one shield immediately and shows “Time’s up!”
+- On a wrong answer the ship fires a one-second beam past the asteroids. All three
+  accelerate as the beam fires and hit together at 1.6 seconds. When time runs out,
+  all three rush the rest of the way in without a shot, then “Time’s up!” appears.
+  Either hit costs one shield. Motion OFF shows all three hitting in a still image,
+  after a 900 ms still beam for a wrong answer or at zero for a timeout.
   Shields never recharge during a patrol. With shields left, read the worked example and tap
   Try again for a fresh attempt at the same deadline. A second miss on the same question highlights the answer
   and offers Continue.

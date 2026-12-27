@@ -41,7 +41,19 @@ class ApproachTest {
                         "scaleStep=$scaleStep downStep=$downStep"
                 }
             }
-            f.tick(390 + deadline)
+            f.aimDrawn()
+            f.tick(390 + deadline + 800)
+            assertEquals(Phase.MISS, f.phase)
+            assertEquals(3, f.shield)
+            val firstRush = views.flatMap { view -> (0..2).map { view.closing(it, f.approach, false, 0f) } }
+            assertEquals(samples.last(), firstRush)
+            assertEquals("0.0 s", f.status())
+            f.tick(f.elapsed + 900)
+            assertEquals(0L, f.age)
+            repeat(12) {
+                f.missDrawn(f.elapsed)
+                f.tick(f.elapsed + 50)
+            }
             assertEquals(Phase.RETRY, f.phase)
             assertEquals(2, f.shield)
         }

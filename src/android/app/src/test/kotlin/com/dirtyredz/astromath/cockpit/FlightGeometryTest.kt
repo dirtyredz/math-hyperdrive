@@ -6,6 +6,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FlightGeometryTest {
+    @Test fun allThreeCloseFromTheirAimPositionsToDistinctShieldContacts() {
+        for (view in listOf(FlightGeometry(412f, 915f), FlightGeometry(1080f, 1920f))) {
+            for (timeout in listOf(false, true)) {
+                val approach = if (timeout) 1f else .2f
+                val duration = if (timeout) 600L else 1600L
+                val contacts = (0..2).map { i ->
+                    fun at(ms: Long) = view.closing(i, approach, false, Miss(ms, false, timeout).travel)
+                    val start = view.project(i, approach, false)
+                    assertEquals(start, at(0))
+                    val halfway = at(duration / 2)
+                    val end = at(duration)
+                    assertTrue(end.y > start.y)
+                    assertEquals(start.y + (end.y - start.y) * .25f, halfway.y, .001f)
+                    assertTrue(halfway.scale > start.scale && end.scale > halfway.scale)
+                    assertEquals(end, view.closing(i, approach, true, 1f))
+                    assertEquals(view.project(i, approach, true), view.closing(i, approach, true, 0f))
+                    end
+                }
+                assertTrue(contacts.zipWithNext().all { (a, b) -> b.x - a.x > maxOf(a.radius, b.radius) })
+            }
+        }
+    }
+
     private val views = listOf(240f, 320f, 360f, 412f, 768f).flatMap { width ->
         listOf(1.8f, 915f / 412, 16f / 9).map { FlightGeometry(width, width * it) }
     }

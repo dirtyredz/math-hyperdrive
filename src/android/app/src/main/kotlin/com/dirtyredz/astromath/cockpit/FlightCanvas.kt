@@ -35,7 +35,7 @@ private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeom
         }
         Phase.GAME_OVER -> {
             if (f.impact) shieldHit(f, view, reduced)
-            group(206f, minOf(view.focus, view.impact.y - 108f)) {
+            group(206f, minOf(view.focus, view.field - 245f)) {
                 box(-161f, -62f, 322f, 124f, 22f, INK, HOT, 4f)
                 label("Shields down!", 0f, -20f, 38f, GOLD, 292f)
                 label("Restarting Sum Patrol", 0f, 28f, 22f, ICE)
