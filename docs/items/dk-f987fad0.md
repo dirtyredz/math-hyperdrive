@@ -2,8 +2,8 @@
 id: dk-f987fad0
 type: feature
 created: 2026-12-25
-status: wip
-since: 2026-12-26
+status: done
+since: 2026-12-27
 area:
 priority: P1
 rank: y
@@ -25,3 +25,9 @@ relates: []
 Relayed by Skippy on 2026-12-25.
 
 Sets product direction: plan first (Astra, plan only), trim, then Chosen scope, then owner approval. Nothing is built until the plan is approved. The plan must cover: ranks mapped to grades from Cadet (kindergarten) and how far up; many more levels than today's 6; promotion threshold and whether accuracy counts; mix-in of earlier material; a smooth difficulty curve inside a level; migration of existing players and scores (per-player rank, local profiles from v0.1.4); a curriculum source benchmarked against 2 to 3 kids' math apps; UI changes with phone and board mockups. Planning starts after v0.1.5 ships.
+
+## Notes
+
+### 2026-12-27T23:44:46.939Z · resolved · agent
+
+Closed 2026-12-27: shipped v0.1.9 (ba08e56). RankCatalog.kt has 52 ranks: Cadet (K) then grades 1-12, stages I-IV; 36 questions per rank, review mix, rules 2. Emulator validation passed; signed upgrade kept pilots and scores. No owner-device check of earned promotion. Extras: dk-407e0957.
