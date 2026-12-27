@@ -4,7 +4,7 @@ import { cockpit } from './gallery/bridge.mjs'
 import { capture } from './capture.mjs'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { cadetDefs } from './gallery/customize.mjs'
 import { names, sheet, tempoDef } from './gallery/sidekicks.mjs'
@@ -176,10 +176,18 @@ if (legacyMotion && !motionOnly) {
 
 await capture(frames, { checkFrame, checkPlayback })
 
-async function checkFrame(id, send) {
+if (reviewOnly) {
+  const folder = resolve('../../.tmp/review-cockpit-ranks')
+  mkdirSync(folder, { recursive: true })
+  const index = header + '</header>' + gallery.slice(-2).reverse().join('') + '</html>'
+  for (const [, file] of index.matchAll(/(?:href|src)="([^#"]+)"/g))
+    copyFileSync(file, resolve(folder, file))
+  writeFileSync(resolve(folder, 'index.html'), index)
+}
+
+async function checkFrame(id, { evaluate }) {
   if (id.endsWith('-customize')) {
-    const test = await send('Runtime.evaluate', {
-      expression: `Array.from(document.querySelectorAll('[data-choice]')).every(button=>{
+    const test = await evaluate(`Array.from(document.querySelectorAll('[data-choice]')).every(button=>{
         const {choice,index,value}=button.dataset
         const selected=()=>document.querySelector('[data-choice="'+choice+'"][aria-pressed=true]')
         const previous=selected()
@@ -189,16 +197,14 @@ async function checkFrame(id, send) {
           : document.querySelector('[data-part="'+choice+'"][visibility=visible]').dataset.index===index))
         previous.dispatchEvent(new MouseEvent('click'))
         return updated
-      })`,
-    })
-    if (!test.result.value) throw Error(id + ' preview selection')
+      })`)
+    if (!test) throw Error(id + ' preview selection')
   }
 }
 
-async function checkPlayback(send) {
+async function checkPlayback({ navigate, evaluate }) {
   if (review) {
-    const url = pathToFileURL(resolve('flight.html')).href
-    await send('Page.navigate', { url })
+    const url = await navigate('flight.html')
     const expression = `document.URL === ${JSON.stringify(url)} && document.readyState === 'complete' && (async()=>{
       const time = document.getElementById('time')
       const motion = document.getElementById('motion')
@@ -223,26 +229,13 @@ async function checkPlayback(send) {
     let result
     for (let i = 0; i < 100 && !result; i++) {
       await sleep(15)
-      const check = await send('Runtime.evaluate', {
-        expression,
-        awaitPromise: true,
-      })
-      result = check.exceptionDetails?.exception?.description ?? check.result.value
+      result = await evaluate(expression, { awaitPromise: true })
     }
     if (result !== 'ok') throw Error('flight playback ' + result)
-    if (reviewOnly) {
-      const folder = resolve('../../.tmp/review-cockpit-ranks')
-      mkdirSync(folder, { recursive: true })
-      const index = header + '</header>' + gallery.slice(-2).reverse().join('') + '</html>'
-      for (const [, file] of index.matchAll(/(?:href|src)="([^#"]+)"/g))
-        copyFileSync(file, resolve(folder, file))
-      writeFileSync(resolve(folder, 'index.html'), index)
-    }
   }
   if (legacyMotion) {
     for (const [id] of stories) {
-      const url = pathToFileURL(resolve('motion-' + id + '.html')).href
-      await send('Page.navigate', { url })
+      const url = await navigate('motion-' + id + '.html')
       const expression = `document.URL === ${JSON.stringify(url)} && document.readyState === 'complete' && (async () => {
         const get = id => document.getElementById(id)
         const layer = id => document.querySelector('[data-layer="'+id+'"]')
@@ -284,11 +277,7 @@ async function checkPlayback(send) {
       let result
       for (let i = 0; i < 100 && !result; i++) {
         await sleep(15)
-        const check = await send('Runtime.evaluate', {
-          expression,
-          awaitPromise: true,
-        })
-        result = check.exceptionDetails?.exception?.description ?? check.result.value
+        result = await evaluate(expression, { awaitPromise: true })
       }
       if (result !== 'ok') throw Error(id + ' playback ' + result)
     }
