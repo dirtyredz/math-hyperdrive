@@ -195,3 +195,8 @@ Added 2026-12-27 after the first sign-off; replaces the earlier "Validation: non
 - Method: drive `src/android/releases/publish.mjs` of each SHA with faked external commands and fake APK files (no network, no real publish, no signing secrets), one successful and one failed attempt.
 - Target: after = 0 leftover attempt folders and 1 prior slot in both attempts; before shows the leftover.
 - Baseline: measured by the validator in the same run.
+
+### A2. Remaining continuity cases (added 2026-12-27 after sign-off round 2)
+- Metric: pass/fail per case, same before/after SHAs and setup as A.
+- Method: seed the before install's save with an older-rules (rules 1) historical best and receipt alongside real play, upgrade to the after APK and check the historical score still shows. On both builds: Fly, motion on and motion off, a wrong answer with its correction, and losing all three shields (restart, no receipt).
+- Target: every case behaves and displays the same on both builds; no crash.
