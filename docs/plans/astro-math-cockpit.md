@@ -168,7 +168,7 @@ Adopt the uniform scaling pattern already used by `players/PilotSheet.kt`. Work 
 | Console | Last 246 units, with angled shoulders extending 43 units above the deck |
 | Pause | (351, 16), 44 × 45 visual units, expanded to at least 48 dp for touch |
 
-Use the settled triangle as AIM age zero. Retain gradual approach during the active 25 seconds. Start with up to 12% additional growth and 0.04F downward travel over the attempt, bounded by clearance from the canopy, other rocks and deck. Motion OFF holds the settled triangle.
+Use the settled triangle as AIM age zero. Retain gradual approach during the active 25 seconds. The approach bounds first planned here were superseded (dk-79007520): the approach row below states the shipped Motion ON approach and the fixed Motion OFF pose.
 
 Drawing, frozen shots and touch must consume the same projection. Keep every target's minimum 58 × 58 dp touch area with distinct selectable regions, including narrow devices. Preserve choice ordering.
 
