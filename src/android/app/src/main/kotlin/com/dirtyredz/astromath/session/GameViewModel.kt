@@ -208,9 +208,9 @@ class GameViewModel(
     }
 
     internal fun missDrawn() = flight.missDrawn(now())
-    internal fun aimPresented(token: Int, agoMs: Long) {
+    internal fun viewPresented(token: Int, agoMs: Long) {
         val shownAt = now() - agoMs
-        update { aimPresented(token, shownAt) }
+        update { viewPresented(token, shownAt) }
     }
 
     fun update(action: CockpitEngine.() -> Unit = {}) {

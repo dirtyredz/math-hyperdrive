@@ -12,10 +12,10 @@ class CockpitEngineTest {
     }), level, reduced).apply { resume(0) }
 
     // Tests that are not about drawing show every AIM view as soon as it exists.
-    private fun CockpitEngine.shown() = aimPresented(aimToken, Long.MAX_VALUE)
+    private fun CockpitEngine.shown() = viewPresented(viewToken, Long.MAX_VALUE)
     private fun CockpitEngine.presented(now: Long) {
         tick(now)
-        aimPresented(aimToken, now)
+        viewPresented(viewToken, now)
     }
     private fun CockpitEngine.step(now: Long, reduced: Boolean = false) {
         shown()
@@ -44,14 +44,14 @@ class CockpitEngineTest {
     // Presented at 3000, reported at 3600.
     private fun lateReport() = patrol(reduced = true).apply {
         listOf(100L, 2_900L, 3_400L, 3_600L).forEach { tick(it) }
-        aimPresented(aimToken, 3_000)
+        viewPresented(viewToken, 3_000)
     }
 
     @Test fun lateReportChargesFromThePresentedFrame() = with(lateReport()) {
         assertEquals(600L, age)
         assertEquals("24.4 s", status())
         assertEquals(3_600L, elapsed)
-        aimPresented(aimToken, 3_000)
+        viewPresented(viewToken, 3_000)
         assertEquals(600L, age)
         tick(27_999)
         assertEquals(Phase.AIM, phase)
@@ -78,7 +78,7 @@ class CockpitEngineTest {
 
     @Test fun reportAfterTheDeadlineExpiresAtOnce() = with(patrol(reduced = true)) {
         tick(29_000)
-        aimPresented(aimToken, 3_000)
+        viewPresented(viewToken, 3_000)
         assertEquals(Phase.RETRY, phase)
         assertEquals(2, shield)
     }
@@ -94,6 +94,7 @@ class CockpitEngineTest {
             assertEquals(before + 100, age)
         }
         // Play, then resume with time already spent, with and without a Motion change.
+        presented(0)
         tick(390)
         assertWaits()
         for (reduced in listOf(false, true)) {
@@ -121,6 +122,58 @@ class CockpitEngineTest {
         tick(elapsed + 650)
         tick(elapsed + 1_100)
         assertWaits()
+    }
+
+    @Test fun arrivalRunsFromItsFirstPresentedFrameHoweverSlow() = with(patrol()) {
+        // The first frame finishes at 144 and is reported at 200.
+        tick(52)
+        tick(200)
+        assertEquals(0L, age)
+        viewPresented(viewToken, 144)
+        assertEquals(56L, age)
+        tick(533)
+        down(1, 1)
+        up(1)
+        assertEquals(Phase.ARRIVAL, phase)
+        tick(534)
+        assertEquals(Phase.AIM, phase)
+        assertEquals(0L, age)
+    }
+
+    @Test fun pauseBeforeTheFirstArrivalFrameSpendsNothing() = with(patrol()) {
+        val stale = viewToken
+        tick(100)
+        pause()
+        resume(5_000)
+        tick(5_100)
+        viewPresented(stale, 50)
+        assertEquals(0L, age)
+        // Finished before the resume: charge from the resume only.
+        viewPresented(viewToken, 50)
+        assertEquals(100L, age)
+        tick(5_389)
+        assertEquals(Phase.ARRIVAL, phase)
+        tick(5_390)
+        assertEquals(Phase.AIM, phase)
+    }
+
+    @Test fun arrivalEndsTwoRefreshesEarlyAndStillLandsSettled() {
+        for ((rate, end) in listOf(60f to 357L, 120f to 373L, 0f to 390L)) {
+            with(patrol()) {
+                refreshRate = rate
+                presented(0)
+                tick(end - 1)
+                assertEquals(Phase.ARRIVAL, phase)
+                assertTrue(arrivalDrawAge in 388L..389L)
+                tick(end)
+                assertEquals(Phase.AIM, phase)
+                presented(end + 40)
+                tick(end + 40 + deadline - 1)
+                assertEquals(Phase.AIM, phase)
+                tick(end + 40 + deadline)
+                assertEquals(Phase.RETRY, phase)
+            }
+        }
     }
 
     @Test fun skyKeepsMovingThroughMissAndTeachingButStopsOnPause() = with(patrol()) {

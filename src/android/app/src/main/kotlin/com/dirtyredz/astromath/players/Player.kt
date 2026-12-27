@@ -8,6 +8,8 @@ enum class Picture(val title: String) {
     SUN("Sun"), MOON("Moon"), SHIP("Ship"), ROCK("Rock"), BOLT("Bolt"), ORBIT("Orbit")
 }
 
+fun gradeName(grade: Int) = if (grade == 0) "Kindergarten" else "Grade $grade"
+
 data class Player(
     val nickname: String,
     val picture: Picture,
@@ -18,7 +20,7 @@ data class Player(
 ) {
     val completedQuestions = savedPatrols * RunEngine.QUESTION_COUNT
     val rank = RankCatalog.earned(completedQuestions)
-    val gradeLabel = if (rank.grade == 0) "Kindergarten" else "Grade ${rank.grade}"
+    val gradeLabel = gradeName(rank.grade)
     val rankQuestions = minOf(completedQuestions - rank.entry, RankCatalog.QUESTIONS_PER_RANK)
     val ladderComplete = completedQuestions >= RankCatalog.completion
     val levelLabel get() = "Level ${rank.level} of ${RankCatalog.levels}"

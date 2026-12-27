@@ -70,6 +70,7 @@ class GameViewModelTest {
     private fun settle(vm: GameViewModel) {
         if (!vm.settings.reduced) {
             assertEquals(Phase.ARRIVAL, vm.phase)
+            vm.shown()
             time += Phase.ARRIVAL.duration
             vm.update()
         }
@@ -78,7 +79,7 @@ class GameViewModelTest {
         vm.shown()
     }
 
-    private fun GameViewModel.shown(agoMs: Long = 0) = aimPresented(flight.aimToken, agoMs)
+    private fun GameViewModel.shown(agoMs: Long = 0) = viewPresented(flight.viewToken, agoMs)
 
     @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
         val vm = session()
@@ -110,6 +111,7 @@ class GameViewModelTest {
         vm.visibility(true)
         playPatrol(vm)
         vm.start()
+        vm.shown()
         time += 389
         vm.update()
         vm.pause()
@@ -118,6 +120,7 @@ class GameViewModelTest {
         vm.visibility(false)
         time += 5000
         vm.visibility(true)
+        vm.shown()
         vm.update()
         assertEquals(Phase.ARRIVAL, vm.phase)
         assertEquals(389L, vm.flight.age)
@@ -325,7 +328,7 @@ class GameViewModelTest {
             vm.start()
             time = 3_000
             vm.shown()
-            val stale = vm.flight.aimToken
+            val stale = vm.flight.viewToken
             time = 5_500
             vm.update()
             time = 5_600
@@ -334,7 +337,7 @@ class GameViewModelTest {
             time = 10_600
             if (background) vm.visibility(true) else vm.resume()
             time = 11_200
-            vm.aimPresented(stale, 8_000)
+            vm.viewPresented(stale, 8_000)
             assertEquals(2_600L, vm.flight.age)
             vm.shown(agoMs = 600)
             assertEquals(3_200L, vm.flight.age)

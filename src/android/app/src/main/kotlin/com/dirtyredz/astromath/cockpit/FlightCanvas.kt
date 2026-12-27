@@ -18,7 +18,7 @@ internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
     windowFrame(view.deckY)
     when (f.phase) {
-        Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.age))
+        Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.arrivalDrawAge))
         Phase.AIM, Phase.HIT, Phase.CORRECTED -> asteroids(f, view, reduced, f.chain())
         Phase.JUMP -> if (!reduced) jumpField(f, view, jump)
         Phase.MISS -> shieldHit(f, view, reduced)

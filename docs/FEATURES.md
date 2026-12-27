@@ -35,6 +35,8 @@
   at question one with three shields and zero points. Only a completed patrol saves a score.
 - View the saved result and personal best, replay in one tap or compare device bests
   for the same grade. Failed saves keep the pilot and score together for retry.
+- Scores saved before earned ranks stay in Device bests as a separate "Before ranks" list
+  (pilot, grade, points). They never enter the ranked standings.
 - Customize hair style and colour, skin tone and emoji eyes.
   The selected cadet and equipped sidekick appear in the hub. Settings and the pause menu
   share Sound and Motion switches. Sound controls effects only. The sky keeps

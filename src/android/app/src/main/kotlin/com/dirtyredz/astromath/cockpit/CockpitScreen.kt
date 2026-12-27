@@ -20,7 +20,7 @@ fun CockpitScreen(vm: GameViewModel) {
     val flight = vm.flight
     val companion = vm.session.shop.equipped
     val window = checkNotNull(LocalActivity.current).window
-    val presented = remember(vm) { PresentedFrame(vm::aimPresented) }
+    val presented = remember(vm) { PresentedFrame(vm::viewPresented) }
     DisposableEffect(window, presented) {
         val stop = presented.listen(window)
         onDispose { stop() }
@@ -71,10 +71,11 @@ fun CockpitScreen(vm: GameViewModel) {
             }
         }.semantics { contentDescription = "$description. Flying with ${companion.title}" }, height = geometry.height) {
             vm.frame
+            flight.refreshRate = window.decorView.display?.refreshRate ?: 0f
             flightView(flight, vm.settings.reduced, geometry, vm.player.rank.level)
             flightSidekick(companion)
             if (flight.phase == Phase.MISS) vm.missDrawn()
-            if (flight.phase == Phase.AIM && !flight.aimShown) presented.drawn(flight.aimToken)
+            if (flight.unpresented) presented.drawn(flight.viewToken)
         }
         geometry.pauseButton.control("Pause", vm::pause)
         if (teaching) {
