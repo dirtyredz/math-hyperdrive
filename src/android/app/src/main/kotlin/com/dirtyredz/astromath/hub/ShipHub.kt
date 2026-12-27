@@ -4,7 +4,6 @@ import android.graphics.Paint
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.dirtyredz.astromath.game.RankCatalog
-import com.dirtyredz.astromath.game.RunEngine
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,7 +50,7 @@ fun ShipHub(vm: GameViewModel) {
                     label(progress, 39f, 113f, 16f, ICE, 152f, Paint.Align.LEFT)
                     label(goal, 373f, 113f, 16f, MINT, 174f, Paint.Align.RIGHT)
                     repeat(RankCatalog.PATROLS_PER_RANK) { i ->
-                        val filled = i < player.rankQuestions / RunEngine.QUESTION_COUNT
+                        val filled = i < player.rankQuestions / RankCatalog.QUESTIONS_PER_PATROL
                         box(39f + 56 * i, 135f, 50f, 15f, 5f, if (filled) MINT else INK,
                             if (filled) MINT else STEEL, 2f, if (filled) BLUE else INK)
                     }

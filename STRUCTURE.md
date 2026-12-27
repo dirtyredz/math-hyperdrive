@@ -26,7 +26,7 @@ src/android/      Gradle setup, catalog and wrapper
         results/Results.kt           score, shop earnings and promotions
         shop/                        sidekick catalog, shared art, previews and confirmation
         math/, game/                 curriculum and run rules
-        game/RankCatalog.kt          earned levels, grade titles and ranked approach duration
+        game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
         cockpit/, learning/          flight simulation, art, input and teaching

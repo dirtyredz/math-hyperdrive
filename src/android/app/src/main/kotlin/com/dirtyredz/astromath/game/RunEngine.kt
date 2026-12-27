@@ -6,7 +6,7 @@ enum class Attempt { FIRST, RETRY, REVEAL, CORRECTED }
 
 class RunEngine(private val questions: List<RankedProblem>) {
     companion object {
-        const val QUESTION_COUNT = 6
+        const val QUESTION_COUNT = RankCatalog.QUESTIONS_PER_PATROL
         const val HIT_POINTS = 10
         const val MAX_SCORE = QUESTION_COUNT * HIT_POINTS
     }
