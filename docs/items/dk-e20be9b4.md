@@ -2,8 +2,8 @@
 id: dk-e20be9b4
 type: task
 created: 2026-12-26
-status: todo
-since: 2026-12-26
+status: wip
+since: 2026-12-27
 area:
 priority: P3
 rank: zzt
