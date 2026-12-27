@@ -200,3 +200,8 @@ Added 2026-12-27 after the first sign-off; replaces the earlier "Validation: non
 - Metric: pass/fail per case, same before/after SHAs and setup as A.
 - Method: seed the before install's save with an older-rules (rules 1) historical best and receipt alongside real play, upgrade to the after APK and check the historical score still shows. On both builds: Fly, motion on and motion off, a wrong answer with its correction, and losing all three shields (restart, no receipt).
 - Target: every case behaves and displays the same on both builds; no crash.
+
+### A3. Old-rules best earned by play (added 2026-12-27, Skippy's ruling after sign-off round 3)
+- Metric: pass/fail.
+- Method: build the last pre-ranks release (rules 1) and the candidate with matching debug signers; on the pre-ranks build earn a historical best by playing patrols (no database edits); record it in the database and on screen; install the candidate over it and record again. Folkvangr emulator, `-gpu host`.
+- Target: the same best and receipts in the database and on screen before and after; no crash.
