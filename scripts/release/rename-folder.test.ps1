@@ -28,8 +28,10 @@ function Invoke-Rename([string[]]$Extra) {
   $ErrorActionPreference = 'Continue'
   Push-Location -LiteralPath $tmp
   try {
-    & $shell -NoProfile -ExecutionPolicy Bypass -File $script -ProjectsHome $projects -ClaudeHome $claude `
-      -LocalAppData (Join-Path $tmp 'local') -SkipRemote @Extra 2>&1 | ForEach-Object { $script:output += "$_`n" }
+    # The trailing comment puts the old path on this run's own command line: it must not block itself.
+    $call = "& '$script' -ProjectsHome '$projects' -ClaudeHome '$claude' -LocalAppData '$(Join-Path $tmp 'local')' " +
+      "-SkipRemote $Extra; exit `$LASTEXITCODE # $oldMain\"
+    & $shell -NoProfile -ExecutionPolicy Bypass -Command $call 2>&1 | ForEach-Object { $script:output += "$_`n" }
   } finally { Pop-Location }
   return $LASTEXITCODE
 }

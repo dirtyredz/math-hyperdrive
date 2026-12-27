@@ -120,12 +120,12 @@ function Get-DirtyBlockers([string]$Main) {
 function Get-ProcessBlockers {
   $all = @(Get-CimInstance Win32_Process)
   $mine = @{}
-  $id = $PID
+  $id = [int]$PID
   while ($id -and -not $mine.ContainsKey($id)) {
     $mine[$id] = $true
-    $id = ($all | Where-Object ProcessId -eq $id | Select-Object -First 1 -ExpandProperty ParentProcessId)
+    $id = [int]($all | Where-Object ProcessId -eq $id | Select-Object -First 1 -ExpandProperty ParentProcessId)
   }
-  $all | Where-Object { -not $mine.ContainsKey($_.ProcessId) -and $_.CommandLine -match $pathPattern } |
+  $all | Where-Object { -not $mine.ContainsKey([int]$_.ProcessId) -and $_.CommandLine -match $pathPattern } |
     ForEach-Object { "process $($_.ProcessId) $($_.Name) uses the old path" }
 }
 
