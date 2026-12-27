@@ -177,3 +177,21 @@ Written by the lead 2026-12-27. The trim pass did not run: the host refused file
 - New tests: **cut** to `PatrolControllerTest` plus the pause/background-edge completion case, and for storage the zero/tie and earlier-receipt retry cases; other listed cases are **cut** where existing tests already cover them.
 - Manual running-app continuity: **deferred** to the emulator validation run on Folkvangr before release; no owner step.
 - Docs (STRUCTURE.md, ARCHITECTURE.md): **kept**, short.
+
+## Validation
+
+Added 2026-12-27 after the first sign-off; replaces the earlier "Validation: none". Before SHA 3e07e27, after SHA f5c15be (or a later head with identical `src/`). Pass/fail repros, 1 run per SHA.
+
+### A. Patrol extractions keep installed behaviour (dk-e20be9b4, dk-fb179ae4)
+- Claim: installing the new build over the old keeps saved pilots, and play behaves the same.
+- Metric: pass/fail per check below.
+- Method: debug APKs of both SHAs from the same build machine. Emulator on Folkvangr with `-gpu host`, throwaway AVD. Install the before APK; make two pilots; finish patrols with one; buy a companion if the balance allows; record roster, selected pilot, rank, records, balance, equipment (screenshots and the app database via `run-as`). Install the after APK over it and record again. Then finish one patrol, force-stop, reopen offline; also pause, background, leave a patrol, replay and mute. Run the same play steps on the before APK for comparison.
+- Target: recorded state identical after upgrade; exactly one new receipt and its credit for the flying pilot; other pilot unchanged; no crash; pause/leave/replay/mute match the before build.
+- Baseline: measured by the validator in the same run.
+
+### B. Publisher leaves nothing behind (dk-f9d2924d)
+- Claim: a publish attempt, successful or failed, removes its work folder and uses one prior-APK slot.
+- Metric: count of leftover `.tmp/release-*` attempt folders and of prior-APK slots.
+- Method: drive `src/android/releases/publish.mjs` of each SHA with faked external commands and fake APK files (no network, no real publish, no signing secrets), one successful and one failed attempt.
+- Target: after = 0 leftover attempt folders and 1 prior slot in both attempts; before shows the leftover.
+- Baseline: measured by the validator in the same run.
