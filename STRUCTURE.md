@@ -33,6 +33,7 @@ src/android/      Gradle setup, catalog and wrapper
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
         cockpit/, learning/          flight simulation, art, input and teaching
+        cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
         cockpit/PresentedFrame.kt    when the frame holding a draw finished rendering
@@ -45,7 +46,8 @@ src/android/      Gradle setup, catalog and wrapper
         settings/SettingsScreen.kt   shared controls, version and manual update states
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
-        session/                     ranked launches, promotion results and session refresh
+        session/GameViewModel.kt     navigation, settings, audio lifetime, shop and save retries
+        session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v3 profiles, receipts and transactions
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
@@ -80,9 +82,9 @@ src/script-run/   Node script wrapper (copied template)
 
 ## Structural debt
 
-Last full review: 2026-12-26 (four lenses, P2 findings only; nothing blocking).
+Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking).
 
-- App view model and storage helper carry several jobs: dk-e20be9b4, dk-fb179ae4, dk-a00bd0e7 (shop).
+- Patrol storage in GameDatabase (dk-fb179ae4) and shop state in GameViewModel (dk-a00bd0e7).
 - Rank rules depend on the run engine: dk-174c4184. Package grouping: dk-2e02ee49, dk-2dde3ea1.
 - Tooling and docs tidy-ups: dk-57c7363a, dk-7589b17e.
 

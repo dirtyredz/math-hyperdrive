@@ -3,7 +3,7 @@
 ## Offline Android client
 
 - MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, flight, pause, save and results.
-  The resumed lifecycle gates input, elapsed time and synthesized AudioTrack cues.
+  It owns GameAudio and enables playback only while foreground and unmuted.
   Settings and Pause share the device Sound and Motion preferences.
 - Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
@@ -18,6 +18,11 @@
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
+- Play, Fly and replay each create a PatrolController with a frozen launch and a private CockpitEngine.
+  CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
+  resumed time, publishes frames and selects cues. A final tick at pause or background can
+  reach DONE and hand one RunCommit to GameViewModel before navigation changes. The view
+  model retries that same receipt and signals COMPLETE after installing the session and entering Results.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   The engine ends ARRIVAL two display refreshes early, so the AIM frame lands at 390 ms on screen.
   Settlement opens AIM with the launch rank’s 20–25 seconds of resumed time. Only AIM accepts a new press.

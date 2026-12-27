@@ -2,7 +2,7 @@
 id: dk-e20be9b4
 type: task
 created: 2026-12-26
-status: wip
+status: done
 since: 2026-12-27
 area:
 priority: P3
