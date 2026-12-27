@@ -119,9 +119,9 @@ class DashboardTest {
         val initial = pixels.copyOf()
         draw { flightView(engine, false, views.last(), 5) }
         assertFalse(initial.contentEquals(pixels))
-        // Native SDK 35 AIM frames captured before caching the Aurora draw path.
-        assertEquals(-185515632, initial.contentHashCode())
-        assertEquals(-2054381529, pixels.contentHashCode())
+        // Native SDK 35 AIM frames. Re-recorded for dk-79007520: Motion ON now opens with far rocks.
+        assertEquals(957854757, initial.contentHashCode())
+        assertEquals(1465766708, pixels.contentHashCode())
         draw { flightView(engine, false, views.first(), 5) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())

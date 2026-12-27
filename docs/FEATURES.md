@@ -21,6 +21,7 @@
   The right tower shows score above the earned level (1–52). The windscreen
   shows the question number and remaining active time in tenths of a second.
   Tap one of three numbered asteroids within 20–25 active seconds from settlement, depending on rank.
+  They start far off and keep closing in for that whole time; Motion OFF holds them still.
   A correct shot splits one rock and its fragments destroy both others.
   Each first-try hit earns 10 points, up to 60. Fly past a planet between questions
   as the next three asteroids rush into range.
