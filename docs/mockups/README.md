@@ -2,7 +2,7 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
-## Moon Hop · S2b proposal
+## Moon Hop · S2b approved screens
 
 [Read the plan](../plans/math-hyperdrive-moon-hop.md) and [open the phone storyboard](moon/overview.html)
 or [download the sheet](moon/overview.png). Select any state for scalable artwork.

@@ -231,6 +231,8 @@ Recommend an automatically followed, visibly marked escape route during warnings
 
 ### S2b — Moon Hop — essential
 
+The [approved Moon Hop plan](math-hyperdrive-moon-hop.md#chosen-scope) supersedes the paired equation platforms below.
+
 **Mockup sheets:** enabled lunar airlock, moon surface, target and remaining count, branching equation platforms, low-gravity jump, safe bounce, collected cell, worked correction, reduced motion and results.
 
 Implement three short target groups with two matching landings each. The player selects reachable equation platforms that equal the target. Generate a solvable sequence before launch, with an unambiguous correct choice at each decision and valid decoys. A wrong landing bounces back safely and teaches. Platforms wait indefinitely. Each successful match collects one cell.
@@ -240,6 +242,8 @@ Route through `StationCatalog`, `MathApp`, `GameSession` and existing completion
 **Exit:** Complete the moon mission on both physical portrait devices. Confirm that route selection and low-gravity movement feel distinct from flight and catching.
 
 ### S2c — Reactor Repair — essential
+
+Idea to consider when planning Reactor Repair (Skippy, 2026-12-27): a number-recycler style, building the equation by moving numbers and operators.
 
 **Mockup sheets:** enabled reactor, incomplete circuit, scrolling number/operator columns, active equation, undo/reset, submission, false equation, teaching, completed circuit, informational clock and results.
 

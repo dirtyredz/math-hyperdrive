@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-27 - Moon Hop
+
+The owner [approved one overhead problem](plans/math-hyperdrive-moon-hop.md#chosen-scope)
+and three numbered rocks. Six separate forks preserve ranked review order and keep
+two-line functions readable. Dragging chooses a destination with no time limit.
+Motion OFF separates selection from confirmation. Each resolution fills one cell.
+Only first tries score. Moon Hop shares rank and shop credit and keeps its own grade best.
+
 ## 2026-12-27 - Planet Catch
 
 The owner approved the [numbered planets and rules A–C](plans/math-hyperdrive-planet-catch.md#chosen-scope).

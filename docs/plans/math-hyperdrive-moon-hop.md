@@ -16,15 +16,19 @@ from Planet Catch, including gradual review through Grade 12. Asteroid timing ap
 
 ## Chosen scope
 
-**Proposed for owner review.** Open the [phone storyboard](../mockups/moon/overview.png)
+**Owner approval** “Approve screens + one question overhead (recommended)”, Mailbox 2026-12-27,
+operation c85fe1a9-df7f-4108-8caf-0731d338069a. This supersedes the paired equation
+platforms in S2b. Implementation and installed checks are tracked in dk-fd4c0f5c.
+
+Open the [phone storyboard](../mockups/moon/overview.png)
 and compare [board](../mockups/moon/board-play.png) and [compact](../mockups/moon/compact-play.png).
 Enter through the lunar airlock beside the cargo hatch. Take the active pilot, suit and
 sidekick outside for six low-gravity hops. Keep Play and Switch → Fly on Sum Patrol.
 Leave the rank meter, Shop, Locker and Device bests in place. Play offline at any rank.
 
-### Open calls
+### Approved play
 
-| Owner call | Recommendation | Reason |
+| Question | Decision | Reason |
 |---|---|---|
 | What goes on the rocks? | Put one ranked problem overhead and three possible answers on the rocks at every level. | One readable problem per jump keeps the same workload through Grade 12. |
 | How many targets? | Six successive questions. Collect one cell per resolved question. | The ranked slots can have six different answers. Forcing three pairs would change the mix. |
@@ -108,6 +112,9 @@ once on resume. Back to hub before completion discards the round.
 
 ## Validation
 
-None for this planning package. For the future S2b exit, play the same route on a phone
-and mounted portrait board. Miss deliberately, recover, collect six cells and return to
-the hub. Compare the jump gesture with firing and sliding. Repeat with Motion OFF.
+- Claim: Moon Hop is completable offline and credits the same ranked progress and shop points as the other stations.
+- Metric: cells, attempts, saved rounds, shop balance, station bests and rank after each exit.
+- Method: agent-driven on Folkvangr (-gpu host) with the installed candidate APK, a new pilot and no seeded saves or database edits. Aim, cancel and change rocks. Miss once and recover. Miss twice and Continue. Change Motion mid-hop. Leave one unfinished round from Pause. Finish a round in Motion OFF. Pause on a sixth success and background on a sixth reveal, then return to the hub. Restart offline and mix Moon Hop, Planet Catch and Sum Patrol to 36 saved questions. Replay after promotion.
+- Runs: one sequence per candidate SHA.
+- Target: six cells per completed route, no attempt from cancellation or Continue, 10 points per first hit only. No early-exit credit. Each resolved sixth saves once, adding six questions and shop points equal to score. Moon best stays separate from Device bests. Cadet II at exactly 36 questions and replay at level 2. Progress survives restart.
+- Baseline: v0.1.14 has no Moon Hop. Physical phone and mounted portrait play remain separate family checks.

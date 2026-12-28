@@ -1,6 +1,6 @@
 # Features
 
-## Local pilots and earned play (Android and emulator checks passed, physical-device play outstanding)
+## Local pilots and earned play (Moon Hop Android and installed checks pending)
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
@@ -10,13 +10,18 @@
   First catches earn 10 points each. A wrong catch shows the working and offers a retry.
   A second wrong catch highlights the answer. Finish six to save and see your Catch
   best for that grade. Play again opens the same game at the earned rank.
+- Tap the lunar airlock for **Moon Hop**. Drag from the boots and release to jump to
+  the highlighted answer. Return to the boots to cancel. With Motion OFF, tap a rock
+  and confirm with **Hop**. A miss bounces you back for a worked example and retry.
+  After two misses, **Continue** takes you to the right rock. Collect six cells.
+  Each first try earns 10 points. Results shows your Moon Hop best for that grade.
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   customize appearance. Matching nicknames are allowed.
   In the locker, open **Settings & updates** to change Sound and Motion for all pilots,
   see the installed version and code, or check for a newer signed release. Tap Install
   to download it. If prompted, open Android settings, allow installs from this app,
   return and confirm the update. A failed download offers Retry.
-- All pilots start at Cadet I in Kindergarten. Six saved rounds across either game (36 questions)
+- All pilots start at Cadet I in Kindergarten. Six saved rounds across all three games (36 questions)
   earn a rank regardless of score. Four ranks span each grade through Grade 12.
   Review questions appear first and fourth. The other slots gradually introduce
   new material, including rates, equations, functions and logarithms.
@@ -50,7 +55,7 @@
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
-- Each saved Sum Patrol or Planet Catch score earns the same number of shop points. Open **Shop**
+- Each saved Sum Patrol, Planet Catch or Moon Hop score earns the same number of shop points. Open **Shop**
   beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
   and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
   Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.
@@ -59,6 +64,6 @@
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 
-Moon Hop, Reactor Repair, Comet Rush, board mode and connected features are planned.
+Reactor Repair, Comet Rush, board mode and connected features are planned.
 
 _Living doc - refresh with /project-docs when it drifts._
