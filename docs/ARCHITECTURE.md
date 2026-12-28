@@ -45,7 +45,9 @@
   not reject them. The store queue below keeps an older pending flight from landing after
   a newer one. GameViewModel updates only the active session's bonus total and shows it
   on the saved bonus result.
-- The engine room opens ReactorController (0.1.16).
+- The engine room opens ReactorController (0.1.22).
+  ReactorCountdown spends resumed editing time. ReactorChamber overlays repaired parts
+  and clock-driven effects. Expiry locks input for 1.5 resumed seconds before RunEngine.restart.
   EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
   solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
   ReactorLayout shares chip bounds between drawing and input. Short screens with room above the

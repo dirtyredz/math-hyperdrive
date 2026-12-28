@@ -30,6 +30,8 @@
 - **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
   transaction, and a new screen can load before the write lands -> never close the app's store,
   and send every load and write through GameViewModel's `stored` so they run in request order.
+- Reactor ticks before input, so expiry wins a tie with Submit.
+  Explosion is never done. Only six repairs can settle a ranked receipt.
 - A second miss resolves the question before Continue. Catch, Moon and Reactor must settle
   the sixth answer on pause or background, including a landing at the pause timestamp.
   Reactor must check the entire row. A correct total with a wrong sign is a miss.

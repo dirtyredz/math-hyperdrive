@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-﻿import { mkdirSync, writeFileSync, unlinkSync } from "node:fs";
+import { mkdirSync, writeFileSync, unlinkSync } from "node:fs";
 import { capture } from "../capture.mjs";
 import { defs } from "../gallery/art.mjs";
 import { materials } from "./metal.mjs";

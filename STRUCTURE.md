@@ -18,6 +18,7 @@ docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
+docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
@@ -25,6 +26,7 @@ src/android/      Gradle setup, catalog and wrapper
     publish-work.mjs  temporary publish workspace and prior release verification
   app/            application build, version and Node packaging tests
     src/main/     manifest and resources
+      res/drawable-nodpi/          transparent reactor backings, machinery and effects
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
         board/BoardSession.kt, BoardChrome.kt  idle deadline and reserved Family HQ footer
@@ -47,7 +49,9 @@ src/android/      Gradle setup, catalog and wrapper
         moon/MoonScene.kt, MoonArt.kt  lunar surface, pilot, rocks and feedback
         reactor/EquationPuzzle.kt, ReactorEngine.kt  chip constraints, drafts, attempts and settlement
         reactor/ReactorController.kt, ReactorScreen.kt  session clock, taps and pause
-        reactor/ReactorLayout.kt, ReactorArt.kt  shared targets, sockets, coils and feedback
+        reactor/ReactorCountdown.kt  round balance, danger thresholds and meter
+        reactor/ReactorLayout.kt, ReactorArt.kt  shared targets, status and countdown
+        reactor/ReactorChamber.kt, ReactorDeck.kt  layered machinery, chips and feedback
         bonus/RingCourse.kt, RushEngine.kt   grade-band triples, steering and crossings
         bonus/RushController.kt              bonus receipt, pause and completion
         bonus/RushScreen.kt, RushArt.kt, RushLayout.kt  rail, tunnel, teaching and bonus results
@@ -105,7 +109,7 @@ src/script-run/   Node script wrapper (copied template)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
-- Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), implemented, installed validation passed
+- Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), [meltdown redesign](docs/plans/2026-12-28-reactor-meltdown.md) in 0.1.22, installed check pending
 - Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
