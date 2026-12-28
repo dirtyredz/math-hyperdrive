@@ -14,7 +14,7 @@ import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.shop.sidekick
 
 @Composable
-internal fun CatchResults(vm: GameViewModel) {
+internal fun StationResults(vm: GameViewModel) {
     val result = vm.result
     val player = result.before
     val earned = result.after

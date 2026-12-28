@@ -58,7 +58,10 @@ fun MathApp() {
                 Screen.CUSTOMIZE -> Customize(vm)
                 Screen.PAUSE -> {
                     val game = vm.game
-                    if (game is CatchController) CatchPause(game, vm) else Pause(vm)
+                    if (game is CatchController) {
+                        CatchScreen(game, vm, paused = true)
+                        StationPause("Planet Catch", vm)
+                    } else Pause(vm)
                 }
                 else -> Pending(vm)
             }

@@ -3,6 +3,7 @@ package com.dirtyredz.astromath.catching
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.session.StationEngine
 import kotlin.math.abs
 
 internal class CatchField(val height: Float) {
@@ -20,7 +21,7 @@ internal class CatchField(val height: Float) {
     }
 }
 
-internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
+internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : StationEngine {
     companion object {
         const val TURN = 7200L
         const val RETURN = 900L
@@ -33,9 +34,9 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
         private set
     var selected: Int? = null
         private set
-    var outcome: Attempt? = null
+    override var outcome: Attempt? = null
         private set
-    var done = false
+    override var done = false
         private set
     private var elapsed = 0L
     private var held = 0L
@@ -56,7 +57,7 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
     fun returning(lane: Int) = phase(lane) < RETURN
     fun progress(lane: Int) = (phase(lane) - RETURN).coerceAtLeast(0L).toFloat() / (TURN - RETURN)
 
-    fun tick(ms: Long) {
+    override fun tick(ms: Long) {
         if (done || ms <= 0) return
         if (solved) {
             held += ms
@@ -93,7 +94,7 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
         release()
     }
 
-    fun motionOff(value: Boolean) {
+    override fun motionOff(value: Boolean) {
         if (still == value) return
         still = value
         if (dropping) resetDrop()
@@ -124,7 +125,8 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
     }
 
     // Leaving must not wait for the last catch display or Continue to make the round saveable.
-    fun settle() {
+    override fun settle() {
+        release()
         val last = run.index == RankCatalog.QUESTIONS_PER_PATROL - 1
         if (!done && last && (solved || outcome == Attempt.REVEAL)) advance()
     }

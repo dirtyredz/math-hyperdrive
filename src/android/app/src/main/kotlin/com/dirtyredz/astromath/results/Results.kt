@@ -16,7 +16,7 @@ import com.dirtyredz.astromath.session.displayBest
 fun Results(vm: GameViewModel) {
     val result = vm.result
     if (result.receipt.launch.station == Station.CATCH) {
-        CatchResults(vm)
+        StationResults(vm)
         return
     }
     val player = result.before
