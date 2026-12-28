@@ -2,6 +2,15 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
+## Comet Rush · S2d proposal
+
+[Read the plan](../plans/math-hyperdrive-comet-rush.md) and [open the storyboard](rush/overview.html)
+or [download the sheet](rush/overview.png). Compare [phone](rush/phone-play.html),
+[compact](rush/compact-play.html) and [board](rush/board-play.html) steering.
+[Level 52](rush/phone-high.html) shows the exponent rule.
+
+Run `node docs/mockups/rush/export.mjs` from the repo root to regenerate the drawings and PNGs.
+
 ## Reactor Repair · S2c proposal
 
 [Read the plan](../plans/math-hyperdrive-reactor-repair.md) and [open the phone storyboard](reactor/overview.html)
