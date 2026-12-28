@@ -14,6 +14,7 @@ interface PlayerStore : AutoCloseable {
     fun load(): PlayerSession?
     fun select(id: String): PlayerSession?
     fun save(player: Player): PlayerSession?
+    fun saveBonus(receipt: BonusReceipt): Long?
     fun complete(run: RunCommit): CommittedRun?
     fun updateShop(pilot: String, item: Sidekick, action: ShopAction): PlayerSession?
 }
@@ -30,7 +31,7 @@ internal fun readSettings(saved: Map<String, *>) = DeviceSettings(
     reduced = saved["reduced"] == true,
 )
 
-class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", null, 3), PlayerStore {
+class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", null, 4), PlayerStore {
     private val prefs = context.getSharedPreferences("cadet", Context.MODE_PRIVATE)
 
     override fun settings() = readSettings(prefs.all)
@@ -44,6 +45,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
     override fun onCreate(db: SQLiteDatabase) {
         createProfiles(db)
         db.createShop()
+        db.createBonus()
     }
 
     private fun createProfiles(db: SQLiteDatabase): Player {
@@ -67,7 +69,7 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion in 1..2 && newVersion == 3)
+        check(oldVersion in 1..3 && newVersion == 4)
         if (oldVersion == 1) {
             db.execSQL("ALTER TABLE best RENAME TO old_best")
             val guest = createProfiles(db)
@@ -75,7 +77,8 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
                 arrayOf<Any>(guest.id, "sum-patrol", "six", 1))
             db.execSQL("DROP TABLE old_best")
         }
-        db.createShop()
+        if (oldVersion < 3) db.createShop()
+        db.createBonus()
     }
 
     private inline fun <T> transaction(block: SQLiteDatabase.() -> T): T? = try {
@@ -131,13 +134,15 @@ class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", nu
             // A loaded pilot can still fly when only the leaderboard is unavailable.
             PatrolRecords(emptyMap(), emptyList())
         }
-        return PlayerSession(active, pilots, records.scores, records.history, shop)
+        return PlayerSession(active, pilots, records.scores, records.history, shop, stars(selected))
     }
 
     override fun updateShop(pilot: String, item: Sidekick, action: ShopAction) = transaction {
         applyShopAction(pilot, item, action)
         session()
     }
+
+    override fun saveBonus(receipt: BonusReceipt) = transaction { bank(receipt) }
 
     override fun complete(run: RunCommit) = transaction {
         val result = savePatrol(run)

@@ -73,7 +73,7 @@ class GameDatabaseTest {
             assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
             assertEquals(5, guest.historicalGrade)
             assertEquals("Cadet I", guest.rank.title)
-            assertEquals(3, db.readableDatabase.version)
+            assertEquals(4, db.readableDatabase.version)
             val history = listOf(0, 72, 48, 30, 50, 60).mapIndexed { grade, points ->
                 HistoricalBest(guest.id, grade, points)
             }
@@ -88,12 +88,50 @@ class GameDatabaseTest {
         }
     }
 
+    @Test fun upgradeFrom016KeepsRankedDataAndCompactsOnlyBonusReceipts() {
+        val before = GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            val session = db.complete(RunCommit(PatrolLaunch(guest), 40))!!.session
+            db.writableDatabase.apply {
+                execSQL("DROP TABLE bonus")
+                version = 3
+            }
+            session
+        }
+        val first = BonusReceipt(before.active.id, 0)
+        GameDatabase(context).use { db ->
+            assertEquals(before, db.load())
+            assertEquals(4, db.readableDatabase.version)
+            assertEquals(8L, db.saveBonus(first))
+        }
+        GameDatabase(context).use { db ->
+            assertEquals(8L, db.saveBonus(first))
+            assertEquals(before.copy(bonusStars = 8), db.load())
+            val other = db.save(Player("Rio", Picture.MOON))!!
+            assertEquals(0L, other.bonusStars)
+            assertNull(db.saveBonus(first.copy(pilot = other.active.id)))
+            assertEquals(8L, db.saveBonus(BonusReceipt(other.active.id, 0)))
+            assertEquals(8L, db.select(before.active.id)!!.bonusStars)
+            assertEquals(16L, db.saveBonus(BonusReceipt(before.active.id, 8)))
+            assertNull(db.saveBonus(first))
+        }
+        GameDatabase(context).use { db ->
+            val after = db.load()!!
+            assertEquals(before.copy(pilots = after.pilots, bonusStars = 16), after)
+            assertEquals(2, db.readableDatabase.countRows("bonus"))
+            assertEquals(1, db.readableDatabase.countRows("receipt"))
+            assertEquals(1, db.readableDatabase.countRows("best"))
+            assertEquals(8L, db.select(after.pilots.single { it.id != first.pilot }.id)!!.bonusStars)
+        }
+    }
+
     @Test fun populatedV2KeepsHistoricalGradesAndReceiptsAcrossRankedPlay() {
         legacyPreferences()
         GameDatabase(context).use { db ->
             val sql = db.writableDatabase
             sql.execSQL("DROP TABLE equipment")
             sql.execSQL("DROP TABLE purchase")
+            sql.execSQL("DROP TABLE bonus")
             sql.version = 2
             sql.execSQL("INSERT INTO pilot VALUES('moon','Guest','MOON',3,1,2,3,4)")
             sql.execSQL("UPDATE selection SET pilot='moon'")
@@ -102,7 +140,7 @@ class GameDatabaseTest {
         }
         GameDatabase(context).use { db ->
             val loaded = db.load()!!
-            assertEquals(3, db.readableDatabase.version)
+            assertEquals(4, db.readableDatabase.version)
             assertEquals(listOf(5, 3), loaded.pilots.map { it.historicalGrade })
             assertTrue(loaded.pilots.all { it.completedQuestions == 0 && it.rank.title == "Cadet I" })
             assertEquals(Player("Guest", Picture.MOON, Cadet(1, 2, 3, 4), "moon", historicalGrade = 3), loaded.active)
