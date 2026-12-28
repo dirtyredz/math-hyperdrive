@@ -1,6 +1,6 @@
 # Features
 
-## Local pilots and earned play awaiting Android and device validation
+## Local pilots and earned play (Android and emulator checks passed, physical-device play outstanding)
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
