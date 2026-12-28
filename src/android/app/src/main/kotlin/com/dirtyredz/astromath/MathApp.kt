@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dirtyredz.astromath.board.BoardChrome
 import com.dirtyredz.astromath.bonus.*
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.catching.*
@@ -30,15 +31,27 @@ import com.dirtyredz.astromath.shop.*
 import com.dirtyredz.astromath.settings.SettingsScreen
 
 @Composable
-fun MathApp() {
+fun MathApp(exitBoard: (() -> Unit)?, onTextInput: () -> Unit) {
     val app = LocalContext.current.applicationContext as MathApplication
     val vm = viewModel<GameViewModel> { GameViewModel(app.store) }
     LifecycleResumeEffect(vm) {
         vm.visibility(true)
         onPauseOrDispose { vm.visibility(false) }
     }
-    BackHandler(vm.screen != Screen.HUB, onBack = vm::back)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(INK)).safeDrawingPadding(),
+    BackHandler(exitBoard != null || vm.screen != Screen.HUB, onBack = exitBoard ?: vm::back)
+    val root = Modifier.fillMaxSize().background(Color(INK)).safeDrawingPadding()
+    if (exitBoard == null) {
+        Routes(root, vm, false, onTextInput)
+    } else {
+        BoardChrome(root, exitBoard) {
+            Routes(Modifier.fillMaxSize(), vm, true, onTextInput)
+        }
+    }
+}
+
+@Composable
+private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTextInput: () -> Unit) {
+    BoxWithConstraints(modifier,
         contentAlignment = Alignment.Center) {
         val editing = vm.screen == Screen.ADD || vm.screen == Screen.EDIT
         val width = minOf(maxWidth, maxHeight * if (editing) 1f else .5625f)
@@ -48,7 +61,7 @@ fun MathApp() {
                 Screen.HUB -> ShipHub(vm)
                 Screen.SHOP -> ShopScreen(vm)
                 Screen.LOCKER -> Locker(vm)
-                Screen.SETTINGS -> SettingsScreen(vm)
+                Screen.SETTINGS -> SettingsScreen(vm, board)
                 Screen.FLIGHT -> when (val game = vm.game) {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
                     is CatchController -> CatchScreen(game, vm)
@@ -59,7 +72,7 @@ fun MathApp() {
                 }
                 Screen.RESULTS -> if (vm.game is RushController) RushResults(vm) else Results(vm)
                 Screen.PILOTS, Screen.BESTS -> PlayerPicker(vm, vm.screen == Screen.BESTS)
-                Screen.ADD, Screen.EDIT -> PlayerEditor(vm)
+                Screen.ADD, Screen.EDIT -> PlayerEditor(vm, board, onTextInput)
                 Screen.CUSTOMIZE -> Customize(vm)
                 Screen.PAUSE -> {
                     when (val game = vm.game) {

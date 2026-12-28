@@ -44,7 +44,38 @@ private enum class Update(val button: String?) {
 }
 
 @Composable
-fun SettingsScreen(vm: GameViewModel) {
+fun SettingsScreen(vm: GameViewModel, board: Boolean) {
+    PilotSheet("Settings", "Settings for everyone on this device") { y ->
+        Illustration(place(0f, y + 76, 412f, 192f), 192f) {
+            panel(0f, 190f)
+            label("For everyone on this device", 206f, 30f, 17f, SOFT, 316f)
+            path("M48 115H364", STEEL, 1f)
+        }
+        val density = LocalDensity.current
+        val controlScale = (maxWidth.value / 412f).coerceAtLeast(1f)
+        val controls = remember(density, controlScale) {
+            Density(density.density * controlScale, density.fontScale)
+        }
+        Column(place(42f, y + 129, 328f, 124f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.SpaceAround) {
+            CompositionLocalProvider(LocalDensity provides controls) {
+                CadetSwitches(vm.settings, vm::configure)
+            }
+        }
+        val installed = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+        if (board) {
+            Illustration(place(0f, y + 288, 412f, 64f).semantics { contentDescription = installed }, 64f) {
+                label(installed, 206f, 32f, 18f, MINT, 330f)
+            }
+        } else {
+            PhoneUpdates(vm, y + 288, installed)
+        }
+        PilotButton(y + 542, "Back to locker", action = vm::back)
+    }
+}
+
+@Composable
+private fun BoxWithConstraintsScope.PhoneUpdates(vm: GameViewModel, y: Float, installed: String) {
     val context = LocalContext.current.applicationContext
     val updater = remember(context) { ReleaseUpdater(context) }
     val installer = remember(context) { UpdateInstaller(context) }
@@ -96,43 +127,25 @@ fun SettingsScreen(vm: GameViewModel) {
         }
     }
 
-    PilotSheet("Settings", "Settings for everyone on this device") { y ->
-        Illustration(place(0f, y + 76, 412f, 192f), 192f) {
-            panel(0f, 190f)
-            label("For everyone on this device", 206f, 30f, 17f, SOFT, 316f)
-            path("M48 115H364", STEEL, 1f)
-        }
-        val density = LocalDensity.current
-        val controlScale = (maxWidth.value / 412f).coerceAtLeast(1f)
-        val controls = remember(density, controlScale) {
-            Density(density.density * controlScale, density.fontScale)
-        }
-        Column(place(42f, y + 129, 328f, 124f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.SpaceAround) {
-            CompositionLocalProvider(LocalDensity provides controls) {
-                CadetSwitches(vm.settings, vm::configure)
+    UpdatePanel(y, installed, state, tag.removePrefix("v")) {
+        if (!vm.foreground || vm.screen != Screen.SETTINGS) return@UpdatePanel
+        when (state) {
+            Update.IDLE, Update.CURRENT, Update.UNAVAILABLE, Update.CHECK_FAILED -> state = Update.CHECKING
+            Update.AVAILABLE, Update.DOWNLOAD_FAILED, Update.INSTALL_FAILED -> state = Update.DOWNLOADING
+            Update.PERMISSION -> try {
+                installer.openPermissionSettings()
+            } catch (_: Exception) {
+                state = Update.INSTALL_FAILED
             }
+            else -> Unit
         }
-        UpdatePanel(y + 288, state, tag.removePrefix("v")) {
-            if (!vm.foreground || vm.screen != Screen.SETTINGS) return@UpdatePanel
-            when (state) {
-                Update.IDLE, Update.CURRENT, Update.UNAVAILABLE, Update.CHECK_FAILED -> state = Update.CHECKING
-                Update.AVAILABLE, Update.DOWNLOAD_FAILED, Update.INSTALL_FAILED -> state = Update.DOWNLOADING
-                Update.PERMISSION -> try {
-                    installer.openPermissionSettings()
-                } catch (_: Exception) {
-                    state = Update.INSTALL_FAILED
-                }
-                else -> Unit
-            }
-        }
-        PilotButton(y + 542, "Back to locker", action = vm::back)
     }
 }
 
 @Composable
-private fun BoxWithConstraintsScope.UpdatePanel(y: Float, state: Update, version: String, action: () -> Unit) {
-    val installed = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+private fun BoxWithConstraintsScope.UpdatePanel(
+    y: Float, installed: String, state: Update, version: String, action: () -> Unit
+) {
     val message = state.message(version)
     val failed = state == Update.CHECK_FAILED || state == Update.DOWNLOAD_FAILED || state == Update.INSTALL_FAILED
     val accent = when {

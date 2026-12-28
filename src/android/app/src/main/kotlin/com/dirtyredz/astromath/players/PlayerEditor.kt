@@ -26,14 +26,14 @@ import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
 
 @Composable
-fun PlayerEditor(vm: GameViewModel) {
+fun PlayerEditor(vm: GameViewModel, board: Boolean, onTextInput: () -> Unit) {
     val edit = vm.screen == Screen.EDIT
     val existing = if (edit) vm.player else null
     var name by rememberSaveable { mutableStateOf(existing?.nickname.orEmpty()) }
     var picture by rememberSaveable { mutableStateOf(existing?.picture ?: Picture.BOLT) }
     var picking by rememberSaveable { mutableStateOf(false) }
     if (picking) {
-        BackHandler { picking = false }
+        BackHandler(enabled = !board) { picking = false }
         PicturePicker(picture, { picking = false }) {
             picture = it
             picking = false
@@ -64,7 +64,10 @@ fun PlayerEditor(vm: GameViewModel) {
                 val font = with(LocalDensity.current) { (unit * 27).toSp() }
                 BasicTextField(
                     value = name,
-                    onValueChange = { if (it.codePointCount(0, it.length) <= 16) name = it },
+                    onValueChange = {
+                        onTextInput()
+                        if (it.codePointCount(0, it.length) <= 16) name = it
+                    },
                     modifier = place(24f, y + 271, 364f, 66f).focusRequester(focus)
                         .background(Color(INK), shape).border(3.dp, Color(MINT), shape)
                         .padding(horizontal = unit * 20).semantics { contentDescription = "Nickname" },
