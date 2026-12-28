@@ -67,27 +67,21 @@ fun ShipHub(vm: GameViewModel) {
             }
         }
         SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
-        Illustration(place(19f, hatchTop, 181f, hatchHeight).semantics {
+        StationButton(place(19f, hatchTop, 181f, hatchHeight).semantics {
             contentDescription = "Cargo hatch, Planet Catch"
-        }.clickable(role = Role.Button, onClick = vm::startCatch), 102f, 181f) {
-            box(1f, 1f, 179f, 100f, 18f, GLASS, STEEL, 3f, INK)
-            path("M69 42V19L81 8H99L111 19V42Z", INK)
-            path("M69 42V19L81 8H99L111 19V42Z", MINT, 2f)
-            path("M79 20h22M79 28h22M79 36h22", MINT, 3f)
-            label("CARGO HATCH", 90f, 57f, 13f, SOFT)
-            label("Planet Catch ›", 90f, 81f, 19f)
+        }.clickable(role = Role.Button, onClick = vm::startCatch), hatchHeight, "CARGO HATCH", "Planet Catch ›") {
+            path("M-21 17V-6L-9 -17H9L21 -6V17Z", INK)
+            path("M-21 17V-6L-9 -17H9L21 -6V17Z", MINT, 2f)
+            path("M-11 -5h22M-11 3h22M-11 11h22", MINT, 3f)
         }
-        Illustration(place(212f, hatchTop, 181f, hatchHeight).semantics {
+        StationButton(place(212f, hatchTop, 181f, hatchHeight).semantics {
             contentDescription = "Lunar airlock, Moon Hop"
-        }.clickable(role = Role.Button, onClick = vm::startMoon), 102f, 181f) {
-            box(1f, 1f, 179f, 100f, 18f, GLASS, STEEL, 3f, INK)
-            dot(90f, 25f, 19f, ICE)
-            dot(90f, 25f, 19f, INK, 3f)
-            dot(83f, 21f, 5f, STEEL)
-            dot(96f, 32f, 6f, STEEL)
-            dot(99f, 16f, 3f, STEEL)
-            label("LUNAR AIRLOCK", 90f, 57f, 13f, SOFT)
-            label("Moon Hop ›", 90f, 81f, 19f)
+        }.clickable(role = Role.Button, onClick = vm::startMoon), hatchHeight, "LUNAR AIRLOCK", "Moon Hop ›") {
+            dot(0f, 0f, 19f, ICE)
+            dot(0f, 0f, 19f, INK, 3f)
+            dot(-7f, -4f, 5f, STEEL)
+            dot(6f, 7f, 6f, STEEL)
+            dot(9f, -9f, 3f, STEEL)
         }
         Illustration(place(19f, repairTop, 181f, repairHeight).semantics {
             contentDescription = "Engine room, Reactor Repair"
@@ -111,5 +105,25 @@ fun ShipHub(vm: GameViewModel) {
         }
         PilotButton(controls + 322, "Locker", 24f, 176f) { vm.navigate(Screen.LOCKER) }
         PilotButton(controls + 322, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
+    }
+}
+
+@Composable
+private fun StationButton(
+    modifier: Modifier, height: Float, caption: String, title: String, icon: Art.() -> Unit,
+) {
+    Illustration(modifier, height, 181f) {
+        box(1f, 1f, 179f, height - 2f, 18f, GLASS, STEEL, 3f, INK)
+        if (height < 92f) {
+            val center = height / 2
+            group(26f, center, 36f / 44f, body = icon)
+            label(caption, 111f, center - 11f, 13f, SOFT, 124f)
+            label(title, 111f, center + 9f, 19f, ICE, 124f)
+        } else {
+            val scale = height / 102f
+            group(90f, 25f * scale, scale, body = icon)
+            label(caption, 90f, 57f * scale, 13f, SOFT)
+            label(title, 90f, 81f * scale, 19f)
+        }
     }
 }

@@ -16,6 +16,8 @@
   for retries so questions and choices stay fixed.
 - ShipHub draws the equipped sidekick, stars and a drifting rock on a separate layer. TempoMotion advances
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
+  The two upper station canvases use the available button height. Below 92 design units
+  their icons sit beside the text so the canvas can scale uniformly.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
 - GameViewModel starts the ranked station frozen in PatrolLaunch on replay, using the
@@ -32,7 +34,8 @@
   Motion OFF settles a locked choice on resume. Pause and background advance to the event
   timestamp and settle the eighth match before changing screens. RushScreen shares
   RushLayout with RushArt and uses StationPause. RushController exposes the selected lane
-  as Compose state so accessibility follows steering even with Motion OFF. Replay generates a fresh course.
+  as Compose state so accessibility follows steering even with Motion OFF. The rail groups
+  three tabs with local coordinates and keeps Fly through separate. Replay generates a fresh course.
 - BonusStore keeps the latest flight ID and cumulative stars in one row per pilot.
   The transaction adds eight to the stored total; the caller passes no total. Banking
   the latest flight again adds nothing. Earlier flight IDs are not kept, so storage does

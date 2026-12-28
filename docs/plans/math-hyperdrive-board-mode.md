@@ -219,3 +219,11 @@ Physical acceptance remains pending until this check passes. Emulator results ca
 ## Amendment 2026-12-28: dk-e90a06e5 in 0.1.18
 
 The release claims the hoop geometry fix and lane choice tracking the visible lane as checked. selected=true is out of scope (dk-3841015b).
+
+## 0.1.19 board regression checks
+
+At 160 dpi compare the 442 × 127 px top buttons on the 1007 × 1790 px hub with
+442 × 249 px buttons at the same hub width on a taller display. Check the compact
+icons beside the text and the tall icons above it. Both should retain round moons
+and proportional titles. Check that only the chosen Comet Rush lane reports selected
+and all three report unchecked. See the [validation targets](math-hyperdrive-0119-ui-fixes.md#validation).
