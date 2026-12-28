@@ -228,12 +228,13 @@ class GameViewModel(
         if (foreground) game.resume()
     }
 
+    // A finished round is written even if the activity closes while the write is still queued.
     private fun save() {
         screen = Screen.SAVING
         val rush = game as? RushController
         if (rush != null) {
             viewModelScope.launch {
-                val total = withContext(io) { store.saveBonus(rush.receipt) }
+                val total = withContext(NonCancellable + io) { store.saveBonus(rush.receipt) }
                 if (total == null) {
                     screen = Screen.FAILED
                 } else {
@@ -246,7 +247,7 @@ class GameViewModel(
         }
         val receipt = pending
         viewModelScope.launch {
-            val saved = withContext(io) { store.complete(receipt) }
+            val saved = withContext(NonCancellable + io) { store.complete(receipt) }
             if (saved == null) {
                 screen = Screen.FAILED
                 return@launch

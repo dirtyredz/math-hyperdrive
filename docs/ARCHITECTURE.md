@@ -120,6 +120,8 @@
   requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact
   retry returns the original result with the latest session. Pending saves live in memory.
+  A finished round's write, ranked or bonus, is not cancelled when the ViewModel clears.
+  A process death before the write completes still loses it.
 
 ## In-app updates
 
