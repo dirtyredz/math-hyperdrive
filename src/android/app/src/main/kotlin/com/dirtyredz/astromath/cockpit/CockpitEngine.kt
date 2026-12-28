@@ -162,6 +162,17 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
 
     private fun advance() = enter(if (run.advance()) Phase.DONE else Phase.AIM)
 
+    // Leaving must not wait for the last hit display or Continue to make the patrol saveable.
+    // A miss that will take the last shield restarts the patrol instead.
+    fun settle() {
+        val resolved = when (phase) {
+            Phase.HIT, Phase.CORRECTED, Phase.REVEAL -> true
+            Phase.MISS -> !run.canRetry && shield > 1
+            else -> false
+        }
+        if (resolved && run.next == null) advance()
+    }
+
     fun proceed(reduced: Boolean) {
         if (last == null || !teaching) return
         if (phase == Phase.RETRY) enter(entry(reduced))

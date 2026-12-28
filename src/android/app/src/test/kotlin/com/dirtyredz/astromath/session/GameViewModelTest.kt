@@ -442,6 +442,9 @@ class GameViewModelTest {
         time += 25_000
         vm.flight.advanceFrame()
         assertEquals(1, vm.flight.shield)
+        // Pausing this miss must not save: it is about to take the last shield.
+        vm.pause()
+        vm.resume()
         finishRush(vm)
         assertEquals(Phase.GAME_OVER, vm.flight.phase)
         assertTrue(store.scores.isEmpty())
