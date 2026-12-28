@@ -18,11 +18,11 @@ function layer(name, art) {
   writeFileSync(
     id + ".html",
     `<!doctype html><style>body{margin:0}svg{display:block;stroke-linejoin:round;stroke-linecap:round}</style>
-    <svg width="880" height="496" viewBox="-220 -124 440 248">${defs}${materials}${art}</svg>
+    <svg width="960" height="496" viewBox="-240 -124 480 248">${defs}${materials}${art}</svg>
     <script>document.querySelectorAll("canvas").forEach(${combustion})</script>`,
     { flag: "wx" },
   );
-  frames.set(id, [880, 496]);
+  frames.set(id, [960, 496]);
 }
 try {
   layer("calm", backing(0, 30));
