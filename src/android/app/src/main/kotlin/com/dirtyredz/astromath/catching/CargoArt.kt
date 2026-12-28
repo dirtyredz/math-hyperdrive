@@ -15,6 +15,11 @@ internal fun rememberCargo(): CargoArt {
 internal const val CARGO_SCALE = CatchField.HALF_OPENING / 96f
 internal val recovered = 0xff74ffc0.toInt()
 
+private const val NET_HALF = 139f
+
+// Where the net and its pod are drawn; the catch itself still uses the unshifted basket.
+internal fun netSeat(x: Float, scale: Float) = x.coerceIn(NET_HALF * scale, 412f - NET_HALF * scale)
+
 internal class CargoArt(private val sprites: StationSprites) {
     private val backing = sprites.load(R.drawable.catch_backing)
     private val housing = sprites.load(R.drawable.catch_housing)

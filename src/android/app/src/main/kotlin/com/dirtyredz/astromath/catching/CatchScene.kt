@@ -70,6 +70,7 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
             label("Motion OFF · Tap a lane", 206f, field.height - 118, 16f)
         }
     }
+    val netX = netSeat(if (reveal) game.selected?.let { game.laneX(it) } ?: game.basket else game.basket, scale)
     question.choices.forEachIndexed { lane, value ->
         val x = game.laneX(lane)
         when {
@@ -83,14 +84,13 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
                 group(x, y, scale) { art.cargo(this, value, active) }
             }
             game.selected == lane || (reveal && value == question.answer) -> {
-                val seat = if (game.selected == lane && !reveal) game.basket else x
+                val seat = if (game.selected == lane) netX else x
                 val answer = reveal && value == question.answer
                 val offset = if (answer) 36 else 23
                 group(seat, rim - offset * scale, scale) { art.cargo(this, value, answer) }
             }
         }
     }
-    val netX = if (reveal) game.selected?.let { game.laneX(it) } ?: game.basket else game.basket
     group(netX, rim, scale) { art.recoveryNet(this, game.solved) }
     if (!game.teaching && (!game.still || game.solved)) group(0f, field.strip) { slider(game) }
 }

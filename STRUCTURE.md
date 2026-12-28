@@ -56,7 +56,7 @@ src/android/      Gradle setup, catalog and wrapper
         reactor/ReactorChamber.kt, ReactorDeck.kt  layered machinery, chips and feedback
         bonus/RingCourse.kt, RushEngine.kt   grade-band triples, steering and crossings
         bonus/RushController.kt              bonus receipt, pause and completion
-        bonus/RushScreen.kt, RushArt.kt, RushLayout.kt, RushSprites.kt  rail, tunnel, teaching and bonus results
+        bonus/RushScreen.kt, RushArt.kt, RushLayout.kt  rail, tunnel, teaching and bonus results
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
