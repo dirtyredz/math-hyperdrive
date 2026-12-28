@@ -135,7 +135,42 @@ function ship(solved) {
       repeat(3, (i) => box(-62 + 48 * i, 43, 28, 7, mint, 3, ink, 2)),
   )
 }
-function cell(x, y, value, fall = true) {
+const planetDefs = `<defs>
+<clipPath id="globe">${dot(0, 0, 42, ice)}</clipPath>
+<radialGradient id="sunlight" cx="30%" cy="22%" r="80%">
+  <stop stop-color="#fffce6" stop-opacity=".55"/>
+  <stop offset=".39" stop-color="#ffffff" stop-opacity="0"/>
+  <stop offset=".67" stop-color="#191360" stop-opacity=".1"/>
+  <stop offset=".91" stop-color="#100943" stop-opacity=".68"/>
+  <stop offset="1" stop-color="#453899" stop-opacity=".3"/>
+</radialGradient></defs>`
+const giant = group(
+  0,
+  0,
+  1,
+  dot(0, 0, 42, '#ff9842') +
+    line('M-42 -34Q0 -15 42 -34M-48 -6Q0 10 48 -6M-42 22Q0 36 42 22', '#ffe8a0', 9) +
+    line('M-44 -20Q0 -3 44 -20M-45 8Q0 25 45 8M-36 31Q0 44 36 31', '#e14b31', 6) +
+    '<ellipse cx="24" cy="13" rx="11" ry="6" fill="#c43128" stroke="#ffcd75" stroke-width="3"/>',
+  14,
+)
+const violet =
+  dot(0, 0, 42, '#ab6aff') +
+  line('M-45 -29Q0 -12 45 -29M-45 6Q0 23 45 6', '#e89aff', 9) +
+  line('M-46 -19Q0 -3 46 -19M-41 25Q0 38 41 25', '#7736cf', 5)
+const ocean =
+  dot(0, 0, 42, '#139bff') +
+  path(
+    'M-40 -23L-16 -43L4 -35L-2 -28L-13 -27L-9 -21L-17 -12L-27 -13L-31 -4L-43 -7Z M44 -26L24 -29L19 -20L26 -15L16 -9L19 3L29 7L28 19L36 25L45 12Z M-40 4L-28 7L-23 15L-10 20L-13 29L-22 32L-23 42L-31 35L-31 20L-41 15Z',
+    '#86ed57',
+  ) +
+  line('M-36 -23Q-30 -20 -21 -21M10 -27Q21 -30 28 -34M-5 31Q5 34 16 30', ice, 4)
+function ring(front) {
+  const arc = front ? 'M-53 0a53 19 0 0 0 106 0' : 'M-53 0a53 19 0 0 1 106 0'
+  return group(0, 0, 1, line(arc, '#ca632c', 11) + line(arc, gold, 8) + line(arc, ice, 2), -32)
+}
+function planet(x, y, lane, fall = true) {
+  const ringed = lane === 1
   return group(
     x,
     y,
@@ -144,10 +179,14 @@ function cell(x, y, value, fall = true) {
       ? repeat(3, (i) => line('M' + (i * 21 - 21) + ' -41v-' + (i === 1 ? 51 : 28), '#63fff699', 4))
       : '') +
       dot(0, 0, 64, 'url(#glow)') +
-      box(-35, -41, 70, 82, brass, 15, ink, 4) +
-      box(-42, -31, 84, 62, glass, 16, mint, 3) +
-      line('M-14 -36H14M-14 36H14', ice, 3) +
-      txt(0, 14, value, 40),
+      (ringed ? ring(false) : '') +
+      dot(0, 0, 44, ink) +
+      '<g clip-path="url(#globe)">' +
+      [giant, violet, ocean][lane] +
+      '</g>' +
+      dot(0, 0, 42, 'url(#sunlight)', ['#ffe98a', '#f8caff', '#8dffff'][lane], 1.5) +
+      (ringed ? ring(true) : '') +
+      txt(0, ringed ? 10 : 14, [2, 4, 3][lane], 40, ice, 'middle', `paint-order="stroke" stroke="${ink}" stroke-width="7"`),
   )
 }
 function basket(x, y) {
@@ -202,7 +241,9 @@ function play(mode, h) {
   const rim = h - 260,
     x = win ? 336 : wrong ? 76 : off ? 206 : back ? 141 : 185
   let art =
+    planetDefs +
     sky(h) +
+    box(0, 0, 412, h, '#070b2999') +
     terrain(h - 133) +
     box(14, 13, 313, 56, glass, 17, steel, 2) +
     txt(67, 49, '3 / 6', 21, mint) +
@@ -216,7 +257,7 @@ function play(mode, h) {
       panel(280, 105, mint) +
       center(326, 'Great catch!', 29, mint) +
       center(363, '+10 points', 22, gold) +
-      cell(x, rim - 44, 3, false) +
+      planet(x, rim - 44, 2, false) +
       repeat(7, (i) => use('star', x - 89 + 26 * i, rim - 116 - 31 * (i % 2), 0.8))
   } else if (back) {
     art +=
@@ -224,7 +265,7 @@ function play(mode, h) {
       center(323, 'Here it comes again!', 23) +
       center(356, 'Same question  ·  No points lost', 16, mint) +
       line('M336 ' + (rim + 37) + 'v-156m-15 15l15 -15 15 15', mint, 5) +
-      cell(336, rim - 24, 3, false)
+      planet(336, rim - 24, 2, false)
   } else if (off) {
     art +=
       box(124, 269, 164, 42, ink, 17) +
@@ -243,11 +284,13 @@ function play(mode, h) {
             20,
             i === 1 ? mint : steel,
             3,
-          ) + cell(0, 391 - rim, [2, 4, 3][i], false),
+          ) + planet(0, 391 - rim, i, false),
         ),
       )
-  } else if (!wrong) {
-    art += repeat(3, (i) => cell(76 + 130 * i, 315 + (rim - 378) * [0.44, 0, 1][i], [2, 4, 3][i]))
+  } else if (wrong) {
+    art += planet(x, rim - 44, 0, false)
+  } else {
+    art += repeat(3, (i) => planet(76 + 130 * i, 315 + (rim - 378) * [0.44, 0, 1][i], i))
   }
   art += basket(x, rim)
   if (off)
@@ -258,12 +301,11 @@ function play(mode, h) {
   else if (!wrong)
     art +=
       box(16, h - 95, 380, 75, glass, 23, steel, 3) +
-      center(h - 63, win ? 'Cell loaded!' : back ? 'Get ready' : 'Slide to catch', 19) +
+      center(h - 63, win ? 'Planet caught!' : back ? 'Get ready' : 'Slide to catch', 19) +
       line('M57 ' + (h - 44) + 'h298', steel, 6) +
       box(x - 30, h - 52, 60, 16, aqua, 8, ice, 2)
   if (wrong)
     art +=
-      cell(x, rim - 44, 2, false) +
       panel(254, 301, gold) +
       center(300, '2 is 1 too few', 24, gold) +
       center(337, 'Count both groups', 18) +

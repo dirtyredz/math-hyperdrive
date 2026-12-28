@@ -46,12 +46,13 @@ Keep Shop, Locker, Device bests and the rank meter in place. No grade picker or 
   equations, functions, powers and logs. Keep the same problems and lanes through retries.
 - Show `RankedProblem.display(false)` on the ship, preserving both lines where present.
   Even word problems and functions have integer answers. Put the three shuffled `choices`
-  on separate cells, including the sign. The generator supplies one answer and two distinct
+  on three planets with large outlined numbers, including the sign. Use a banded gas giant,
+  a ringed planet and an ocean world. The generator supplies one answer and two distinct
   nearby alternatives. Keep units, definitions and the unknown on the ship.
-  For “60 km in 3 h / ? km in 1 h”, cells could read 19, 21 and 20.
+  For “60 km in 3 h / ? km in 1 h”, planets could read 19, 21 and 20.
 - Slide on the bottom strip to move the cadet continuously. Stagger the three drops.
   Start each attempt between lanes so waiting is safe. Catch only when a descending
-  cell’s bottom crosses the rim with its centre inside the opening. Resolve the earliest
+  planet’s bottom crosses the rim with its centre inside the opening. Resolve the earliest
   crossing once, even on a late frame. A pass circles back in its lane with no attempt,
   penalty or deadline. Leave space to park between lanes. No shields or asteroid clock.
 - Freeze on catch. Give `RunEngine.answer` the caught value once. Show the solved prompt
@@ -59,7 +60,7 @@ Keep Shop, Locker, Device bests and the rank meter in place. No grade picker or 
   existing dot explanation for small sums and differences, otherwise the numbered
   `steps` from the same expression. For 21 above, show “60 ÷ 3 = 20” then “20 km in 1 h”.
 - **Try again** restarts the drop. A corrected catch advances without points. A second
-  wrong catch highlights the correct cell with the worked answer and **Continue**.
+  wrong catch highlights the correct planet with the worked answer and **Continue**.
   Advance once per resolution. After six, save, show score, best, earnings and rank,
   then offer **Play again** at the refreshed rank or **Back to hub**.
 
@@ -101,7 +102,7 @@ Resume without charging elapsed background time. Leaving early discards the roun
 ## Validation
 
 None for this planning package. The [S2a exit](astro-math-s2.md#s2a--planet-catch--essential)
-for the future build is a real phone round offline. Let the correct cell pass twice,
-verify zero attempts, catch a wrong cell, correct it, finish six, inspect the saved
+for the future build is a real phone round offline. Let the correct planet pass twice,
+verify zero attempts, catch a wrong planet, correct it, finish six, inspect the saved
 result, replay and return to the hub. Repeat with Motion OFF, waiting and changing
 lanes twice before confirming. Check the best, balance and progress after restart.
