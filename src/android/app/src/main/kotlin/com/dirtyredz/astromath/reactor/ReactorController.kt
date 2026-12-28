@@ -12,7 +12,10 @@ internal class ReactorController(
     reduced: () -> Boolean,
     play: (Cue) -> Unit,
     complete: (RunCommit) -> Unit,
-) : StationController<ReactorEngine>(Station.REPAIR, ::ReactorEngine, player, foreground, now, reduced, play, complete) {
+) : StationController<ReactorEngine>(
+    Station.REPAIR, { run, still -> ReactorEngine(run, still) { play(Cue.KNOCK) } },
+    player, foreground, now, reduced, play, complete,
+) {
     fun select(socket: Socket, index: Int) = update { select(socket, index) }
     fun undo() = update { undo() }
     fun reset() = update { reset() }
