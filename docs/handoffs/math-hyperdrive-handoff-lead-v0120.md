@@ -26,3 +26,12 @@
 
 - The sign-off prompt must ask for a `VERDICT:` line or nothing is recorded.
 - The anu MCP was not available to Codex jobs; they used the SSH fallback.
+
+## Batch 3 (after the release)
+
+- Pushed at `9075f17`, no release (no player-visible change): one owner for miss rules (dk-8230794b),
+  unused grade field removed (dk-6e27e035), handoff moved (dk-933477b6). ANU `fastCheck` 158 passed,
+  `androidDebug` passed, sign-off PASS. It ships with the next release.
+- `dk-6e27e035` stays open: receipt retention is deferred (see its "What's left:" line).
+- Branch `work/dk-8230794b/sbatch3` is merged; worktree `batch3` is left for the daily sweep.
+- Next: the remaining unblocked items are P2/P3 tidy work (`dk list`); no lead handoff is pending on them.
