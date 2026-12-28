@@ -95,7 +95,7 @@ src/script-run/   Node script wrapper (copied template)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), implemented, installed validation passed
-- Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, Android and installed validation pending
+- Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
 - Commands and fast gate: [CLAUDE.md](CLAUDE.md)

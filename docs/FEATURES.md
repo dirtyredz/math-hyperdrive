@@ -21,7 +21,7 @@
   Only **Submit** counts as an attempt. A miss shows your row and a worked example.
   Retry for free or see the fitted solution after a second miss. Each first try earns
   10 points. Close six circuits to save and see your Reactor best for the launch grade.
-- Tap the hyperdrive for **Comet Rush** (0.1.17 candidate). Preview the rule, start the
+- Tap the hyperdrive for **Comet Rush** (in 0.1.17; physical phone and board play outstanding). Preview the rule, start the
   flight and slide or tap to steer. Confirm with **Fly through**. Skipped rings return.
   Motion OFF holds the rings still. A miss shows the working and lets you retry as often
   as you like. Match eight rings to bank eight cosmetic stars, including corrected rings.

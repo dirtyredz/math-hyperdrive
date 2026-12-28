@@ -13,8 +13,7 @@
    - **S2c** - [Reactor Repair](plans/math-hyperdrive-reactor-repair.md) implemented for 0.1.16 (17).
      Physical phone and board play is outstanding.
    - **S2d** - [Comet Rush](plans/math-hyperdrive-comet-rush.md) implemented for 0.1.17 (18).
-     ANU fastCheck and androidDebug passed. Installed validation is pending, and physical
-     phone and board play is outstanding.
+     Physical phone and board play is outstanding.
    - **S2 companion shop** - [implemented](plans/astro-math-s2.md) for 0.1.10. Automated
      checks run on ANU; owner device validation is outstanding.
 4. **S5–S9** - shared service, privacy, family boards, recovery and World.
