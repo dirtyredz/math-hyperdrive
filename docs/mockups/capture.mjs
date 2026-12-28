@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-export async function capture(frames, { ready = 'true', checkFrame, checkPlayback } = {}) {
+export async function capture(frames, { ready = 'true', checkFrame, checkPlayback, transparent = false } = {}) {
   const browser = [
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -64,6 +64,9 @@ export async function capture(frames, { ready = 'true', checkFrame, checkPlaybac
       })
       return awaitPromise ? (exceptionDetails?.exception?.description ?? result.value) : result.value
     }
+    if (transparent) await send('Emulation.setDefaultBackgroundColorOverride', {
+      color: { r: 0, g: 0, b: 0, a: 0 },
+    })
     const session = { navigate, evaluate }
     for (const [id, [width, height]] of frames) {
       await send('Emulation.setDeviceMetricsOverride', {
