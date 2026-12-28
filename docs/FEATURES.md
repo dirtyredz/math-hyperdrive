@@ -16,12 +16,17 @@
   and confirm with **Hop**. A miss bounces you back for a worked example and retry.
   After two misses, **Continue** takes you to the right rock. Collect six cells.
   Only a correct first landing earns 10 points. Results shows your Moon Hop best for that grade.
-- Tap the engine room for **Reactor Repair** (in 0.1.16; physical phone and board play outstanding).
+- Tap the engine room for **Reactor Repair** (0.1.22). Start with 30 seconds.
+  Warning lights and sparks appear at 12 seconds, flames at five. At zero the reactor
+  explodes and the round restarts after 1.5 seconds without saving or earning credit.
   Fit a sign, second number and answer for arithmetic. For advanced expressions, fit only
   the answer. Swap chips freely, **Reset** the row or **Undo** one edit, including Reset.
   Only **Submit** counts as an attempt. A miss shows your row and a worked example.
-  Retry for free or see the fitted solution after a second miss. Each first try earns
-  10 points. Close six circuits to save and see your Reactor best for the launch grade.
+  A correct answer repairs a part and adds eight seconds, including on retry. Only a
+  first try earns 10 points. A second miss fits the solution and repairs the part for
+  no time or points. The clock stops during teaching, feedback and pause. Motion OFF
+  keeps the countdown with still art. Fix both coils, both rails and the glass, then
+  ignite the core to save and see your Reactor best for the launch grade.
 - Tap the hyperdrive for **Comet Rush** (in 0.1.17; physical phone and board play outstanding). Preview the rule, start the
   flight and slide or tap to steer. Android reports the chosen lane as selected.
   Confirm with **Fly through** within 4.4 seconds or miss the rings.

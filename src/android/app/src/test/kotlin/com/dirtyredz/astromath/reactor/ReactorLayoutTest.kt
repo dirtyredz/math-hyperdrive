@@ -7,8 +7,12 @@ import org.junit.Test
 class ReactorLayoutTest {
     @Test fun boardCoreMatchesTheMockupAndFitsBetweenHeaderAndDeck() {
         val view = ReactorLayout(1080f, 1920f)
-        assertEquals(136f * (249 - 78) / 208, 158 * view.coreScale, 2f)
-        assertTrue(228 * view.coreScale <= view.deck - view.pause.y - view.pause.h)
+        assertEquals(.70f, view.coreScale, .03f)
+        val phone = ReactorLayout(412f, 915f)
+        assertEquals(.81f, phone.coreScale, .001f)
+        assertEquals(234f, phone.coreY, 1f)
+        assertEquals(329f, phone.deck, 1f)
+        assertEquals(833f, phone.submit.y, 1f)
     }
 
     @Test fun portraitTargetsFitAndStaySeparateAcrossBothDepths() {
@@ -29,7 +33,15 @@ class ReactorLayoutTest {
                 for (a in targets) for (b in targets) if (a !== b) {
                     assertTrue(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)
                 }
-                assertTrue(view.action.y + view.action.h < view.submit.y)
+                assertTrue(view.pause.y + view.pause.h < view.clockTop)
+                assertTrue(view.clockEnd <= view.coreY - 114 * view.coreScale)
+                assertTrue(view.coreY + 114 * view.coreScale <= view.deck)
+                assertTrue(view.equationTop > view.deck)
+                assertTrue(view.equationEnd + 10 < view.hintY)
+                assertTrue(view.hintY + 17 < view.columnY && view.columnY + 11 < view.tray)
+                assertTrue(view.card.cardTop > view.equationEnd)
+                assertTrue(view.card.bottom - view.card.cardTop >= 220)
+                assertTrue(view.card.bottom < view.action.y)
                 assertTrue(view.card.cardTop + 268 * view.card.cardScale <= view.action.y)
             }
         }

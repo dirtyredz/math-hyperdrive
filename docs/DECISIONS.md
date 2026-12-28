@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-28 - Reactor Repair countdown
+
+The owner approved the second study (f21114e) at 12:34 PM CT. The [chosen scope](plans/2026-12-28-reactor-meltdown.md#chosen-scope)
+supersedes the elapsed timer and two-state chamber. Export transparent layers from
+the approved source with `node docs/mockups/reactor-meltdown/sprites.mjs` to keep
+the detailed metal and fire while letting danger change independently of repairs.
+
 ## 2026-12-28 - One attempt per approach
 
 The [owner change](plans/2026-12-28-planet-comet-miss.md#chosen-scope) supersedes free

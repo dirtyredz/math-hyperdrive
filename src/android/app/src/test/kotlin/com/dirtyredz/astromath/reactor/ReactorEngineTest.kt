@@ -24,7 +24,8 @@ class ReactorEngineTest {
             val questions = generator.rankedPatrol(saved)
             assertEquals(PatrolMix.forPatrol(saved), questions.map { it.slot })
             val game = ReactorEngine(RunEngine(questions), true)
-            for (q in questions) {
+            for ((index, q) in questions.withIndex()) {
+                assertEquals(index, game.repairs)
                 val p = game.puzzle
                 bands.add(q.slot.band)
                 assertSame(q, p.problem)
@@ -55,7 +56,9 @@ class ReactorEngineTest {
                 game.submit()
                 game.submit()
                 assertEquals(Attempt.FIRST, game.outcome)
+                assertEquals(index + 1, game.repairs)
                 game.tick(5000)
+                assertEquals(30_000L + 8000L * (index + 1), game.clock.remaining)
             }
             assertTrue(game.done)
             assertEquals(60, game.run.score)
@@ -81,13 +84,15 @@ class ReactorEngineTest {
         assertEquals(Draft(), game.draft)
         game.undo()
         assertEquals(wrong, game.draft)
-        game.tick(600_000)
+        game.tick(1234)
         game.submit()
         game.submit()
         game.undo()
         assertEquals(Attempt.RETRY, game.outcome)
         assertEquals("You tried 3 − 2 = 5", game.heading)
         assertEquals(listOf("3 + 2 = 5"), p.problem.steps.map { it.equation })
+        game.tick(600_000)
+        assertEquals(28766L, game.clock.remaining)
         game.proceed()
         assertSame(p, game.puzzle)
         assertEquals(wrong, game.draft)
@@ -97,12 +102,71 @@ class ReactorEngineTest {
         game.tick(600_000)
         assertEquals(Attempt.REVEAL, game.outcome)
         assertEquals("You tried 3 − 2 = 6", game.heading)
+        assertEquals(28766L, game.clock.remaining)
+        assertEquals(1, game.repairs)
         assertEquals(p.solution, game.displayed)
         game.proceed()
         game.proceed()
         assertEquals(1, game.run.index)
         assertEquals(0, game.run.score)
         assertFalse(game.canUndo)
+    }
+
+    @Test fun exactBoundariesCoolingAndFrozenFeedback() {
+        val game = ReactorEngine(RunEngine(List(6) { question }), true)
+        val clock = game.clock
+        game.tick(-100)
+        assertEquals("0:30", clock.display)
+        game.tick(17999)
+        assertEquals(Danger.CALM, clock.danger)
+        assertEquals(7, clock.segments)
+        game.tick(1)
+        assertEquals(Danger.WARNING, clock.danger)
+        game.tick(6999)
+        assertEquals("0:06", clock.display)
+        game.tick(1)
+        assertEquals(Danger.CRITICAL, clock.danger)
+        game.select(Socket.SIGN, game.puzzle.signs.indexOf(Op.ADD))
+        game.select(Socket.NUMBER, game.puzzle.numbers.indexOf(2))
+        game.select(Socket.ANSWER, 1)
+        game.tick(123)
+        game.submit()
+        assertEquals(Danger.CALM, clock.danger)
+        game.tick(1199)
+        assertTrue(game.bonus)
+        game.tick(5000)
+        assertTrue(game.editing)
+        assertEquals(12877L, clock.remaining)
+        repeat(6) { clock.award() }
+        assertEquals("1:01", clock.display)
+        assertEquals(15, clock.segments)
+    }
+
+    @Test fun repeatedExplosionsLockEditsAndRestartWithoutSettlement() {
+        var knocks = 0
+        val game = ReactorEngine(RunEngine(List(6) { question }), true) { knocks++ }
+        repeat(2) {
+            game.select(Socket.ANSWER, 1)
+            game.tick(29999)
+            assertEquals("0:01", game.clock.display)
+            game.tick(if (it == 0) 1 else 600_000)
+            game.reset()
+            game.undo()
+            game.select(Socket.ANSWER, 0)
+            game.proceed()
+            game.settle()
+            assertEquals(5, game.draft.answer)
+            assertEquals(0, game.clock.segments)
+            assertFalse(game.done)
+            game.tick(1499)
+            assertTrue(game.exploding)
+            game.tick(1)
+            assertTrue(game.editing)
+            assertFalse(game.canUndo)
+            assertEquals(Draft(), game.draft)
+            assertEquals(30000L, game.clock.remaining)
+        }
+        assertEquals(2, knocks)
     }
 
     @Test fun singletonsAndRateKeepUnits() {

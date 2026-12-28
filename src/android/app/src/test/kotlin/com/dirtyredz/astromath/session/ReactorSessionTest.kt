@@ -58,11 +58,42 @@ class ReactorSessionTest {
         assertNull(game.engine.moving)
         game.submit()
         assertEquals(Attempt.CORRECTED, game.engine.outcome)
-        assertEquals(1f, game.engine.pulse, 0f)
+        assertEquals(37925L, game.engine.clock.remaining)
         vm.pause()
         vm.hub()
         assertTrue(store.attempts.isEmpty())
         assertEquals(5, vm.player.savedPatrols)
+    }
+
+    @Test fun expiryBeatsSubmitAndBackgroundFreezesBlastWithoutCredit() {
+        val vm = launch()
+        val game = vm.game as ReactorController
+        repeat(2) {
+            game.fit()
+            game.submit()
+            time += 1200
+            game.advanceFrame()
+        }
+        game.fit()
+        time += 46000
+        game.submit()
+        assertTrue(game.engine.exploding)
+        assertEquals(2, game.engine.repairs)
+        time += 500
+        vm.visibility(false)
+        time += 60000
+        vm.visibility(true)
+        time += 999
+        game.advanceFrame()
+        assertTrue(game.engine.exploding)
+        time++
+        game.advanceFrame()
+        assertEquals(0, game.engine.run.score)
+        assertEquals(0, game.engine.repairs)
+        assertEquals(30000L, game.engine.clock.remaining)
+        assertTrue(store.attempts.isEmpty())
+        assertEquals(5, vm.player.savedPatrols)
+        assertEquals(Screen.FLIGHT, vm.screen)
     }
 
     @Test fun sixthFirstCorrectedAndRevealedEachSettleOnceOnPauseAndBackground() {

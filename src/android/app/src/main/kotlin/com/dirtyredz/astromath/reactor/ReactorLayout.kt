@@ -7,43 +7,52 @@ internal data class Target(val x: Float, val y: Float, val w: Float, val h: Floa
     val cy = y + h / 2
 }
 
-internal class ReactorLayout(widthDp: Float, heightDp: Float, teaching: Boolean = false) {
+internal class ReactorLayout(widthDp: Float, heightDp: Float) {
     val height = 412f * heightDp / widthDp
-    private val touch = maxOf((height - 777f).coerceIn(58f, 68f), 58f * 412 / widthDp)
-    val pause = Target(399f - touch, 7f, touch, touch)
-    private val bottom = height - touch - 15f
+    private val tall = ((height - 732f) / 183f).coerceIn(0f, 1f)
+    private val minimum = 58f * 412 / widthDp
+    private val touch = maxOf(minimum, 50f + 18 * tall)
+    val pause = Target(399f - maxOf(70f, touch), 7f, maxOf(70f, touch), maxOf(minimum, 52f + 14 * tall))
+    val clockTop = pause.y + pause.h + 5 + 3 * tall
+    val clockHeight = 43f + 10 * tall
+    val clockEnd = clockTop + clockHeight
+    private val bottom = height - touch - 8f - 6 * tall
     val undo = Target(18f, bottom, 106f, touch)
     val reset = Target(133f, bottom, 106f, touch)
     val submit = Target(248f, bottom, 146f, touch)
-    private val rowSpace = (bottom - 5f - 262f - 240f) / 3
-    private val chipHeight = if (teaching) touch else
-        (rowSpace - 11f).coerceIn(maxOf(40f, 58f * 412 / widthDp), touch)
-    private val pitch = chipHeight + 11f
-    val tray = bottom - 5f - 3 * pitch
-    val deck = tray - 262f
-    val chamberHeight = (deck - pause.y - pause.h).coerceAtLeast(0f)
-    val coreScale = minOf(1.04f, chamberHeight / 248f)
-    val action = Target(46f, bottom - touch - 6f, 320f, touch)
-    private val cardTop = deck + 197f
+    private val pitch = touch + 7 + 4 * tall
+    val tray = bottom - 3 * pitch - 3 - 5 * tall
+    val deck = minOf(clockEnd + 174f + 21 * tall, tray - 151f - 107 * tall)
+    val coreScale = minOf(.81f, (deck - clockEnd) / 240f)
+    val coreY = (deck + clockEnd) / 2 + 2.5f * tall
+    private val space = tray - deck
+    val equationTop = deck + space * .27f
+    val equationHeight = 68f + 30 * tall
+    val mid = equationTop + equationHeight / 2
+    val equationEnd = equationTop + equationHeight
+    val hintY = equationEnd + (tray - equationEnd) * (.28f + .07f * tall)
+    val columnY = tray - minOf(19f, (tray - equationEnd) * .28f)
+    val action = Target(46f, bottom, 320f, touch)
+    private val cardTop = equationEnd + 12
     private val cardBottom = action.y - 12f
     val card = CardBounds(cardTop, action.cy - 29f, minOf(1f, (cardBottom - cardTop) / 268f), cardBottom)
 
     fun chip(socket: Socket, index: Int, single: Boolean): Target {
         val col = if (single) index else socket.ordinal
         val row = if (single) 0.8f else index.toFloat()
-        return Target(35f + col * 124f, tray + row * pitch, 94f, chipHeight)
+        return Target(35f + col * 124f, tray + row * pitch, 94f, touch)
     }
 
     fun slot(socket: Socket, puzzle: EquationPuzzle): Target {
         if (puzzle.signs.isEmpty()) {
             val x = if (puzzle.request.startsWith("?")) 84f else 215f
-            return Target(x, deck + 116f, 76f, 49f)
+            return Target(x, mid - 3, 76f, equationHeight / 2 - 4)
         }
         val x = when (socket) {
             Socket.SIGN -> 97f
             Socket.NUMBER -> 175f
             Socket.ANSWER -> 287f
         }
-        return Target(x, deck + 84f, 70f, 72f)
+        return Target(x, mid - 27 - 9 * tall, 70f, 54f + 18 * tall)
     }
 }
