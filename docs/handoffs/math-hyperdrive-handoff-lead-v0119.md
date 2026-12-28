@@ -12,7 +12,9 @@
 
 ## Queue
 
-No unstarted item came from this slice. See `dk list`.
+No unstarted item came from this slice. No open bug is in `todo`; what is left unblocked is internal
+cleanup and ideas. Suggested next batch: the cockpit cleanup `dk-52f7b516`, `dk-bf154ca2` and
+`dk-ac780364` (one plan first). `dk-1d117372` is blocked on Star Sling `dk-4f25f349` (per its title).
 
 ## In verify (family phone and wall-board play)
 
