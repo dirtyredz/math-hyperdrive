@@ -7,6 +7,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReactorEngineTest {
+    @Test fun resumedHeadingTracksMotionWithoutAdvancingTheCircuit() {
+        val game = ReactorEngine(RunEngine(ProblemGenerator().rankedPatrol(0)), false)
+        assertEquals("Circuit 1 of 6", game.circuitHeading)
+        game.motionOff(true)
+        assertEquals("Motion OFF \u00b7 Circuit 1 of 6", game.circuitHeading)
+        game.motionOff(false)
+        assertEquals("Circuit 1 of 6", game.circuitHeading)
+    }
+
     @Test fun everyRankedSlotPreservesItsSingleTruthAndTeaching() {
         val random = Random(117)
         val generator = ProblemGenerator(random)

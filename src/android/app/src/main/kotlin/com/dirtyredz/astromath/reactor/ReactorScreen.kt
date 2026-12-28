@@ -38,9 +38,11 @@ internal fun ReactorScreen(controller: ReactorController, vm: GameViewModel, pau
         while (true) withFrameNanos { controller.advanceFrame() }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout = remember(maxWidth, maxHeight) { ReactorLayout(maxWidth.value, maxHeight.value) }
+        val layout = remember(maxWidth, maxHeight, game.teaching) {
+            ReactorLayout(maxWidth.value, maxHeight.value, game.teaching)
+        }
         val description = buildString {
-            append("Reactor Repair, circuit ${game.run.index + 1}. ")
+            append("Reactor Repair, ${game.circuitHeading}. ")
             if (puzzle.lines.size > 1) append(puzzle.lines.first() + ". ")
             append(puzzle.row(game.displayed))
             if (game.teaching) append(". ${game.heading}. ${puzzle.problem.steps.joinToString(". ")}")

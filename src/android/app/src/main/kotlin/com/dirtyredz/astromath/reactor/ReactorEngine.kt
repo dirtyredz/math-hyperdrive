@@ -20,6 +20,7 @@ internal class ReactorEngine(override val run: RunEngine, private var still: Boo
     val teaching get() = outcome == Attempt.RETRY || outcome == Attempt.REVEAL
     val closed get() = outcome != null && outcome != Attempt.RETRY
     val displayed get() = if (closed) puzzle.solution else draft
+    val circuitHeading get() = (if (still) "Motion OFF \u00b7 " else "") + "Circuit ${run.index + 1} of 6"
     val heading get() = "You tried ${puzzle.row(draft)}"
     var elapsed = 0L
         private set
