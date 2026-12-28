@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { combustion } from "./combustion.mjs";
+import { materials, rail, coil, crack } from "./metal.mjs";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { capture } from "../capture.mjs";
 import {
@@ -20,84 +23,23 @@ import {
 
 process.chdir(import.meta.dirname);
 const glass = "url(#glass)",
-  shell = "url(#shell)",
   brass = "url(#brass)",
   aqua = "url(#aqua)",
   steel = "#667aca";
 const glow = "url(#glow)",
-  heat = "url(#heat)",
-  orange = "#ff8742";
+  heat = "url(#heat)";
 const center = (y, t, size, c = ice) => txt(206, y, t, size, c);
 const pair = (f) =>
   [-1, 1]
     .map((k) => '<g transform="scale(' + k + ' 1)">' + f(k) + "</g>")
     .join("");
-const fracture = "M-5 -18L4 -7L-3 0L6 6L-2 19M-3 0L-15 3L-20 10";
-function crack(x, y, s = 1, r = 0) {
-  return group(x, y, s, line(fracture, ink, 7) + line(fracture, hot, 2), r);
-}
-function rail(fixed) {
-  const half =
-    path(
-      "M-110 -77L-80 -100H-12L-2 -86L-16 -73L-5 -60L-15 -44H-85L-110 -59Z",
-      steel,
-      ink,
-      5,
-    ) +
-    box(-104, -82, 79, 23, 7, ink) +
-    repeat(4, (i) => box(-96 + i * 17, -76, 11, 11, i === 2 ? steel : hot, 2)) +
-    line("M-12 -97L-3 -86L-17 -73L-6 -60L-15 -46", orange, 3);
-  if (!fixed)
-    return (
-      group(-2, 3, 1, half, -4) +
-      '<g transform="scale(-1 1)">' +
-      group(-3, 0, 1, half, 6) +
-      "</g>" +
-      crack(0, -71, 0.65)
-    );
-  return (
-    path(
-      "M-110 -77L-80 -100H80L110 -77V-59L85 -40H-85L-110 -59Z",
-      shell,
-      ink,
-      5,
-    ) +
-    box(-110, -82, 220, 24, glass, 10, ink, 5) +
-    repeat(11, (i) => box(-99 + i * 18.6, -76, 12, 12, mint, 3)) +
-    box(-73, -110, 146, 19, brass, 8, ink, 5) +
-    repeat(7, (i) => group(-60 + i * 19, -101, 1, line("M0 7L10 -7", ink, 7)))
-  );
-}
-function coil(fixed) {
-  const pipe = fixed
-    ? "M88 -82H110L138 -54V54L110 82H88"
-    : "M88 -82H110L138 -54V-28M138 30V54L110 82H88";
-  return (
-    line(pipe, ink, 32) +
-    line(pipe, fixed ? shell : steel, 21) +
-    line(pipe, fixed ? mint : hot, 7) +
-    repeat(5, (i) =>
-      !fixed && i === 2
-        ? ""
-        : group(
-            138,
-            (i - 2) * 20,
-            1,
-            box(-21, -7, 42, 14, fixed ? brass : "#a34a60", 5, ink, 4),
-            fixed ? 0 : (i - 2) * 11,
-          ),
-    ) +
-    (fixed
-      ? dot(138, 0, 41, glow) + dot(138, 0, 6, ice)
-      : group(138, 0, 1, line("M0 -12L-6 -1H5L-1 12", gold, 3)))
-  );
-}
 function core(n) {
   const live = n === 6,
     sealed = n >= 5,
     power = live ? mint : sealed ? gold : hot;
   return (
-    box(-89, -65, 178, 130, 13, glass, ink, 6) +
+    box(-89, -65, 178, 130, 13, glass, "url(#silver)", 6) +
+    path("M-84 -44H76L-25 41H-84Z", "#c0eaff16") +
     pair(() => box(68, -49, 14, 98, sealed ? aqua : "#a34a60", 5, ink, 3)) +
     dot(0, 0, 92, sealed ? glow : heat) +
     repeat(3, (i) =>
@@ -115,7 +57,7 @@ function core(n) {
       0,
       0,
       live ? 39 : 33,
-      live ? aqua : sealed ? brass : "url(#orange)",
+      live ? aqua : sealed ? brass : "url(#lens)",
       ice,
       3,
     ) +
@@ -124,66 +66,14 @@ function core(n) {
       : sealed
         ? line("M0 -19V-2M-10 -12A16 16 0 1 0 10 -12", ink, 6)
         : line("M0 -15V4", ink, 8) + dot(0, 16, 4, ink)) +
-    (sealed ? "" : crack(-47, -13, 1.7, -24) + crack(51, 17, 1.45, 140))
+    (sealed ? "" : crack(-47, -13, 1.25, -24) + crack(51, 17, 1.19, 140))
   );
 }
-function blast() {
+function plume(blast) {
   return (
-    repeat(22, (i) =>
-      group(
-        0,
-        0,
-        1,
-        path(
-          "M-8 25L0 " + (78 + ((i * 41) % 98)) + "L8 25Z",
-          i % 2 ? orange : gold,
-        ),
-        i * 16.36,
-      ),
-    ) +
-    repeat(12, (i) =>
-      group(
-        0,
-        0,
-        1,
-        dot(
-          0,
-          64 + ((i * 23) % 35),
-          24 + ((i * 13) % 22),
-          "url(#orange)",
-          ink,
-          3,
-        ),
-        30 * i,
-      ),
-    ) +
-    dot(0, 0, 103, heat) +
-    repeat(11, (i) =>
-      group(
-        0,
-        0,
-        1,
-        path("M-24 20L0 " + (68 + ((i * 29) % 50)) + "L24 20Z", gold),
-        i * 32.73,
-      ),
-    ) +
-    dot(0, 0, 60, gold) +
-    dot(0, 0, 45, ice) +
-    repeat(10, (i) =>
-      group(
-        0,
-        0,
-        1,
-        group(
-          0,
-          125 + ((i * 13) % 31),
-          1,
-          box(-13, -7, 26, 14, i % 2 ? shell : brass, 3, ink, 3),
-          i * 43,
-        ),
-        i * 36 + 13,
-      ),
-    )
+    '<foreignObject x="-220" y="-120" width="440" height="240"><canvas xmlns="http://www.w3.org/1999/xhtml" width="880" height="480" style="width:440px;height:240px" data-mode="' +
+    (blast ? "blast" : "fire") +
+    '"></canvas></foreignObject>'
   );
 }
 function chamber(n, t) {
@@ -211,46 +101,18 @@ function chamber(n, t) {
     core(n) +
     rail(n >= 4) +
     group(0, 0, 1, rail(n >= 3), 180) +
-    (t === 0
-      ? '<g transform="scale(1.28 .64)">' + blast() + "</g>"
+    (danger
+      ? plume(t === 0)
       : warm
         ? pair((k) =>
-            group(
-              0,
-              k * 6,
-              1,
-              (danger
-                ? line(
-                    "M76 -26L98 -6L89 10L110 32L123 19L147 39L158 28L186 54",
-                    gold,
-                    5,
-                  ) +
-                  line(
-                    "M76 -26L98 -6L89 10L110 32L123 19L147 39L158 28L186 54",
-                    ice,
-                    2,
-                  ) +
-                  group(
-                    103,
-                    72,
-                    1.4,
-                    path(
-                      "M-12 15Q-26 1 -9 -21L-6 -6Q5 -15 0 -39Q30 -9 13 14Z",
-                      "url(#orange)",
-                      ink,
-                      2,
-                    ) + path("M-6 14L2 -8L8 14Z", gold),
-                  )
-                : "") +
-                repeat(danger ? 14 : 5, (i) =>
-                  group(
-                    80 + ((i * 31) % 110),
-                    ((i * 47) % 185) - 93,
-                    1,
-                    line("M0 0l6 -5", i % 2 ? gold : ice, 3),
-                    i * 23,
-                  ),
-                ),
+            repeat(18, (i) =>
+              group(
+                80 + ((i * 31) % 110),
+                ((i * 47 + k * 11) % 185) - 93,
+                1,
+                dot(0, 0, 5, heat) + line("M0 0l2 -4", i % 2 ? gold : ice, 1),
+                i * 23,
+              ),
             ),
           )
         : live
@@ -441,10 +303,10 @@ function add(id, art) {
     (412 * 1600) / 720 +
     '">' +
     defs +
-    '<defs><radialGradient id="heat"><stop stop-color="#ff4737"/><stop offset="1" stop-color="#ff5064" stop-opacity="0"/></radialGradient></defs>' +
+    materials +
     box(0, 0, 412, 916, ink) +
     art +
-    "</svg>";
+    `</svg><script>document.querySelectorAll("canvas").forEach(${combustion})</script>`;
   writeFileSync(id + ".html", html, { flag: "wx" });
   frames.set(id, [720, 1600]);
 }
@@ -453,6 +315,32 @@ try {
     add(n === 5 ? "countdown" : "stage-" + Math.min(n + 1, 6), phone(n, t)),
   );
   add("meltdown", strip());
+
+  const comparison = ["stage-1", "meltdown"]
+    .map((id, i) => {
+      const old = execFileSync("git", [
+        "show",
+        "5a004dd:docs/mockups/reactor-meltdown/" + id + ".png",
+      ]).toString("base64");
+      return ["data:image/png;base64," + old, id + ".png"]
+        .map(
+          (src) =>
+            '<div><img src="' +
+            src +
+            '" style="margin-top:-' +
+            (i ? 1305 : 237) +
+            'px"></div>',
+        )
+        .join("");
+    })
+    .join("");
+  writeFileSync(
+    "before-after.html",
+    "<!doctype html><style>body{margin:0;background:#080e32;color:#52ffeb;font:bold 28px Arial;text-align:center;display:grid;grid-template-columns:720px 720px;column-gap:4px;row-gap:14px}div{height:333px;overflow:hidden;background:#080e32}div:nth-last-child(-n+2){height:290px}b{padding:16px}</style><b>BEFORE</b><b>AFTER</b>" +
+      comparison,
+    { flag: "wx" },
+  );
+  frames.set("before-after", [1444, 732]);
   await capture(frames);
 } finally {
   for (const id of frames.keys()) unlinkSync(id + ".html");
