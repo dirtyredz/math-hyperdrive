@@ -60,7 +60,8 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
         Box(Modifier.size(width, height)) {
             when (vm.screen) {
                 Screen.HUB -> ShipHub(vm)
-                Screen.SHOP -> ShopScreen(vm)
+                Screen.SHOP -> ShopScreen(vm.session.shop, vm.shopFlow, vm::preview, vm::reviewPurchase,
+                    vm::updateShop, vm::hub, vm::back)
                 Screen.LOCKER -> Locker(vm)
                 Screen.SETTINGS -> SettingsScreen(vm, board)
                 Screen.FLIGHT -> when (val game = vm.game) {

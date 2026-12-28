@@ -20,8 +20,6 @@ import kotlinx.coroutines.sync.withLock
 
 enum class Screen { LOADING, LOAD_FAILED, HUB, SHOP, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
 
-enum class ShopStep { PREVIEW, CONFIRM, SAVING, FAILED }
-
 class GameViewModel(
     private val store: PlayerStore,
     private val now: () -> Long = SystemClock::elapsedRealtime,
@@ -90,44 +88,30 @@ class GameViewModel(
         if (active && screen == Screen.FLIGHT) game.resume()
     }
 
-    var preview by mutableStateOf(Sidekick.TEMPO)
-        private set
-    var shopStep by mutableStateOf(ShopStep.PREVIEW)
-        private set
+    internal val shopFlow = ShopFlow()
 
     fun preview(item: Sidekick) {
-        if (screen == Screen.SHOP && shopStep == ShopStep.PREVIEW) preview = item
+        if (screen == Screen.SHOP) shopFlow.select(item)
     }
 
     fun reviewPurchase(item: Sidekick) {
-        if (screen != Screen.SHOP || preview != item || !session.shop.canBuy(item)) return
-        if (shopStep == ShopStep.PREVIEW || shopStep == ShopStep.FAILED) shopStep = ShopStep.CONFIRM
+        if (screen == Screen.SHOP) shopFlow.review(session.shop, item)
     }
 
     fun updateShop(item: Sidekick, action: ShopAction) {
-        if (screen != Screen.SHOP || preview != item) return
-        val shop = session.shop
-        when (action) {
-            ShopAction.BUY -> if (shopStep != ShopStep.CONFIRM || !shop.canBuy(item)) return
-            ShopAction.EQUIP -> if (shopStep != ShopStep.PREVIEW || item !in shop.owned || item == shop.equipped) return
-        }
+        if (screen != Screen.SHOP || !shopFlow.submit(session.shop, item, action)) return
         val id = player.id
-        shopStep = ShopStep.SAVING
         viewModelScope.launch {
             val saved = stored { store.updateShop(id, item, action) }
-            if (saved == null) {
-                shopStep = ShopStep.FAILED
-            } else {
-                current = saved
-                shopStep = ShopStep.PREVIEW
-            }
+            if (saved != null) current = saved
+            shopFlow.finish(saved != null)
         }
     }
 
     fun navigate(destination: Screen) {
         val allowed = when (screen) {
             Screen.HUB -> setOf(Screen.PILOTS, Screen.LOCKER, Screen.BESTS, Screen.SHOP)
-            Screen.SHOP -> if (shopStep == ShopStep.PREVIEW) setOf(Screen.HUB) else emptySet()
+            Screen.SHOP -> if (shopFlow.state == ShopState.Preview) setOf(Screen.HUB) else emptySet()
             Screen.LOCKER -> setOf(Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE, Screen.PILOTS, Screen.HUB)
             Screen.PILOTS -> setOf(Screen.ADD, Screen.HUB)
             Screen.ADD -> setOf(Screen.PILOTS)
@@ -137,7 +121,7 @@ class GameViewModel(
             else -> emptySet()
         }
         if (destination !in allowed) return
-        if (destination == Screen.SHOP) preview = session.shop.equipped
+        if (destination == Screen.SHOP) shopFlow.enter(session.shop)
         screen = destination
     }
 
@@ -145,11 +129,7 @@ class GameViewModel(
 
     fun back() {
         when (screen) {
-            Screen.SHOP -> when (shopStep) {
-                ShopStep.PREVIEW -> hub()
-                ShopStep.SAVING -> Unit
-                else -> shopStep = ShopStep.PREVIEW
-            }
+            Screen.SHOP -> if (shopFlow.back()) hub()
             Screen.FLIGHT -> {
                 val previewing = (game as? RushController)?.engine?.phase == Wave.INTRO
                 pause()
