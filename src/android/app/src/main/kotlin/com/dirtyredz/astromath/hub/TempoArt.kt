@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.core.graphics.ColorUtils
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.place
 import com.dirtyredz.astromath.shop.*
 

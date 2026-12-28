@@ -9,7 +9,7 @@ import com.dirtyredz.astromath.game.RankCatalog
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen

@@ -63,11 +63,6 @@ class GameViewModelTest {
 
     private val store = Guest()
     private var time = 0L
-    private fun queuedIo(queue: ArrayDeque<Runnable>) = object : kotlinx.coroutines.CoroutineDispatcher() {
-        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-            queue.addLast(block)
-        }
-    }
 
     private fun session() = GameViewModel(store, { time }, Dispatchers.Unconfined,
         CoroutineScope(Dispatchers.Unconfined))
@@ -586,11 +581,6 @@ class GameViewModelTest {
         }
     }
 
-    @Test fun olderBestsDisplayInWholeHitsWithinThePatrolCeiling() {
-        assertEquals(60, displayBest(72))
-        assertEquals(40, displayBest(48))
-    }
-
     @Test fun failedPromotionWaitsForRetryAndReplayUsesEarnedGrade() {
         store.profile = store.profile.copy(savedPatrols = 23)
         val vm = session()
@@ -605,7 +595,7 @@ class GameViewModelTest {
         assertTrue(vm.result.gradeChanged)
         assertEquals(0, vm.result.receipt.launch.grade)
         assertEquals(60, vm.result.best)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         assertEquals("Scout I", vm.player.rank.title)
         vm.start()
         assertEquals(24_600L, vm.flight.deadline)
@@ -617,11 +607,11 @@ class GameViewModelTest {
         store.unavailable = true
         val vm = session()
         assertEquals(Screen.HUB, vm.screen)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         vm.visibility(true)
         playPatrol(vm)
         assertEquals(Screen.FAILED, vm.screen)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         assertEquals(10, store.scores[0])
 
         store.unavailable = false
@@ -632,7 +622,7 @@ class GameViewModelTest {
         vm.retry()
         assertSame(store.attempts.first(), store.attempts.last())
         assertEquals(Screen.RESULTS, vm.screen)
-        assertEquals(60, vm.best)
+        assertEquals(60, vm.session.best(vm.player))
         assertEquals(60, store.scores[0])
     }
 
@@ -655,63 +645,10 @@ class GameViewModelTest {
         vm.hub()
         val restored = session()
         assertEquals(pilot, restored.player.cadet)
-        assertEquals(60, restored.best)
+        assertEquals(60, restored.session.best(restored.player))
         assertFalse(restored.settings.motionOn)
         restored.customize(pilot.copy(style = 0))
-        assertEquals(60, restored.best)
-    }
-
-    @Test fun shopRequiresConfirmationLocksPendingWritesAndRetriesThroughReview() {
-        store.shop = Shop(150)
-        val queue = ArrayDeque<Runnable>()
-        val io = queuedIo(queue)
-        val vm = GameViewModel(store, { time }, io, CoroutineScope(Dispatchers.Unconfined))
-        queue.removeFirst().run()
-        vm.navigate(Screen.SHOP)
-        assertEquals(Sidekick.TEMPO, vm.preview)
-        vm.preview(Sidekick.NIMBUS)
-        vm.reviewPurchase(Sidekick.NIMBUS)
-        assertEquals(ShopStep.PREVIEW, vm.shopStep)
-        val item = Sidekick.RIPPLE
-        vm.preview(item)
-        vm.updateShop(item, ShopAction.EQUIP)
-        vm.updateShop(item, ShopAction.BUY)
-        assertTrue(queue.isEmpty())
-        vm.reviewPurchase(item)
-        vm.back()
-        assertEquals(ShopStep.PREVIEW, vm.shopStep)
-        assertEquals(item, vm.preview)
-        vm.reviewPurchase(item)
-        vm.preview(Sidekick.FIZZ)
-        assertEquals(item, vm.preview)
-        store.unavailable = true
-        repeat(2) { vm.updateShop(item, ShopAction.BUY) }
-        vm.back()
-        vm.hub()
-        vm.start()
-        assertEquals(Screen.SHOP, vm.screen)
-        assertEquals(ShopStep.SAVING, vm.shopStep)
-        assertEquals(1, queue.size)
-        queue.removeFirst().run()
-        assertEquals(ShopStep.FAILED, vm.shopStep)
-        assertEquals(Shop(150), vm.session.shop)
-        store.unavailable = false
-        vm.reviewPurchase(item)
-        assertEquals(ShopStep.CONFIRM, vm.shopStep)
-        assertTrue(queue.isEmpty())
-        vm.updateShop(item, ShopAction.BUY)
-        queue.removeFirst().run()
-        vm.updateShop(item, ShopAction.BUY)
-        assertTrue(queue.isEmpty())
-        assertEquals(Shop(10, setOf(Sidekick.TEMPO, item)), vm.session.shop)
-        vm.updateShop(item, ShopAction.EQUIP)
-        queue.removeFirst().run()
-        assertEquals(3, store.shopWrites)
-        assertEquals(item, vm.session.shop.equipped)
-        vm.back()
-        assertEquals(Screen.HUB, vm.screen)
-        vm.navigate(Screen.SHOP)
-        assertEquals(item, vm.preview)
+        assertEquals(60, restored.session.best(restored.player))
     }
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {

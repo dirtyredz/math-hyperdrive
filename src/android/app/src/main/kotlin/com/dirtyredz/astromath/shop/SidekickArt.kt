@@ -2,7 +2,7 @@ package com.dirtyredz.astromath.shop
 
 import android.graphics.LinearGradient
 import android.graphics.Shader
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 
 fun Art.sidekick(item: Sidekick, face: TempoFace = TempoFace.SMILE) {
     when (item) {

@@ -1,6 +1,6 @@
 package com.dirtyredz.astromath.players
 
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 
 val skinColors = intArrayOf(0xffffd5b0.toInt(), 0xffee9863.toInt(), 0xffad6041.toInt(), 0xff673826.toInt(),
     0xfff9c59d.toInt(), 0xffcc8050.toInt(), 0xff85462e.toInt(), 0xff402326.toInt())

@@ -76,7 +76,7 @@ class CatchEngineTest {
         game.select(1)
         game.submit()
         assertEquals(21, game.run.wrong)
-        assertEquals(listOf("60 ÷ 3 = 20", "20 km in 1 h"), game.run.current.steps)
+        assertEquals(listOf("60 ÷ 3 = 20", "20 km in 1 h"), game.run.current.steps.map { it.equation })
         game.proceed()
         assertEquals("60 km in 3 h\n? km in 1 h", game.run.current.display(false))
         assertEquals(listOf(19, 21, 20), game.run.current.choices)

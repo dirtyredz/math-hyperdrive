@@ -3,7 +3,7 @@ package com.dirtyredz.astromath.catching
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 
 private val globe by lazy { Path().apply { addCircle(0f, 0f, 42f, Path.Direction.CW) } }
 private val sunlight by lazy {

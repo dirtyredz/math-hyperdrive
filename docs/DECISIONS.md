@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-28 - Shared Android drawing
+
+Shop and cockpit both use drawing for canvas primitives and scenery. Keeping flight caches
+with the cockpit lets the gallery share sidekick art with flight without importing flight code.
+Retain the existing feature packages and matching tests. Grouping them under ship, patrol
+or rendering would move files while leaving the same dependencies. See the
+[tidy batch](plans/2026-12-28-tidy-batch.md#chosen-scope).
+
 ## 2026-12-28 - Family HQ board sessions
 
 Follow Star Sling's explicit Boolean opt-in and fixed 180-second idle return so the

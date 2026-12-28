@@ -9,6 +9,8 @@ server, following the sibling project Star Sling. See [docs/ARCHITECTURE.md](doc
 
 ## Layout
 
+Nested Android packages and files illustrate responsibilities within the enforced Android home.
+
 ```
 docs/             living docs, plans and Docket items
 docs/plans/       product and implementation plans
@@ -30,11 +32,13 @@ src/android/      Gradle setup, catalog and wrapper
         hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
         hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
         results/Results.kt, StationResults.kt  station bests, shop earnings and promotions
-        shop/                        sidekick catalog, shared art, previews and confirmation
+        drawing/Art.kt, Scenery.kt   canvas adapter, palette, Compose host, buttons and shared scenery
+        shop/                        sidekick catalog, shared art and gallery
+        shop/ShopFlow.kt             selection, review, pending action, failure and Back
         math/, game/                 curriculum and run rules
         game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
-        math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
+        math/Problem.kt, Curriculum.kt  integer expressions, captioned steps and bounded rank bands
         catching/CatchEngine.kt      staggered drops, rim geometry, lane selection and resolutions
         catching/CatchController.kt  basket and lane input
         catching/CatchScreen.kt, CatchScene.kt, PlanetArt.kt  touch, pause and planet rendering
@@ -52,18 +56,22 @@ src/android/      Gradle setup, catalog and wrapper
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
         cockpit/FlightSpace.kt       planetary views, stars and resumed trail motion
         cockpit/PresentedFrame.kt    when the frame holding a draw finished rendering
+        cockpit/FlightRenderCache.kt   deck frame and dashboard text reused across draws
         cockpit/Dashboard.kt         live status, two-line prompts, score and level
         cockpit/Aurora.kt            round-four F canopy, raised display, towers and trim
         cockpit/AsteroidArt.kt       numbered ore, shots, fragments and shield impact
         cockpit/Miss.kt              missed shot path and incoming asteroid timing
         cockpit/jump/                passage, arrival timing and art
-        learning/CorrectionView.kt   dot examples and numbered worked steps
+        learning/CorrectionView.kt, AnswerPod.kt  dots, numbered worked steps and reveal art
         settings/SettingsScreen.kt   shared controls, version and manual update states
         settings/                    release check, verified download and Android install handoff
+        players/PilotPictureArt.kt   pilot picture badges
+        players/BeforeRanks.kt       device mission label and historical standings
         players/Player.kt            earned rank and saved patrol count per pilot
-        session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, shop, save retries
+        session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, queued writes, retries
                                      and the ActiveGame lifecycle for all five stations
         session/StationController.kt, StationPause.kt  Catch, Moon and Reactor clocks, cues, settlement and pause controls
+        session/PlayerSession.kt     roster, normalized bests, score text and raw history
         session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v4 schema, profiles, sessions and transactions
         storage/PatrolStore.kt       roster with ranked counts, bests, receipts and earnings
@@ -107,7 +115,10 @@ src/script-run/   Node script wrapper (copied template)
 
 Last full review: 2026-12-26 (four lenses, P2 and P3 findings, nothing blocking).
 
-- Shop state in GameViewModel (dk-a00bd0e7).
-- Package grouping: dk-2e02ee49, dk-2dde3ea1.
+Keep the feature packages flat. Grouping hub, players and settings under ship or hangar
+would change tested paths without removing dependencies. Game and math own shared rules.
+Cockpit, learning and results own presentation. Cockpit drawing stays beside its geometry
+and engine. The shared drawing package removes the shop dependency on cockpit.
+See the [tidy batch](docs/plans/2026-12-28-tidy-batch.md) and dk-a8b3df86 for remaining work.
 
 _Living doc - refresh with /project-docs when it drifts._

@@ -1,4 +1,6 @@
-package com.dirtyredz.astromath.cockpit
+package com.dirtyredz.astromath.learning
+
+import com.dirtyredz.astromath.drawing.*
 
 fun Art.pod(number: Int) {
     glow(0f, 0f, 86f, BLUE)

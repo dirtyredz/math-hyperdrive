@@ -1,6 +1,6 @@
 package com.dirtyredz.astromath.moon
 
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.learning.CardBounds

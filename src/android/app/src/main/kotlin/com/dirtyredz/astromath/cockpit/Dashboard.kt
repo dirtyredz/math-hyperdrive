@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.SparseArray
@@ -58,7 +59,7 @@ internal fun CockpitEngine.status() = when {
 
 private val instrumentFont by lazy { Typeface.create("sans-serif", Typeface.BOLD) }
 
-private fun Art.word(text: String, x: Float, baseline: Float, size: Float, color: Int, width: Float) {
+private fun Art.word(dashboardText: DashboardText, text: String, x: Float, baseline: Float, size: Float, color: Int, width: Float) {
     val paint = brush(color)
     val previous = paint.typeface
     paint.typeface = instrumentFont
@@ -67,48 +68,48 @@ private fun Art.word(text: String, x: Float, baseline: Float, size: Float, color
     paint.typeface = previous
 }
 
-internal fun Art.statusStrip(f: CockpitEngine) {
+internal fun Art.statusStrip(dashboardText: DashboardText, f: CockpitEngine) {
     statusHousing()
     if (f.phase == Phase.AIM) {
-        word(f.wave(), 153f, 33f, 21f, ICE, 76f)
+        word(dashboardText, f.wave(), 153f, 33f, 21f, ICE, 76f)
         path("M200 12V38", 0x778badda, 1.6f)
-        word(f.status(), 252f, 33f, 21f, AURORA, 86f)
+        word(dashboardText, f.status(), 252f, 33f, 21f, AURORA, 86f)
     } else {
         val alert = f.phase == Phase.MISS || f.impact || f.teaching || f.phase == Phase.GAME_OVER
-        word(f.status(), 206f, 32f, 18f, if (alert) GOLD else ICE, 184f)
+        word(dashboardText, f.status(), 206f, 32f, 18f, if (alert) GOLD else ICE, 184f)
     }
 }
 
-private fun Art.questionWell(scaleY: Float, prompt: String, solved: Boolean) = group(206f, 50f) {
+private fun Art.questionWell(dashboardText: DashboardText, scaleY: Float, prompt: String, solved: Boolean) = group(206f, 50f) {
     c.scale(1f, 1f / scaleY)
     val split = prompt.indexOf('\n')
     if (split < 0) {
-        word(prompt, 0f, 16f, 46f, if (solved) GOLD else ICE, 218f)
+        word(dashboardText, prompt, 0f, 16f, 46f, if (solved) GOLD else ICE, 218f)
     } else {
-        word(prompt.substring(0, split), 0f, -13f, 36f, ICE, 214f)
-        word(prompt.substring(split + 1), 0f, 40f, 40f, AURORA, 214f)
+        word(dashboardText, prompt.substring(0, split), 0f, -13f, 36f, ICE, 214f)
+        word(dashboardText, prompt.substring(split + 1), 0f, 40f, 40f, AURORA, 214f)
     }
 }
 
-internal fun Art.console(view: FlightGeometry, prompt: String, solved: Boolean,
+internal fun Art.console(dashboardText: DashboardText, view: FlightGeometry, prompt: String, solved: Boolean,
                          score: Int, shields: Int, level: Int) = group(0f, view.deckY) {
     c.scale(1f, view.deckScale)
     wings(shields)
     raisedDisplay()
-    questionWell(view.deckScale, prompt, solved)
+    questionWell(dashboardText, view.deckScale, prompt, solved)
     grille()
     counterHousing()
     fun row(y: Float, title: String, value: String, size: Float, color: Int) = group(375f, y) {
         c.scale(1f, 1f / view.deckScale)
-        word(title, 0f, -9f, 14f, 0xffc7e3ff.toInt(), 50f)
-        word(value, 0f, 19f, size, color, 52f)
+        word(dashboardText, title, 0f, -9f, 14f, 0xffc7e3ff.toInt(), 50f)
+        word(dashboardText, value, 0f, 19f, size, color, 52f)
     }
     row(99f, "SCORE", dashboardText.number(score), 23f, 0xffffdc66.toInt())
     row(171f, "LEVEL", dashboardText.number(level), 30f, ICE)
 }
 
-internal fun Art.dashboard(f: CockpitEngine, view: FlightGeometry, level: Int, jump: Jump) {
+internal fun Art.dashboard(dashboardText: DashboardText, f: CockpitEngine, view: FlightGeometry, level: Int, jump: Jump) {
     val question = if (jump.incoming) checkNotNull(f.run.next) else f.run.current
     val solved = f.teaching || f.chain() == Chain.CLEAR || (f.phase == Phase.JUMP && !jump.incoming)
-    console(view, dashboardText.prompt(question, solved), solved, f.displayScore, f.shield, level)
+    console(dashboardText, view, dashboardText.prompt(question, solved), solved, f.displayScore, f.shield, level)
 }

@@ -6,30 +6,32 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import com.dirtyredz.astromath.cockpit.*
-import com.dirtyredz.astromath.hub.city
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.*
-import com.dirtyredz.astromath.session.GameViewModel
-import com.dirtyredz.astromath.session.ShopStep
 
 @Composable
-fun ShopScreen(vm: GameViewModel) {
+internal fun ShopScreen(
+    shop: Shop, flow: ShopFlow, select: (Sidekick) -> Unit, review: (Sidekick) -> Unit,
+    submit: (Sidekick, ShopAction) -> Unit, hub: () -> Unit, back: () -> Unit,
+) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = 412f * maxHeight.value / maxWidth.value
-        val shop = vm.session.shop
-        val item = vm.preview
-        val step = vm.shopStep
-        if (step == ShopStep.PREVIEW || (item in shop.owned && step == ShopStep.SAVING)) {
-            Gallery(vm, height, shop, item, step == ShopStep.SAVING)
+        val item = flow.item
+        val state = flow.state
+        val saving = state is ShopState.Saving
+        if (state == ShopState.Preview || state == ShopState.Saving(ShopAction.EQUIP)) {
+            Gallery(height, shop, item, saving, flow.galleryAction(shop), select, review, submit, hub)
         } else {
-            Purchase(vm, height, shop, item, step)
+            Purchase(height, shop, item, state, review, submit, back)
         }
     }
 }
 
 @Composable
 private fun BoxWithConstraintsScope.Gallery(
-    vm: GameViewModel, height: Float, shop: Shop, item: Sidekick, saving: Boolean,
+    height: Float, shop: Shop, item: Sidekick, saving: Boolean, available: ShopAction?,
+    select: (Sidekick) -> Unit, review: (Sidekick) -> Unit,
+    submit: (Sidekick, ShopAction) -> Unit, hub: () -> Unit,
 ) {
     val compact = ((915f - height) / 183f).coerceIn(0f, 1f)
     val deck = height - 459 + 55 * compact
@@ -68,7 +70,7 @@ private fun BoxWithConstraintsScope.Gallery(
         label(message, 206f, height - 106, 16f, if (owned || shop.canBuy(item)) MINT else GOLD,
             364f, outline = true)
     }
-    PilotButton(19f, "‹ Hub", 22f, 87f, enabled = !saving, action = vm::hub)
+    PilotButton(19f, "‹ Hub", 22f, 87f, enabled = !saving, action = hub)
     Sidekick.entries.forEachIndexed { index, choice ->
         val x = if (index < 4) 22f + index * 94 else 69f + (index - 4) * 94
         val y = deck + 29 - 9 * compact + (index / 4) * (cardHeight + 10)
@@ -81,7 +83,7 @@ private fun BoxWithConstraintsScope.Gallery(
         Illustration(place(x, y, 86f, cardHeight).semantics {
             contentDescription = "${choice.title}, $status"
             selected = active
-        }.clickable(enabled = !saving, role = Role.Button) { vm.preview(choice) }, cardHeight, 86f) {
+        }.clickable(enabled = !saving, role = Role.Button) { select(choice) }, cardHeight, 86f) {
             box(1f, 1f, 84f, cardHeight - 2, 16f, if (active) 0xff144671.toInt() else INK,
                 if (active) MINT else STEEL, if (active) 3f else 1.5f)
             group(43f, 41f - compact * 9, .68f - .12f * compact) { sidekick(choice) }
@@ -91,28 +93,27 @@ private fun BoxWithConstraintsScope.Gallery(
     }
     val action = when {
         saving -> "Equipping…"
-        equipped -> "Back to hub"
-        owned -> "Equip $name"
-        shop.canBuy(item) -> "Buy $name · ${item.price} pts"
+        available == ShopAction.EQUIP -> "Equip $name"
+        available == ShopAction.BUY -> "Buy $name · ${item.price} pts"
         else -> "Back to hub"
     }
     PilotButton(height - 76, action, primary = true, enabled = !saving) {
-        when {
-            equipped -> vm.hub()
-            owned -> vm.updateShop(item, ShopAction.EQUIP)
-            shop.canBuy(item) -> vm.reviewPurchase(item)
-            else -> vm.hub()
+        when (available) {
+            ShopAction.EQUIP -> submit(item, ShopAction.EQUIP)
+            ShopAction.BUY -> review(item)
+            null -> hub()
         }
     }
 }
 
 @Composable
 private fun BoxWithConstraintsScope.Purchase(
-    vm: GameViewModel, height: Float, shop: Shop, item: Sidekick, step: ShopStep,
+    height: Float, shop: Shop, item: Sidekick, state: ShopState,
+    review: (Sidekick) -> Unit, submit: (Sidekick, ShopAction) -> Unit, back: () -> Unit,
 ) {
-    val failed = step == ShopStep.FAILED
-    val saving = step == ShopStep.SAVING
-    val equip = item in shop.owned
+    val failed = state is ShopState.Failed
+    val saving = state is ShopState.Saving
+    val equip = state == ShopState.Failed(ShopAction.EQUIP)
     val name = item.title
     val title = when {
         equip -> "Couldn’t equip $name"
@@ -157,16 +158,16 @@ private fun BoxWithConstraintsScope.Purchase(
         }
     }
     if (equip) {
-        PilotButton(top + 560, "Back to shop", primary = true, action = vm::back)
+        PilotButton(top + 560, "Back to shop", primary = true, action = back)
         return
     }
-    PilotButton(top + 560, if (failed) "Shop" else "Cancel", 24f, 150f, enabled = !saving, action = vm::back)
+    PilotButton(top + 560, if (failed) "Shop" else "Cancel", 24f, 150f, enabled = !saving, action = back)
     val buy = when {
         saving -> "Saving…"
         failed -> "Try again"
         else -> "Buy · ${item.price} pts"
     }
     PilotButton(top + 560, buy, 186f, 202f, primary = true, enabled = !saving) {
-        if (failed) vm.reviewPurchase(item) else vm.updateShop(item, ShopAction.BUY)
+        if (failed) review(item) else submit(item, ShopAction.BUY)
     }
 }

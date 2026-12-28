@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -19,7 +20,7 @@ private fun Art.ore() {
     dot(7f, 40f, 7f, 0xff462945.toInt())
 }
 
-internal fun Art.numbered(pos: Asteroid, number: Int) = group(pos.x, pos.y, pos.scale) {
+internal fun Art.numbered(dashboardText: DashboardText, pos: Asteroid, number: Int) = group(pos.x, pos.y, pos.scale) {
     group(0f, 0f, angle = pos.tilt) { ore() }
     val text = dashboardText.number(number)
     label(text, 0f, -1f, if (text.length > 2) 31f else 39f, ICE, 75f)
@@ -70,11 +71,11 @@ private fun Art.explosion(pos: Asteroid, size: Float, angle: Float) =
         dot(0f, 0f, 18f, ICE)
     }
 
-fun Art.asteroids(f: CockpitEngine, view: FlightGeometry, reduced: Boolean, chain: Chain?) {
+internal fun Art.asteroids(dashboardText: DashboardText, f: CockpitEngine, view: FlightGeometry, reduced: Boolean, chain: Chain?) {
     fun position(i: Int) = view.project(i, f.approach, reduced)
     for (i in 0..2) {
         if (chain == Chain.CLEAR || (chain == Chain.SPLIT && i == f.fired)) continue
-        numbered(position(i), f.run.current.choices[i])
+        numbered(dashboardText, position(i), f.run.current.choices[i])
     }
     if (chain == null) return
     val source = position(f.fired)
@@ -98,7 +99,7 @@ private fun Art.missedShot(bolt: Bolt) {
     dot(bolt.x, bolt.y, 7f, ICE)
 }
 
-internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Boolean) {
+internal fun Art.shieldHit(dashboardText: DashboardText, f: CockpitEngine, view: FlightGeometry, reduced: Boolean) {
     val impact = f.impact
     val miss = Miss(f.age, reduced, f.missKind)
     val travel = if (impact) 1f else miss.travel
@@ -109,11 +110,20 @@ internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Bool
         group(end.x, end.y, 1.4f) { flightBurst(CORAL, 1f) }
     }
     for (i in 0..2) {
-        numbered(view.closing(i, f.approach, reduced, travel), f.run.current.choices[i])
+        numbered(dashboardText, view.closing(i, f.approach, reduced, travel), f.run.current.choices[i])
     }
     if (impact) group(MUZZLE_X, view.field) {
         val arc = "M-198 4Q0 -86 198 4"
         path(arc, MINT, 9f)
         path(arc, ICE, 3f)
+    }
+}
+
+private fun Art.burst() {
+    repeat(21) {
+        group(0f, 0f, .6f + it * 37 % 65 / 100f, it * 17f) {
+            path("M-4 -37L0 -100L4 -39Z", if (it % 2 == 0) GOLD else ICE)
+            box(7f, -78f, 6f, 11f, 1f, GOLD)
+        }
     }
 }

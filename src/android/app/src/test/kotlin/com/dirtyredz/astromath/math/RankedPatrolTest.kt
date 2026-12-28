@@ -63,7 +63,8 @@ class RankedPatrolTest {
                 val expression = Curriculum.candidate(band, index)
                 prompts.add(expression.prompt)
                 assertTrue(expression.steps.size in 1..3)
-                assertTrue(expression.steps.last().contains(expression.answer.toString()))
+                assertTrue(expression.steps.all { it.caption.isNotBlank() && it.equation.isNotBlank() })
+                assertTrue(expression.steps.last().equation.contains(expression.answer.toString()))
                 checkExpression(band, expression)
             }
             assertTrue("Band $band", prompts.size >= 6)

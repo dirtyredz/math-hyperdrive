@@ -1,7 +1,7 @@
 package com.dirtyredz.astromath.reactor
 
 import android.graphics.Paint
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.learning.correction
 import com.dirtyredz.astromath.math.Arithmetic

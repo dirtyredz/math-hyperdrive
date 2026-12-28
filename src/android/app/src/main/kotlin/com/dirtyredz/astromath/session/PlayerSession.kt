@@ -7,6 +7,8 @@ import com.dirtyredz.astromath.shop.Shop
 fun displayBest(points: Int) =
     points.coerceAtMost(RunEngine.MAX_SCORE) / RunEngine.HIT_POINTS * RunEngine.HIT_POINTS
 
+fun scoreText(points: Int) = "$points / ${RunEngine.MAX_SCORE}"
+
 data class HistoricalBest(val pilotId: String, val grade: Int, val points: Int)
 
 data class PlayerSession(

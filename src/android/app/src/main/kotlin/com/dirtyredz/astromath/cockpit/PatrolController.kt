@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import androidx.compose.runtime.*
 import com.dirtyredz.astromath.audio.Cue
 import com.dirtyredz.astromath.game.RunEngine
@@ -76,9 +77,9 @@ internal class PatrolController(
         update { engine.viewPresented(token, shownAt, reduced()) }
     }
 
-    fun draw(art: Art, geometry: FlightGeometry, companion: Sidekick, refreshRate: Float): Int? {
+    fun draw(art: Art, cache: FlightRenderCache, geometry: FlightGeometry, companion: Sidekick, refreshRate: Float): Int? {
         engine.refreshRate = refreshRate
-        art.flightView(engine, reduced(), geometry, level, companion)
+        art.flightView(cache, engine, reduced(), geometry, level, companion)
         if (phase == Phase.AIM) engine.aimDrawn()
         if (phase == Phase.MISS) missDrawn()
         return if (engine.unpresented) viewToken else null

@@ -1,11 +1,12 @@
 package com.dirtyredz.astromath.reactor
 
+import com.dirtyredz.astromath.math.spoken
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import com.dirtyredz.astromath.cockpit.Illustration
+import com.dirtyredz.astromath.drawing.Illustration
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.players.place
 import com.dirtyredz.astromath.session.GameViewModel
@@ -45,7 +46,7 @@ internal fun ReactorScreen(controller: ReactorController, vm: GameViewModel, pau
             append("Reactor Repair, ${game.circuitHeading}. ")
             if (puzzle.lines.size > 1) append(puzzle.lines.first() + ". ")
             append(puzzle.row(game.displayed))
-            if (game.teaching) append(". ${game.heading}. ${puzzle.problem.steps.joinToString(". ")}")
+            if (game.teaching) append(". ${game.heading}. ${puzzle.problem.steps.spoken()}")
         }
         Illustration(Modifier.fillMaxSize().semantics {
             if (!paused) contentDescription = description

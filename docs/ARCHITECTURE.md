@@ -8,7 +8,9 @@
 - Play, Fly, the cargo hatch, the lunar airlock, the engine room and ranked replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small
-  sums and differences and expression steps for the other families.
+  sums and differences and expression steps for the other families. Each expression pairs
+  a caption with its equation in WorkedStep. RankedProblem caches the rows and the four
+  ranked games read just the equations aloud.
   RankCatalog maps completed questions to 52 levels and calculates the 25–20 second approach.
   ProblemGenerator.rankedPatrol takes the number of already saved patrols. PatrolMix reserves
   slots 1 and 4 for review and introduces the new band in 0, 0, 1, 3, 4, 4 progression slots.
@@ -80,7 +82,8 @@
   Aurora scales the lower 40% vertically to fit the console. FlightGeometry anchors
   both beams to the raised housing and keeps the correction action above it.
   Stars, trails and planets share resumed flight time across misses, teaching and retries.
-  The remembered Art reuses paths, gradients and dashboard labels across draws.
+  The shared drawing package owns the remembered Art, paths, gradients and common scenery.
+  CockpitScreen remembers a FlightRenderCache for the canopy frame and dashboard text.
   Canopy rails depend on deck height. The equation depends on the displayed problem
   and whether its answer is visible, including the incoming question during JUMP.
   The right counter shows the launch level. Functions use a definition above the requested
@@ -116,11 +119,14 @@
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
   for rules 1 and 2 of Sum Patrol and rules 2 of Planet Catch, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
-  apply the change and reload PlayerSession in one transaction. GameViewModel blocks
-  navigation and repeated writes until the result arrives. The gallery, hub and cockpit
+  apply the change and reload PlayerSession in one transaction. ShopFlow owns the preview, review,
+  saving and failure states. It checks actions against the current session and locks
+  submissions before dispatch. GameViewModel guards navigation, serializes the write
+  and installs the returned session. The gallery, hub and cockpit
   share SidekickArt.
 - PatrolStore joins pilots to rules-2 receipt counts and reads ranked bests for the active
-  earned grade on Sum Patrol alongside separate rules-1 history. StationResults uses
+  earned grade on Sum Patrol alongside separate rules-1 history.
+  PlayerSession keeps raw history and shares best normalization and score formatting. StationResults uses
   the receipt’s activity-specific launch-grade best. Each ranked receipt earns six questions.
   GameDatabase assembles PlayerSession inside the transaction.
   Ordinary loads can omit unavailable records and history but require counts and shop data.
