@@ -2,6 +2,15 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
+## Reactor Repair · S2c proposal
+
+[Read the plan](../plans/math-hyperdrive-reactor-repair.md) and [open the phone storyboard](reactor/overview.html)
+or [download the sheet](reactor/overview.png). Select any state for scalable artwork.
+Compare the circuit on [phone](reactor/phone-play.html), [board](reactor/board-play.html)
+and [compact](reactor/compact-play.html). See [Level 44](reactor/phone-high.html) for the proposed function controls.
+The earlier build-nine study below predates earned ranks.
+Run `node docs/mockups/reactor/export.mjs` from the repo root to regenerate the drawings and PNGs.
+
 ## Moon Hop · S2b approved screens
 
 [Read the plan](../plans/math-hyperdrive-moon-hop.md) and [open the phone storyboard](moon/overview.html)
