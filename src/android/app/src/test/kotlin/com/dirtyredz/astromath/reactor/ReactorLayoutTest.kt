@@ -58,8 +58,17 @@ class ReactorLayoutTest {
     @Test fun teachingTouchAreaCoversTheWholeDrawnButton() {
         for ((width, height) in listOf(320f to 569f, 360f to 800f, 412f to 915f, 1080f to 1920f)) {
             val view = ReactorLayout(width, height)
-            assertTrue(view.action.y <= view.card.actionY)
-            assertTrue(view.action.y + view.action.h >= view.card.actionY + 58f)
+            assertTrue(view.action.y <= view.card.actionY - 1.5f)
+            assertTrue(view.action.y + view.action.h >= view.card.actionY + 59.5f)
+        }
+    }
+
+    @Test fun teachingHitRectangleEqualsThePaintedButtonAndStroke() {
+        // Short viewports, where the minimum touch size does not exceed the painted height.
+        for ((width, height) in listOf(412f to 732f, 1080f to 1920f)) {
+            val view = ReactorLayout(width, height)
+            // Art.button paints (46, actionY) 320 x 58 with a centred 3-unit stroke.
+            assertEquals(Target(44.5f, view.card.actionY - 1.5f, 323f, 61f), view.action)
         }
     }
 

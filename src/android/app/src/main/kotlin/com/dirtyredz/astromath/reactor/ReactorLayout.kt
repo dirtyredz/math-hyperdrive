@@ -33,9 +33,9 @@ internal class ReactorLayout(widthDp: Float, heightDp: Float) {
     val equationEnd = equationTop + equationHeight
     val hintY = equationEnd + (tray - equationEnd) * (.28f + .07f * tall)
     val columnY = tray - minOf(19f, (tray - equationEnd) * .28f)
-    // The drawn teaching button is 58 tall, centred on the bottom controls.
-    private val actionHeight = maxOf(58f, touch)
-    val action = Target(46f, bottom - (actionHeight - touch) / 2, 320f, actionHeight)
+    // The teaching button paints 323 x 61 including its stroke; narrow screens keep the taller minimum.
+    private val actionHeight = maxOf(61f, touch)
+    val action = Target(44.5f, bottom - (actionHeight - touch) / 2, 323f, actionHeight)
     private val cardTop = equationEnd + 12
     private val cardBottom = action.y - 12f
     val card = CardBounds(cardTop, action.cy - 29f, minOf(1f, (cardBottom - cardTop) / 268f), cardBottom)
