@@ -53,6 +53,7 @@ internal class PatrolController(
     override fun pause() {
         if (!resumed) return
         advanceFrame()
+        update { engine.settle() }
         if (phase == Phase.DONE) return
         resumed = false
         engine.pause()

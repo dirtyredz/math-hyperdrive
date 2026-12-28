@@ -29,8 +29,9 @@
   Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
   CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
-  resumed time, publishes frames and selects cues. A final tick at pause or background can
-  reach DONE and hand one RunCommit to GameViewModel before navigation changes. The view
+  resumed time, publishes frames and selects cues. Once the sixth question resolves with a
+  shield left, a pause or background reaches DONE and hands one RunCommit to GameViewModel
+  before navigation changes. The view
   model retries that same receipt and signals COMPLETE after installing the session and entering Results.
 - CockpitEngine starts Play, Fly, replay, restart and retry with a locked 390 ms ARRIVAL.
   The engine ends ARRIVAL two display refreshes early, so the AIM frame lands at 390 ms on screen.
