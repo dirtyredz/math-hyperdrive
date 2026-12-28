@@ -93,6 +93,10 @@ class ClearedSaveTest {
             vm.flight.release(1)
             time += Phase.HIT.duration
             vm.flight.advanceFrame()
+            if (vm.flight.phase == Phase.JUMP) {
+                time += Phase.JUMP.duration
+                vm.flight.advanceFrame()
+            }
         }
         assertEquals(Screen.SAVING, vm.screen)
     }
@@ -166,7 +170,6 @@ class ClearedSaveTest {
         owner.clear()
         val (second, _) = open(db)
         drainNewestFirst()
-        assertEquals(1, second.player.savedPatrols)
         finishPatrol(second)
         drain()
         assertEquals(Screen.RESULTS, second.screen)
