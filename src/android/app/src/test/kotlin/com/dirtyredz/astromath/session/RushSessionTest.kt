@@ -134,33 +134,30 @@ class RushSessionTest {
         assertEquals(1, attempts.size)
     }
 
-    @Test fun idleLoopsReturnCommitPauseAndMotionOffKeepTrioUntilCorrected() {
+    @Test fun expiryRequiresRetryAndKeepsTrioUntilCorrected() {
         launch()
         val first = engine.ring
-        rush.fly()
         val old = rush.gesture
-        rush.steer(0, old)
-        rush.steer(2, old)
-        repeat(2) {
-            time += 50000
-            rush.advanceFrame()
-            assertEquals(Wave.RETURN, engine.phase)
-            time += 50000
-            rush.advanceFrame()
-            assertEquals(2, engine.lane)
-            assertSame(first, engine.ring)
-        }
-        vm.pause()
-        vm.resume()
+        rush.steer(first.choices.indexOf(first.answer), old)
+        time += 4400
+        rush.fly()
+        assertEquals(Wave.WRONG, engine.phase)
+        assertNull(engine.chosen)
+        assertFalse(engine.locked)
+        assertEquals("Missed the rings!", engine.failureHeading)
+        time += 50000
+        rush.advanceFrame()
+        assertEquals(Wave.WRONG, engine.phase)
+        assertEquals(0, engine.matches)
+        rush.retry()
         rush.steer(1, old)
-        assertEquals(2, engine.lane)
-        time += Wave.APPROACH.duration
+        assertNull(engine.lane)
+        assertSame(first, engine.ring)
+        assertEquals(0f, engine.depth, 0f)
         choose(false)
         assertTrue(engine.locked)
         val wrong = engine.lane
         rush.steer((wrong!! + 1) % 3, rush.gesture)
-        time += Wave.RETURN.duration
-        rush.advanceFrame()
         assertEquals(Wave.CROSS, engine.phase)
         time += Wave.CROSS.duration - 1
         vm.pause()
