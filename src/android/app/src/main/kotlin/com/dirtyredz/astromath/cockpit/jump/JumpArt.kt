@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit.jump
 
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.cockpit.*
 import kotlin.math.atan2
 
@@ -16,7 +17,7 @@ internal fun Art.rush(view: FlightGeometry, jump: Jump) {
     }
 }
 
-internal fun Art.jumpField(f: CockpitEngine, view: FlightGeometry, jump: Jump) {
+internal fun Art.jumpField(dashboardText: DashboardText, f: CockpitEngine, view: FlightGeometry, jump: Jump) {
     if (f.success != null && jump.flash > 0f) {
         group(206f, view.focus, 1 + jump.travel * 2) {
             c.translate(-206f, -view.focus)
@@ -26,10 +27,10 @@ internal fun Art.jumpField(f: CockpitEngine, view: FlightGeometry, jump: Jump) {
             }
         }
     }
-    if (jump.incoming) arriving(view, checkNotNull(f.run.next).choices, jump)
+    if (jump.incoming) arriving(dashboardText, view, checkNotNull(f.run.next).choices, jump)
 }
 
-internal fun Art.arriving(view: FlightGeometry, choices: List<Int>, pose: Jump) {
+internal fun Art.arriving(dashboardText: DashboardText, view: FlightGeometry, choices: List<Int>, pose: Jump) {
     if (pose.scale <= 0f) return
     repeat(3) { i ->
         val pos = view.incoming(i, pose.scale)
@@ -38,6 +39,6 @@ internal fun Art.arriving(view: FlightGeometry, choices: List<Int>, pose: Jump) 
             path("M-30 0L0 -122L30 0Z", faded(0x8cffe3b9.toInt(), pose.trails))
             path("M-14 0L0 -136", faded(ICE, pose.trails), 3f)
         }
-        numbered(pos, choices[i])
+        numbered(dashboardText, pos, choices[i])
     }
 }

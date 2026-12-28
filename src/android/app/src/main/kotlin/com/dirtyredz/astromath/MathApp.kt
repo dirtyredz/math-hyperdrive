@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath
 
+import com.dirtyredz.astromath.drawing.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState

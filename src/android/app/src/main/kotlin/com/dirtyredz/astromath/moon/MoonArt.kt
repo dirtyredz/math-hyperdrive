@@ -1,6 +1,6 @@
 package com.dirtyredz.astromath.moon
 
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.*
 
 private fun Art.crater(x: Float, y: Float, radius: Float) = group(x, y, radius / 40f) {

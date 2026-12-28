@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import android.graphics.LinearGradient
 import android.graphics.Shader
 
@@ -57,8 +58,8 @@ internal class WindowFrame(val y: Float) {
     val trim = cap.create(20f, y + 24)
 }
 
-internal fun Art.windowFrame(y: Float) {
-    val frame = window?.takeIf { it.y == y } ?: WindowFrame(y).also { window = it }
+internal fun Art.windowFrame(frame: WindowFrame) {
+    val y = frame.y
     mirror {
         path(frame.rail, ICE, shader = frame.shell)
         path(frame.rail, NAVY, 6f)

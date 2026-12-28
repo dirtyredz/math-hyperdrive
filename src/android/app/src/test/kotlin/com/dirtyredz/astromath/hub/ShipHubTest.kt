@@ -12,9 +12,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
-import com.dirtyredz.astromath.cockpit.ICE
-import com.dirtyredz.astromath.cockpit.MINT
-import com.dirtyredz.astromath.cockpit.SOFT
+import com.dirtyredz.astromath.drawing.ICE
+import com.dirtyredz.astromath.drawing.MINT
+import com.dirtyredz.astromath.drawing.SOFT
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.GameViewModelTest
 import kotlin.math.roundToInt

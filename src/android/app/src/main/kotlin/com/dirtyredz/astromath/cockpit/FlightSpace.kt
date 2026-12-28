@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import com.dirtyredz.astromath.cockpit.jump.Jump

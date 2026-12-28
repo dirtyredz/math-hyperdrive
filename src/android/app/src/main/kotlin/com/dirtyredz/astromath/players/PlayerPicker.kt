@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.session.GameViewModel

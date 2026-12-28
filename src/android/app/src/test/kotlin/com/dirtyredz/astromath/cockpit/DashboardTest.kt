@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import android.graphics.Bitmap
 import com.dirtyredz.astromath.catching.planet
 import com.dirtyredz.astromath.moon.ledge
@@ -27,6 +28,7 @@ class DashboardTest {
         FlightGeometry(412f, 915f), FlightGeometry(360f, 800f), FlightGeometry(1080f, 1920f)
     )
     private val bitmap = Bitmap.createBitmap(412, 915, Bitmap.Config.ARGB_8888)
+    private val cache = FlightRenderCache()
     private val art = Art()
     private val pixels = IntArray(bitmap.width * bitmap.height)
 
@@ -84,15 +86,15 @@ class DashboardTest {
             val sy = view.deckScale
             val well = Rect(94, (y - 17 * sy).toInt(), 318, (y + 122 * sy).toInt())
             for (q in questions) {
-                draw { console(view, "${q.prompt} = ?", false, 0, 3, 5) }
+                draw { console(cache.text, view, "${q.prompt} = ?", false, 0, 3, 5) }
                 assertTrue(well.contains(bounds(ICE, 80, 332)))
-                draw { console(view, "${q.prompt} = ${q.answer}", true, 60, 2, 5) }
+                draw { console(cache.text, view, "${q.prompt} = ${q.answer}", true, 60, 2, 5) }
                 assertTrue(well.contains(bounds(GOLD, 80, 332)))
             }
             val long = "99 + 99 + 99 + 99 + 99 + 99"
             for ((first, second) in listOf("f(x) = 9x \u2212 9" to "Find f(\u22129)",
                 long to "Find the sum", "Find the sum" to long)) {
-                draw { console(view, "$first\n$second", false, 1240, 2, 40) }
+                draw { console(cache.text, view, "$first\n$second", false, 1240, 2, 40) }
                 val upper = bounds(ICE, 80, 332)
                 val lower = bounds(AURORA, 90, 322, y.toInt(), (y + 110 * sy).toInt())
                 assertTrue(well.contains(upper))
@@ -106,7 +108,7 @@ class DashboardTest {
     @Test fun longFunctionAndItsWorkedStepsFitEachViewport() {
         val q = RankedProblem(PatrolMix.forPatrol(263)[4], Quadratic(4, -9, -5), listOf(90, 72, -8))
         for (view in views) for (solved in listOf(false, true)) {
-            draw { console(view, q.display(solved), solved, 30, 1, 44) }
+            draw { console(cache.text, view, q.display(solved), solved, 30, 1, 44) }
             val top = view.deckY.toInt()
             val upper = bounds(ICE, 80, 332)
             val lower = bounds(AURORA, 90, 322, top, top + 90)
@@ -123,7 +125,7 @@ class DashboardTest {
             fun y(offset: Int) = (view.deckY + offset * view.deckScale).toInt()
             val level = listOf(1, 2, 44, 52)[count]
             val score = listOf(0, 60, 1240, 9999)[count]
-            draw { console(view, "3 + 4 = ?", false, score, count, level) }
+            draw { console(cache.text, view, "3 + 4 = ?", false, score, count, level) }
             val scoreText = bounds(0xffffdc66.toInt(), 335)
             val levelText = bounds(ICE, 335, 412, y(135), y(230))
             val titles = 0xffc7e3ff.toInt()
@@ -148,19 +150,22 @@ class DashboardTest {
         val questions = ProblemGenerator(Random(42)).rankedPatrol(120).toMutableList()
         questions[0] = RankedProblem(questions[0].slot, Arithmetic(8, Op.MUL, 1), listOf(8, 9, 6))
         val engine = CockpitEngine(RunEngine(questions), 1, true)
-        draw { flightView(engine, false, views.first(), 5, Sidekick.TEMPO) }
+        draw { flightView(cache, engine, false, views.first(), 5, Sidekick.TEMPO) }
+        val frame = cache.window(views.first().deckY)
+        assertSame(frame, cache.window(views.first().deckY))
+        assertNotSame(frame, cache.window(views.last().deckY))
         val initial = pixels.copyOf()
-        draw { flightView(engine, false, views.last(), 5, Sidekick.TEMPO) }
+        draw { flightView(cache, engine, false, views.last(), 5, Sidekick.TEMPO) }
         assertFalse(initial.contentEquals(pixels))
         // Native SDK 35 AIM frames. Re-recorded for dk-79007520: Motion ON now opens with far rocks.
         // The frames include the equipped companion.
         assertEquals(1443806865, initial.contentHashCode())
         assertEquals(2048962739, pixels.contentHashCode())
-        draw { flightView(engine, false, views.first(), 5, Sidekick.TEMPO) }
+        draw { flightView(cache, engine, false, views.first(), 5, Sidekick.TEMPO) }
         assertArrayEquals(initial, pixels)
         assertSame(engine.wave(), engine.wave())
         val q = engine.run.current
-        val text = art.dashboardText
+        val text = cache.text
         assertSame(text.prompt(q, false), text.prompt(q, false))
         assertEquals("${q.prompt} = ${q.answer}", text.prompt(q, true))
         val next = checkNotNull(engine.run.next)
@@ -180,7 +185,7 @@ class DashboardTest {
 
     @Test fun statusAndPauseHaveSeparateWindows() {
         val engine = CockpitEngine(RunEngine(ProblemGenerator(Random(42)).rankedPatrol(120)), 5, true)
-        draw { statusStrip(engine) }
+        draw { statusStrip(cache.text, engine) }
         assertTrue(Rect(106, 1, 198, 47).contains(bounds(ICE, 0, 330)))
         assertTrue(Rect(202, 1, 306, 47).contains(bounds(AURORA)))
         assertTrue(Rect(356, 10, 394, 47).contains(bounds(ICE, 330)))

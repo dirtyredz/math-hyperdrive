@@ -1,7 +1,7 @@
 package com.dirtyredz.astromath.learning
 
 import android.graphics.Paint
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.math.*
 
 data class CardBounds(val cardTop: Float, val actionY: Float, val cardScale: Float, val bottom: Float = actionY - 13f)

@@ -12,8 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dirtyredz.astromath.cockpit.INK
-import com.dirtyredz.astromath.cockpit.MINT
+import com.dirtyredz.astromath.drawing.INK
+import com.dirtyredz.astromath.drawing.MINT
 
 @Composable
 internal fun BoardChrome(modifier: Modifier, exit: () -> Unit, content: @Composable () -> Unit) {

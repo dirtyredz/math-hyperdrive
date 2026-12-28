@@ -7,8 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import com.dirtyredz.astromath.cockpit.*
-import com.dirtyredz.astromath.hub.city
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.RankCatalog
 
 @Composable

@@ -10,7 +10,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.dirtyredz.astromath.cockpit.Illustration
+import com.dirtyredz.astromath.drawing.Illustration
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel

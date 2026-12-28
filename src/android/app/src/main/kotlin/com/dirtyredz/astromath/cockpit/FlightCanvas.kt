@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.cockpit.jump.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RunEngine
@@ -12,29 +13,29 @@ internal fun Art.flightSidekick(item: Sidekick) {
     group(44f, 46f, .59f) { sidekick(item) }
 }
 
-internal fun Art.flightView(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int,
+internal fun Art.flightView(cache: FlightRenderCache, f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int,
                             companion: Sidekick) {
-    flightScene(f, reduced, view, level)
+    flightScene(cache, f, reduced, view, level)
     flightSidekick(companion)
 }
 
-private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
+private fun Art.flightScene(cache: FlightRenderCache, f: CockpitEngine, reduced: Boolean, view: FlightGeometry, level: Int) {
     if (f.phase == Phase.DONE) return
     val jump = f.jump(reduced)
     flightSpace(view, f.run.index, jump, f.skyDrift(reduced))
-    windowFrame(view.deckY)
+    windowFrame(cache.window(view.deckY))
     when (f.phase) {
-        Phase.ARRIVAL -> if (!reduced) arriving(view, f.run.current.choices, arrival(f.arrivalDrawAge))
-        Phase.AIM, Phase.HIT, Phase.CORRECTED -> asteroids(f, view, reduced, f.chain())
-        Phase.JUMP -> if (!reduced) jumpField(f, view, jump)
-        Phase.MISS -> shieldHit(f, view, reduced)
+        Phase.ARRIVAL -> if (!reduced) arriving(cache.text, view, f.run.current.choices, arrival(f.arrivalDrawAge))
+        Phase.AIM, Phase.HIT, Phase.CORRECTED -> asteroids(cache.text, f, view, reduced, f.chain())
+        Phase.JUMP -> if (!reduced) jumpField(cache.text, f, view, jump)
+        Phase.MISS -> shieldHit(cache.text, f, view, reduced)
         Phase.RETRY, Phase.REVEAL -> {
-            if (f.impact) shieldHit(f, view, reduced)
+            if (f.impact) shieldHit(cache.text, f, view, reduced)
             else correction(view.card, f.run.current, f.run.wrong, f.phase == Phase.REVEAL,
                 if (reduced) 1f else ((f.age - CockpitEngine.IMPACT_MS) / 630f).coerceAtMost(1f))
         }
         Phase.GAME_OVER -> {
-            if (f.impact) shieldHit(f, view, reduced)
+            if (f.impact) shieldHit(cache.text, f, view, reduced)
             group(206f, minOf(view.focus, view.field - 245f)) {
                 box(-161f, -62f, 322f, 124f, 22f, INK, HOT, 4f)
                 label("Shields down!", 0f, -20f, 38f, GOLD, 292f)
@@ -46,6 +47,6 @@ private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeom
     if (f.success == Attempt.FIRST && (f.phase == Phase.JUMP || f.chain() == Chain.CLEAR) && !jump.incoming) {
         label("+${RunEngine.HIT_POINTS}", 206f, view.field * .56f, 40f, GOLD, outline = true)
     }
-    statusStrip(f)
-    dashboard(f, view, level, jump)
+    statusStrip(cache.text, f)
+    dashboard(cache.text, f, view, level, jump)
 }

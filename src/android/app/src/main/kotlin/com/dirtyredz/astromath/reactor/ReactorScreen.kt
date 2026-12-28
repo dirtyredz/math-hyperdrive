@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import com.dirtyredz.astromath.cockpit.Illustration
+import com.dirtyredz.astromath.drawing.Illustration
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.players.place
 import com.dirtyredz.astromath.session.GameViewModel

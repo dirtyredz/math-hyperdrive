@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -41,7 +42,7 @@ class MissDrawTest {
             }
             fun checkFrame() {
                 val canvas = Recorder()
-                Art().render(canvas) { shieldHit(engine, view, off) }
+                Art().render(canvas) { shieldHit(DashboardText(), engine, view, off) }
                 assertTrue(canvas.drawn.containsAll(listOf("8", "7", "5")))
                 if (timeout) assertFalse("bolt" in canvas.drawn)
             }
@@ -70,7 +71,7 @@ class MissDrawTest {
         assertEquals(Phase.MISS, engine.phase)
         val view = FlightGeometry(412f, 915f)
         val canvas = Recorder()
-        Art().render(canvas) { shieldHit(engine, view, false) }
+        Art().render(canvas) { shieldHit(DashboardText(), engine, view, false) }
         val bolt = canvas.drawn.lastIndexOf("bolt")
         assertTrue(bolt >= 0)
         assertTrue(bolt < canvas.drawn.indexOf("8"))

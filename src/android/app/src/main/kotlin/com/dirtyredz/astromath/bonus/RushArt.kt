@@ -1,7 +1,7 @@
 package com.dirtyredz.astromath.bonus
 
 import android.graphics.Paint
-import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.panel
 import kotlin.math.sin
 

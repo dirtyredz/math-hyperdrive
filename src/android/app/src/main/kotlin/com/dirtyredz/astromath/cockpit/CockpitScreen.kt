@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.drawing.*
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -23,6 +24,7 @@ internal fun CockpitScreen(
     onPause: () -> Unit,
 ) {
     val window = checkNotNull(LocalActivity.current).window
+    val cache = remember(flight) { FlightRenderCache() }
     val presented = remember(flight) { PresentedFrame(flight::viewPresented) }
     DisposableEffect(window, presented) {
         val stop = presented.listen(window)
@@ -73,7 +75,7 @@ internal fun CockpitScreen(
         }.semantics { contentDescription = "$description. Flying with ${companion.title}" }, height = geometry.height) {
             flight.frame
             val refreshRate = window.decorView.display?.refreshRate ?: 0f
-            flight.draw(this, geometry, companion, refreshRate)?.let(presented::drawn)
+            flight.draw(this, cache, geometry, companion, refreshRate)?.let(presented::drawn)
         }
         geometry.pauseButton.control("Pause", onPause)
         if (teaching) {
