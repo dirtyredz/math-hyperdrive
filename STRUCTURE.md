@@ -25,6 +25,7 @@ src/android/      Gradle setup, catalog and wrapper
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
+        MathApplication.kt           the one app-wide store
         hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
         hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
         results/Results.kt, StationResults.kt  station bests, shop earnings and promotions

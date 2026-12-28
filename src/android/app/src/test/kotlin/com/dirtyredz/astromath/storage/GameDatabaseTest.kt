@@ -98,7 +98,7 @@ class GameDatabaseTest {
             }
             session
         }
-        val first = BonusReceipt(before.active.id, 0)
+        val first = BonusReceipt(before.active.id)
         GameDatabase(context).use { db ->
             assertEquals(before, db.load())
             assertEquals(4, db.readableDatabase.version)
@@ -110,10 +110,11 @@ class GameDatabaseTest {
             val other = db.save(Player("Rio", Picture.MOON))!!
             assertEquals(0L, other.bonusStars)
             assertNull(db.saveBonus(first.copy(pilot = other.active.id)))
-            assertEquals(8L, db.saveBonus(BonusReceipt(other.active.id, 0)))
+            assertEquals(8L, db.saveBonus(BonusReceipt(other.active.id)))
             assertEquals(8L, db.select(before.active.id)!!.bonusStars)
-            assertEquals(16L, db.saveBonus(BonusReceipt(before.active.id, 8)))
-            assertNull(db.saveBonus(first))
+            val second = BonusReceipt(before.active.id)
+            assertEquals(16L, db.saveBonus(second))
+            assertEquals(16L, db.saveBonus(second))
         }
         GameDatabase(context).use { db ->
             val after = db.load()!!

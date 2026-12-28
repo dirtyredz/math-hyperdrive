@@ -16,8 +16,11 @@
   Load the shop outside the optional leaderboard fallback so a failed read cannot show
   an empty wallet or reset equipment.
 - Never insert Comet Rush into ranked receipts. The rank query counts every rules-2 row.
-  Keep the same flight ID and starting total on save failure. Settle an eighth match
+  Keep the same flight ID on save failure. Settle an eighth match
   even when the pause tick itself crosses the ring.
+- **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
+  transaction, and a new screen can load before the write lands -> never close the app's store,
+  and send every load and write through GameViewModel's `stored` so they run in request order.
 - A second miss resolves the question before Continue. Catch, Moon and Reactor must settle
   the sixth answer on pause or background, including a landing at the pause timestamp.
   Reactor must check the entire row. A correct total with a wrong sign is a miss.

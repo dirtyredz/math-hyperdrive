@@ -7,8 +7,11 @@ import android.database.sqlite.SQLiteOpenHelper
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.*
 import com.dirtyredz.astromath.shop.*
+import kotlinx.coroutines.sync.Mutex
 
-interface PlayerStore : AutoCloseable {
+interface PlayerStore {
+    /** Shared by every caller of this store to run its calls in request order. */
+    val queue: Mutex
     fun settings(): DeviceSettings
     fun configure(settings: DeviceSettings)
     fun load(): PlayerSession?
@@ -33,6 +36,7 @@ internal fun readSettings(saved: Map<String, *>) = DeviceSettings(
 
 class GameDatabase(context: Context) : SQLiteOpenHelper(context, "patrol.db", null, 4), PlayerStore {
     private val prefs = context.getSharedPreferences("cadet", Context.MODE_PRIVATE)
+    override val queue = Mutex()
 
     override fun settings() = readSettings(prefs.all)
 

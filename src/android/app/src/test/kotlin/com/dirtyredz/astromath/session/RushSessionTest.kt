@@ -15,7 +15,7 @@ class RushSessionTest {
     private val store = object : PlayerStore by guest {
         override fun saveBonus(receipt: BonusReceipt): Long? {
             attempts.add(receipt)
-            return if (fail) null else receipt.previous + 8
+            return if (fail) null else 8L * attempts.distinct().size
         }
     }
     private var time = 0L

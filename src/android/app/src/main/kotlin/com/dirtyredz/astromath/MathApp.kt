@@ -28,12 +28,11 @@ import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
 import com.dirtyredz.astromath.shop.*
 import com.dirtyredz.astromath.settings.SettingsScreen
-import com.dirtyredz.astromath.storage.GameDatabase
 
 @Composable
 fun MathApp() {
-    val app = LocalContext.current.applicationContext
-    val vm = viewModel<GameViewModel> { GameViewModel(GameDatabase(app)) }
+    val app = LocalContext.current.applicationContext as MathApplication
+    val vm = viewModel<GameViewModel> { GameViewModel(app.store) }
     LifecycleResumeEffect(vm) {
         vm.visibility(true)
         onPauseOrDispose { vm.visibility(false) }

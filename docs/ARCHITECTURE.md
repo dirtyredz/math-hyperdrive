@@ -33,9 +33,11 @@
   timestamp and settle the eighth match before changing screens. RushScreen shares
   RushLayout with RushArt and uses StationPause. Replay generates a fresh course.
 - BonusStore keeps the latest flight ID and cumulative stars in one row per pilot.
-  The transaction checks the launch total before adding eight. An exact retry returns
-  the saved total. Older retries cannot overwrite a newer flight. GameViewModel updates
-  only the active session's bonus total and shows it on the saved bonus result.
+  The transaction adds eight to the stored total; the caller passes no total. Banking
+  the latest flight again adds nothing. Earlier flight IDs are not kept, so storage does
+  not reject them. The store queue below keeps an older pending flight from landing after
+  a newer one. GameViewModel updates only the active session's bonus total and shows it
+  on the saved bonus result.
 - The engine room opens ReactorController (0.1.16).
   EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
   solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
@@ -97,6 +99,10 @@
   Each tick changes timed phase at most once and starts the next phase at age zero.
   The third impact enters GAME_OVER for 1.5 seconds, then resets RunEngine on the same
   question list and restores three shields. Only DONE triggers a save.
+- MathApplication owns the one GameDatabase. No ViewModel closes it. Every load and
+  write holds the store's fair mutex while it runs on the IO dispatcher, so calls run in
+  request order across ViewModels. A reopened app loads the pilot after the writes an
+  earlier screen left pending.
 - GameDatabase opens patrol.db v4 on the IO dispatcher. Creation and v1 import seed one
   guest from cadet preferences. Upgrading v2 preserves the roster and selection.
   The v3 upgrade adds only the empty bonus table.
@@ -120,7 +126,8 @@
   requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact
   retry returns the original result with the latest session. Pending saves live in memory.
-  A finished round's write, ranked or bonus, is not cancelled when the ViewModel clears.
+  A finished round's write, ranked or bonus, is not cancelled when the ViewModel clears,
+  whether it is still queued or already in its transaction.
   A process death before the write completes still loses it.
 
 ## In-app updates

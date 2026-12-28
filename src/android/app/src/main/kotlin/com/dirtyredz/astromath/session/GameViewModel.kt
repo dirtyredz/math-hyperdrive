@@ -16,6 +16,7 @@ import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 
 enum class Screen { LOADING, LOAD_FAILED, HUB, SHOP, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
 
@@ -58,7 +59,7 @@ class GameViewModel(
         retryLoad = { load(target, destination, operation) }
         screen = Screen.LOADING
         viewModelScope.launch {
-            val loaded = withContext(io) { operation() }
+            val loaded = stored(operation)
             if (loaded == null) {
                 screen = Screen.LOAD_FAILED
             } else {
@@ -113,7 +114,7 @@ class GameViewModel(
         val id = player.id
         shopStep = ShopStep.SAVING
         viewModelScope.launch {
-            val saved = withContext(io) { store.updateShop(id, item, action) }
+            val saved = stored { store.updateShop(id, item, action) }
             if (saved == null) {
                 shopStep = ShopStep.FAILED
             } else {
@@ -210,7 +211,7 @@ class GameViewModel(
             Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.REPAIR -> ReactorController(player, foreground, now, { settings.reduced }, audio::play, complete)
-            Station.RUSH -> RushController(player, session.bonusStars, foreground, now, { settings.reduced }, audio::play, ::save)
+            Station.RUSH -> RushController(player, foreground, now, { settings.reduced }, audio::play, ::save)
         }
         screen = Screen.FLIGHT
     }
@@ -228,13 +229,23 @@ class GameViewModel(
         if (foreground) game.resume()
     }
 
+    // Store calls run one at a time in request order, across every ViewModel sharing the store,
+    // so a reopened pilot loads only after an earlier screen's writes have landed.
+    private suspend fun <T> stored(call: () -> T): T = store.queue.withLock { withContext(io) { call() } }
+
     // A finished round is written even if the activity closes while the write is still queued.
+    private suspend fun <T> finished(write: () -> T): T {
+        val saved = withContext(NonCancellable) { stored(write) }
+        currentCoroutineContext().ensureActive()
+        return saved
+    }
+
     private fun save() {
         screen = Screen.SAVING
         val rush = game as? RushController
         if (rush != null) {
             viewModelScope.launch {
-                val total = withContext(NonCancellable + io) { store.saveBonus(rush.receipt) }
+                val total = finished { store.saveBonus(rush.receipt) }
                 if (total == null) {
                     screen = Screen.FAILED
                 } else {
@@ -247,7 +258,7 @@ class GameViewModel(
         }
         val receipt = pending
         viewModelScope.launch {
-            val saved = withContext(NonCancellable + io) { store.complete(receipt) }
+            val saved = finished { store.complete(receipt) }
             if (saved == null) {
                 screen = Screen.FAILED
                 return@launch
@@ -261,6 +272,5 @@ class GameViewModel(
 
     override fun onCleared() {
         audio.release()
-        store.close()
     }
 }

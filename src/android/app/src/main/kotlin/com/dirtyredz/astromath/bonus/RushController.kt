@@ -8,14 +8,13 @@ import com.dirtyredz.astromath.storage.BonusReceipt
 
 internal class RushController(
     val player: Player,
-    previous: Long,
     foreground: Boolean,
     private val now: () -> Long,
     private val reduced: () -> Boolean,
     private val play: (Cue) -> Unit,
     private val complete: () -> Unit,
 ) : ActiveGame {
-    val receipt = BonusReceipt(player.id, previous)
+    val receipt = BonusReceipt(player.id)
     val engine = RushEngine(RingCourse(player.rank.level), reduced())
     private var last: Long? = if (foreground) now() else null
     private var saved = false

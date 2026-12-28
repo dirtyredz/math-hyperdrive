@@ -58,7 +58,7 @@ class GameViewModelTest {
             }
             return load()
         }
-        override fun close() = Unit
+        override val queue = kotlinx.coroutines.sync.Mutex()
     }
 
     private val store = Guest()
