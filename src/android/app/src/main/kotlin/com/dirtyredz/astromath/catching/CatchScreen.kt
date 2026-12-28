@@ -39,6 +39,10 @@ private fun Modifier.slider(controller: CatchController) = pointerInput(controll
     }
 }
 
+private data class CatchControls(
+    val index: Int, val outcome: Attempt?, val selected: Int?, val crashing: Boolean, val still: Boolean,
+)
+
 @Composable
 internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused: Boolean = false) {
     val game = controller.engine
@@ -47,7 +51,7 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
     val animate by remember(controller) {
         derivedStateOf {
             controller.frame
-            game.solved || (game.dropping && !game.still)
+            game.crashing || game.solved || (game.dropping && !game.still)
         }
     }
     if (foreground && animate) LaunchedEffect(controller) {
@@ -58,14 +62,18 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
         val controls by remember(controller) {
             derivedStateOf {
                 controller.frame
-                Triple(game.run.index, game.outcome, game.selected)
+                CatchControls(game.run.index, game.outcome, game.selected, game.crashing, game.still)
             }
         }
-        val (index, outcome, selected) = controls
+        val (index, outcome, selected, crashing, still) = controls
         if (game.done) return@BoxWithConstraints
         val question = game.run.current
         val detail = when {
-            game.teaching -> "You chose ${game.run.wrong}. ${question.steps.spoken()}"
+            crashing -> CatchEngine.MISS
+            game.teaching -> {
+                val heading = game.run.wrong?.let { "You chose $it." } ?: CatchEngine.MISS
+                "$heading ${question.steps.spoken()}"
+            }
             game.solved -> question.display(true)
             else -> "${question.display(false)}. ${question.choices.joinToString()}"
         }
@@ -84,9 +92,9 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
                 Box(place(46f, field.actionY, 320f, 58f).semantics { contentDescription = action }
                     .clickable(role = Role.Button, onClick = controller::proceed))
             }
-            game.dropping && game.still -> {
+            game.dropping && still -> {
                 question.choices.forEachIndexed { lane, value ->
-                    Box(place(CatchField.laneX(lane) - 56, 324f, 112f, field.rim - 304)
+                    Box(place(game.laneX(lane) - 56, field.laneTop, 112f, field.laneHeight)
                         .semantics { contentDescription = "Choose $value" }
                         .clickable(role = Role.Button) { controller.select(lane) })
                 }
