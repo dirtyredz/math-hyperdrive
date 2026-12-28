@@ -201,7 +201,7 @@ No Gradle, emulator or windowed tests on Valhalla. No builds or tests were run d
 - **Method:** Independent validator writes its own scratch JVM test of `description()` (not the implementer's) and runs it on ANU against `f775dcb` and the candidate, with literal milliseconds: HIT at release, 433 and 434 ms; CORRECTED at release, 599 and 600 ms; final-question clear; outgoing JUMP; Continue after reveal. On the candidate, also one patrol on the installed debug APK on a Folkvangr emulator (`-gpu host`) with Motion ON and one with Motion OFF, including a miss and the final clear.
 - **Runs:** 1 per SHA.
 - **Target:** 0 premature and 0 missing.
-- **Baseline:** pending
+- **Baseline:** f775dcb, 4 premature, 0 missing (C:\\Users\\dirty\\AppData\\Local\\Temp\\val-f775dcb-20261228-0851\\report.md)
 
 ## Docs
 
