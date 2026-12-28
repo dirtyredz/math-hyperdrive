@@ -244,7 +244,7 @@ function intro() {
     panel(443, 253, mint) +
     center(489, "Count the dots", 27, gold) +
     group(0, 535, 1, dots) +
-    center(591, "Fly through ring 4.", 21) +
+    center(591, "Fly through the matching ring.", 21) +
     center(631, "Collect 8 rings to finish.", 18, mint) +
     center(663, "Missed rings come back!", 17, soft) +
     button(736, "Start flight", "go") +
@@ -278,7 +278,7 @@ function play(mode, h) {
     wrong = mode === "wrong";
   const y = (h - 732) * 0.55 + 333,
     nums = high ? [4, 6, 5] : [3, 5, 4],
-    lane = wrong ? 1 : 2;
+    lane = win ? 2 : 1;
   let art =
     tunnel(h) +
     comet(120, y - 108, 0.86, h < 800 ? 6 : -8) +
@@ -330,7 +330,7 @@ function play(mode, h) {
         button(h - 91, "Try again", "go");
   } else {
     art +=
-      group(338, h - 284, h < 800 ? 0.58 : 1, ship(0, 0)) +
+      group(74 + 132 * lane, h - 284, h < 800 ? 0.58 : 1, ship(0, 0)) +
       box(15, h - 215, 382, 202, glass, 22, steel, 2) +
       center(
         h - 183,
@@ -356,7 +356,7 @@ function play(mode, h) {
             2,
           ) + txt(82 + 124 * i, h - 124, nums[i], 28, i === lane ? ink : ice),
       ) +
-      button(h - 85, "Fly through " + nums[2], "go", 25, 280) +
+      button(h - 85, "Fly through " + nums[lane], "go", 25, 280) +
       box(316, h - 85, 70, 60, glass, 14, steel, 2) +
       line("M343 " + (h - 66) + "v22M359 " + (h - 66) + "v22", ice, 6);
   }
