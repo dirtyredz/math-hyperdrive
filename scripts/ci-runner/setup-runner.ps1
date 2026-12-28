@@ -4,7 +4,7 @@
 .DESCRIPTION
   Dry run unless -Apply. Creates the standard account am-ci, copies the toolchain from Family HQ's pinned
   folder (read only), verifies and unpacks the runner, and registers it as an automatic Windows service.
-  Writes only under G:\astro-math-runner, outside anu-mcp's G:\astro-math-ci, which its project purge deletes.
+  Writes only under G:\astro-math-runner, outside anu-mcp's G:\math-hyperdrive-ci, which its project purge deletes.
   The registration token is read from stdin; the account password lives only in memory.
   Run directly in the ssh shell so the script can read stdin (from Git Bash):
     gh api -X POST repos/dirtyredz/math-hyperdrive/actions/runners/registration-token --jq .token |

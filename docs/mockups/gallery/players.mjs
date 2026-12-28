@@ -16,7 +16,7 @@ import {
   use,
 } from './art.mjs'
 import { canopy, dashboard, rock } from './bridge.mjs'
-import { asteroid, hud, instruments } from './approach.mjs'
+import { asteroid, hud, instruments } from './flight/approach.mjs'
 import { customize } from './customize.mjs'
 import { button, title } from './screens.mjs'
 

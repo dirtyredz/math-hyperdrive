@@ -13,7 +13,7 @@ import {
   txt,
   use,
 } from '../gallery/art.mjs'
-import { bridge, deck, flightScreen } from '../gallery/flight.mjs'
+import { bridge, deck, flightScreen } from '../gallery/flight/flight.mjs'
 import { appearance } from '../gallery/customize.mjs'
 import { badge } from '../gallery/players.mjs'
 import { button, title } from '../gallery/screens.mjs'

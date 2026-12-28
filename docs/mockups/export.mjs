@@ -1,18 +1,18 @@
-import { flightSheets, flightScreen, flightPreview } from './gallery/flight.mjs'
+import { flightSheets, flightScreen, flightPreview } from './gallery/flight/flight.mjs'
 import { comparison, grips } from './gallery/hands.mjs'
 import { cockpit } from './gallery/bridge.mjs'
 import { capture } from './capture.mjs'
+import { checkFlightPlayback, checkMotionPlayback } from './gallery/flight/playback.mjs'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { setTimeout as sleep } from 'node:timers/promises'
 import { cadetDefs } from './gallery/customize.mjs'
 import { names, sheet, tempoDef } from './gallery/sidekicks.mjs'
 import { defs } from './gallery/art.mjs'
 import { title, screen } from './gallery/screens.mjs'
 import { pilotSheets, pilotScreen } from './gallery/players.mjs'
 import { rankSheets, rankScreen } from './ranks/ranks.mjs'
-import { stories, motionFrame, preview } from './gallery/motion.mjs'
+import { stories, motionFrame, preview } from './gallery/flight/motion.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const handsOnly = process.argv.includes('--hands')
@@ -169,7 +169,7 @@ if (legacyMotion) {
 
 if (review) writeFileSync('flight.html', flightPreview(defs))
 if (legacyMotion && !motionOnly) {
-  const { overview, width, height } = await import('./gallery/approach.mjs')
+  const { overview, width, height } = await import('./gallery/flight/approach.mjs')
   writeFileSync('approach.html', overview)
   frames.set('approach', [width, height])
 }
@@ -202,84 +202,7 @@ async function checkFrame(id, { evaluate }) {
   }
 }
 
-async function checkPlayback({ navigate, evaluate }) {
-  if (review) {
-    const url = await navigate('flight.html')
-    const expression = `document.URL === ${JSON.stringify(url)} && document.readyState === 'complete' && (async()=>{
-      const time = document.getElementById('time')
-      const motion = document.getElementById('motion')
-      const visible = name => +document.querySelector('[data-flight="'+name+'"]').getAttribute('opacity')>0
-      const seek = ms => { time.value=ms; time.dispatchEvent(new Event('input')) }
-      if(motion.textContent==='Motion OFF')motion.click()
-      const start=time.value
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
-      if(start===time.value)return 'clock'
-      seek(850)
-      if(!visible('incoming')||!visible('trails')||visible('ready'))return 'arrival'
-      seek(1099)
-      if(visible('ready'))return 'early timer'
-      seek(1100)
-      if(!visible('ready')||visible('trails')||visible('locked'))return 'settle'
-      motion.click()
-      seek(359)
-      if(visible('ready')||visible('rush')||visible('incoming')||!visible('reward'))return 'hold'
-      seek(360)
-      return visible('incoming')&&visible('ready')&&!visible('trails')?'ok':'cut'
-    })()`
-    let result
-    for (let i = 0; i < 100 && !result; i++) {
-      await sleep(15)
-      result = await evaluate(expression, { awaitPromise: true })
-    }
-    if (result !== 'ok') throw Error('flight playback ' + result)
-  }
-  if (legacyMotion) {
-    for (const [id] of stories) {
-      const url = await navigate('motion-' + id + '.html')
-      const expression = `document.URL === ${JSON.stringify(url)} && document.readyState === 'complete' && (async () => {
-        const get = id => document.getElementById(id)
-        const layer = id => document.querySelector('[data-layer="'+id+'"]')
-        const visible = id => Number(layer(id).getAttribute('opacity')) > 0
-        const home = '${id}' === 'idle'
-        if (get('motion').textContent === 'Motion OFF') get('motion').click()
-        const first = get('time').value
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        if (first === get('time').value) return 'clock'
-        const seek = ms => {
-          get('time').value = ms
-          get('time').dispatchEvent(new Event('input'))
-        }
-        seek(home ? 2000 : 480)
-        if (!visible(home ? 'blink' : 'warp')) return 'scrub'
-        if (home) {
-          get('tap').click()
-          await new Promise(resolve => setTimeout(resolve, 100))
-          if (!visible('hearts') || !visible('sparks') || visible('blink')) return 'reaction'
-        } else {
-          seek(800)
-          if (!visible('prompt') || visible('wave')) return 'prompt'
-          seek(1100)
-          if (!visible('ready') || !visible('wave') || !visible('fourth')) return 'arrival'
-        }
-        get('motion').click()
-        if (home) {
-          const before = layer('buddy').getAttribute('transform')
-          layer('buddy').dispatchEvent(new MouseEvent('click'))
-          if (!visible('hearts') || visible('sparks') || before !== layer('buddy').getAttribute('transform')) return 'tap'
-        } else {
-          seek(0)
-          if (visible('blast') || !visible('reward')) return 'off reward'
-          seek(480)
-          if (visible('warp') || !visible('wave') || !visible('fourth')) return 'off wave'
-        }
-        return 'ok'
-      })()`
-      let result
-      for (let i = 0; i < 100 && !result; i++) {
-        await sleep(15)
-        result = await evaluate(expression, { awaitPromise: true })
-      }
-      if (result !== 'ok') throw Error(id + ' playback ' + result)
-    }
-  }
+async function checkPlayback(session) {
+  if (review) await checkFlightPlayback(session)
+  if (legacyMotion) for (const [id] of stories) await checkMotionPlayback(session, id)
 }

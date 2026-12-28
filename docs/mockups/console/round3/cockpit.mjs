@@ -9,7 +9,7 @@ import {
   repeat,
   txt,
 } from '../../gallery/art.mjs'
-import { flightScreen } from '../../gallery/flight.mjs'
+import { flightScreen } from '../../gallery/flight/flight.mjs'
 import { gradient, mirror, paint, shield } from '../panels.mjs'
 
 const dark = '#081331'
