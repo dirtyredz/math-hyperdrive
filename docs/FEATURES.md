@@ -21,13 +21,19 @@
   Only **Submit** counts as an attempt. A miss shows your row and a worked example.
   Retry for free or see the fitted solution after a second miss. Each first try earns
   10 points. Close six circuits to save and see your Reactor best for the launch grade.
+- Tap the hyperdrive for **Comet Rush** (0.1.17 candidate). Preview the rule, start the
+  flight and slide or tap to steer. Confirm with **Fly through**. Skipped rings return.
+  Motion OFF holds the rings still. A miss shows the working and lets you retry as often
+  as you like. Match eight rings to bank eight cosmetic stars, including corrected rings.
+  Only the saved result shows the award and pilot total. Rank, bests and shop points stay
+  unchanged. Leaving early discards the flight.
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   customize appearance. Matching nicknames are allowed.
   In the locker, open **Settings & updates** to change Sound and Motion for all pilots,
   see the installed version and code, or check for a newer signed release. Tap Install
   to download it. If prompted, open Android settings, allow installs from this app,
   return and confirm the update. A failed download offers Retry.
-- All pilots start at Cadet I in Kindergarten. Six saved rounds across all four games (36 questions)
+- All pilots start at Cadet I in Kindergarten. Six saved rounds across the four ranked games (36 questions)
   earn a rank regardless of score. Four ranks span each grade through Grade 12.
   Review questions appear first and fourth. The other slots gradually introduce
   new material, including rates, equations, functions and logarithms.
@@ -70,6 +76,6 @@
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 
-Comet Rush, board mode and connected features are planned.
+Board mode and connected features are planned.
 
 _Living doc - refresh with /project-docs when it drifts._
