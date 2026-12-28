@@ -2,6 +2,14 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
+## Moon Hop · S2b approved screens
+
+[Read the plan](../plans/math-hyperdrive-moon-hop.md) and [open the phone storyboard](moon/overview.html)
+or [download the sheet](moon/overview.png). Select any state for scalable artwork.
+Compare the numbered rocks on [phone](moon/phone-play.html), [board](moon/board-play.html)
+and [compact](moon/compact-play.html). The early equation concept below predates earned ranks.
+Run `node docs/mockups/moon/export.mjs` from the repo root to regenerate the drawings and PNGs.
+
 ## Planet Catch · S2a proposal
 
 [Review the plan](../plans/math-hyperdrive-planet-catch.md) and [open the phone storyboard](catch/overview.html)

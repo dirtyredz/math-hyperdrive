@@ -20,7 +20,7 @@ fun ShipHub(vm: GameViewModel) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight.value * 412f / maxWidth.value
         val deck = height - 396
-        val hatchHeight = minOf(94f, (deck - 166f) * .38f)
+        val hatchHeight = minOf(102f, (deck - 166f) * .43f)
         val hatchTop = deck - hatchHeight - if (height < 800f) 12f else 30f
         val center = (hatchTop + 166f) / 2
         val scale = minOf(1.12f, (hatchTop - 166f) / 158f)
@@ -61,19 +61,27 @@ fun ShipHub(vm: GameViewModel) {
             }
         }
         SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
-        Illustration(place(52f, hatchTop, 308f, hatchHeight).semantics {
+        Illustration(place(19f, hatchTop, 181f, hatchHeight).semantics {
             contentDescription = "Cargo hatch, Planet Catch"
-        }.clickable(role = Role.Button, onClick = vm::startCatch), 94f, 308f) {
-            box(0f, 0f, 308f, 94f, 22f, INK, STEEL, 5f)
-            box(7f, 7f, 294f, 80f, 16f, MINT, ICE, 2f, BLUE)
-            group(50f, 47f, .64f) {
-                val hatch = "M-40 34V-13L-19 -34H19L40 -13V34Z"
-                path(hatch, GLASS)
-                path(hatch, INK, 4f)
-                path("M-26 -8H26M-26 4H26M-26 16H26", MINT, 5f)
-            }
-            label("CARGO HATCH", 104f, 32f, 14f, INK, 184f, Paint.Align.LEFT)
-            label("Planet Catch ›", 104f, 59f, 22f, INK, 184f, Paint.Align.LEFT)
+        }.clickable(role = Role.Button, onClick = vm::startCatch), 102f, 181f) {
+            box(1f, 1f, 179f, 100f, 18f, GLASS, STEEL, 3f, INK)
+            path("M69 42V19L81 8H99L111 19V42Z", INK)
+            path("M69 42V19L81 8H99L111 19V42Z", MINT, 2f)
+            path("M79 20h22M79 28h22M79 36h22", MINT, 3f)
+            label("CARGO HATCH", 90f, 57f, 13f, SOFT)
+            label("Planet Catch ›", 90f, 81f, 19f)
+        }
+        Illustration(place(212f, hatchTop, 181f, hatchHeight).semantics {
+            contentDescription = "Lunar airlock, Moon Hop"
+        }.clickable(role = Role.Button, onClick = vm::startMoon), 102f, 181f) {
+            box(1f, 1f, 179f, 100f, 18f, MINT, ICE, 3f, BLUE)
+            dot(90f, 25f, 19f, ICE)
+            dot(90f, 25f, 19f, INK, 3f)
+            dot(83f, 21f, 5f, STEEL)
+            dot(96f, 32f, 6f, STEEL)
+            dot(99f, 16f, 3f, STEEL)
+            label("LUNAR AIRLOCK", 90f, 57f, 13f, INK)
+            label("Moon Hop ›", 90f, 81f, 19f, INK)
         }
         ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
         PilotButton(deck + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)

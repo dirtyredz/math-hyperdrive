@@ -2,6 +2,8 @@ package com.dirtyredz.astromath.cockpit
 
 import android.graphics.Bitmap
 import com.dirtyredz.astromath.catching.planet
+import com.dirtyredz.astromath.moon.ledge
+import com.dirtyredz.astromath.moon.moonPrompt
 import com.dirtyredz.astromath.catching.shipPrompt
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -44,6 +46,18 @@ class DashboardTest {
         }
         assertFalse(result.isEmpty)
         return result
+    }
+
+    @Test fun moonPromptSeparatesBothLinesAndFitsSignedLabelsOnEveryLedge() {
+        draw { moonPrompt("f(x) = (x − 9)² − 5\nFind f(−4)") }
+        val first = bounds(ICE, bottom = 121)
+        val second = bounds(ICE, top = 121)
+        assertTrue(first.top > 87 && first.bottom < second.top && second.bottom < 155)
+        for (lane in 0..2) {
+            draw { group(206f, 100f) { ledge(lane, -99) } }
+            val number = bounds(ICE, 158, 254, 122, 165)
+            assertTrue(number.width() > 50)
+        }
     }
 
     @Test fun catchShipFitsTwoLinesAndSignedPlanetLabelsStayInsideTheirGlobe() {

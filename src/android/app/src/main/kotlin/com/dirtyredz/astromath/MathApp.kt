@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.hub.ShipHub
+import com.dirtyredz.astromath.moon.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
@@ -50,6 +51,7 @@ fun MathApp() {
                 Screen.FLIGHT -> when (val game = vm.game) {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
                     is CatchController -> CatchScreen(game, vm)
+                    is MoonController -> MoonScreen(game, vm)
                     else -> error("Unknown game")
                 }
                 Screen.RESULTS -> Results(vm)
@@ -57,8 +59,17 @@ fun MathApp() {
                 Screen.ADD, Screen.EDIT -> PlayerEditor(vm)
                 Screen.CUSTOMIZE -> Customize(vm)
                 Screen.PAUSE -> {
-                    val game = vm.game
-                    if (game is CatchController) CatchPause(game, vm) else Pause(vm)
+                    when (val game = vm.game) {
+                        is CatchController -> {
+                            CatchScreen(game, vm, paused = true)
+                            StationPause("Planet Catch", vm)
+                        }
+                        is MoonController -> {
+                            MoonScreen(game, vm, paused = true)
+                            StationPause("Moon Hop", vm)
+                        }
+                        else -> Pause(vm)
+                    }
                 }
                 else -> Pending(vm)
             }

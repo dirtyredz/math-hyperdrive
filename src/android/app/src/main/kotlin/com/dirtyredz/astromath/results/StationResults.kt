@@ -9,21 +9,29 @@ import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.hub.city
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.shop.sidekick
 
 @Composable
-internal fun CatchResults(vm: GameViewModel) {
+internal fun StationResults(vm: GameViewModel) {
     val result = vm.result
+    val station = result.receipt.launch.station
+    val moon = station == Station.MOON
+    val title = station.title
+    val message = if (moon) "6 cells collected!" else "Cargo secured!"
     val player = result.before
     val earned = result.after
     val pilot = "${vm.session.displayName(player)}  ·  ${player.gradeLabel}"
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
     val first = result.receipt.score / RunEngine.HIT_POINTS
-    val hits = if (first == 1) "1 first catch" else "$first first catches"
-    val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} assisted"
-    val best = "Planet Catch best   ${result.best}"
+    val help = if (moon) "corrected" else "assisted"
+    val hits = if (moon) {
+        if (first == 1) "1 first try" else "$first first tries"
+    } else if (first == 1) "1 first catch" else "$first first catches"
+    val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} $help"
+    val best = "$title best   ${result.best}"
     val shop = result.session.shop
     val points = "+${result.credit} shop points   ·   ${shop.balance} total"
     val progress = when {
@@ -35,12 +43,12 @@ internal fun CatchResults(vm: GameViewModel) {
         val height = 412f * maxHeight.value / maxWidth.value
         val top = height - 620f
         Illustration(Modifier.fillMaxSize().semantics {
-            contentDescription = "Planet Catch. Cargo secured! $pilot. $score. $detail. $best. $points. $progress"
+            contentDescription = "$title. $message $pilot. $score. $detail. $best. $points. $progress"
         }, height) {
             sky()
-            group(0f, height - 915f) { city() }
+            if (!moon) group(0f, height - 915f) { city() }
             if (top > 170f) {
-                label("PLANET CATCH", 206f, 49f, 26f, GOLD, outline = true)
+                label(title.uppercase(), 206f, 49f, 26f, GOLD, outline = true)
                 group(206f, (top + 70) / 2, (top - 70) / 225f) {
                     glow(0f, 0f, 130f, BLUE)
                     group(0f, 0f, 2.8f) { helmet(player.cadet) }
@@ -48,12 +56,12 @@ internal fun CatchResults(vm: GameViewModel) {
                 }
             } else {
                 group(60f, top / 2, 1.35f) { helmet(player.cadet) }
-                label("PLANET CATCH", 206f, top / 2, 22f, GOLD, 197f, outline = true)
+                label(title.uppercase(), 206f, top / 2, 22f, GOLD, 197f, outline = true)
                 group(351f, top / 2, .83f) { sidekick(shop.equipped) }
             }
             group(0f, top) {
                 panel(0f, 402f, MINT)
-                label("Cargo secured!", 206f, 40f, 30f, GOLD)
+                label(message, 206f, 40f, 30f, GOLD)
                 label(pilot, 206f, 79f, 18f, SOFT, 332f)
                 label(score, 206f, 136f, 46f)
                 label(detail, 206f, 181f, 17f, max = 332f)

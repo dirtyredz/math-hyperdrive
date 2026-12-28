@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.dirtyredz.astromath.audio.GameAudio
 import com.dirtyredz.astromath.cockpit.PatrolController
 import com.dirtyredz.astromath.catching.CatchController
+import com.dirtyredz.astromath.moon.MoonController
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
@@ -180,6 +181,10 @@ class GameViewModel(
         if (screen == Screen.HUB) begin(Station.CATCH)
     }
 
+    fun startMoon() {
+        if (screen == Screen.HUB) begin(Station.MOON)
+    }
+
     private fun begin(station: Station) {
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
@@ -188,6 +193,7 @@ class GameViewModel(
         game = when (station) {
             Station.PATROL -> PatrolController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
+            Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             else -> error("Station unavailable")
         }
         screen = Screen.FLIGHT
