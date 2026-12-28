@@ -18,3 +18,5 @@ Seen by the validator on 2c98ae2 (v0.1.16), compared with docs/mockups/reactor/.
 
 - The resumed circuit heading omits "Motion OFF".
 - The board reactor is smaller, with simpler surrounding wiring, than the board mockup.
+
+What's left: both fixes; neither is started.
