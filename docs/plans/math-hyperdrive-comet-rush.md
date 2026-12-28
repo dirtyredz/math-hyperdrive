@@ -9,6 +9,7 @@ From [S2](astro-math-s2.md). The original acceptance checks span several slices.
 | 2 | "ensure it works for vertical devices like the board and phones not wide like desktops for which the game was originally made." - owner, same brief | All S2 | Complete actual rounds one-handed on the phone and standing at the mounted 22-inch board without rotating, stretching or obscuring answers. | kept |
 | 10 | "Graphics look good but we're missing the mark on some of the originalty. Able to choose different style games and playing from inside a ship" - owner, 2026-12-25 ~1:45 PM CT, relayed by the supervisor | S2-L, S2-B, S2a–d | A family member enters the ship, chooses and plays each of five distinct games, returns to the hub and pilots the shooter through a first-person cockpit. The owner reviews the experience on both devices. | kept |
 | 21 | "This menu is confusing I don't know if it's on or off I'm also not hearing any sound or sound" - owner, S1 playtest 2026-12-25, relayed by Skippy | All S2 | Change Sound and Motion in the locker and pause menu during real play. Confirm clear ON/OFF states and corresponding behaviour. | kept |
+| A | "Mockups + rules: Approve" and "Stars per flight: 8, one per ring incl. retries, cosmetic" - owner, Mailbox answer mh-comet-rush-review-1227, 2026-12-27 10:21 PM CT | S2d | A finished installed flight banks 8 stars, including corrected rings, shows them only on results and leaves shop points unchanged. | kept |
 
 See the [shared arcade and rank asks](math-hyperdrive-planet-catch.md#owner-asks-verbatim).
 [S2d](astro-math-s2.md#s2d--comet-rush--essential) specifies eight collections.
@@ -17,19 +18,19 @@ The [chosen scope](astro-math-s2.md#chosen-scope-overrides-everything-below) sup
 
 ## Chosen scope
 
-**Proposed, awaiting owner approval.** Review the [phone storyboard](../mockups/rush/overview.png),
+**Owner approved** (Mailbox mh-comet-rush-review-1227, 2026-12-27 10:21 PM CT): mockups, grade-band
+rules and 8 cosmetic stars per finished flight, for 0.1.17. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/rush/overview.png),
 [22-inch portrait board](../mockups/rush/board-play.png) and [compact phone](../mockups/rush/compact-play.png).
 Tap **Comet Rush** at the hyperdrive beside Reactor Repair. Keep both hatches, rank meter,
 Shop, Locker and Device bests. Play and Switch → Fly still launch Sum Patrol.
 Every pilot can fly offline. The banner previews the rule before **Start flight**.
 
-### Open calls
+### Stars (decided)
 
-**How many stars?** Recommend one for each match, including retries. Bank all eight
+**How many stars:** one for each match, including retries. Bank all eight
 together on completion. This gives a child who needs an explanation the same celebration.
 Show **+8 stars** and the pilot’s lifetime total only on the saved bonus result.
-Offer **Play again** with a fresh course or **Back to hub**. No other calls beyond
-approving the rules and screens below.
+Offer **Play again** with a fresh course or **Back to hub**.
 
 ### Match the rule
 

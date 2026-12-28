@@ -15,7 +15,7 @@
   and confirm with **Hop**. A miss bounces you back for a worked example and retry.
   After two misses, **Continue** takes you to the right rock. Collect six cells.
   Only a correct first landing earns 10 points. Results shows your Moon Hop best for that grade.
-- Tap the engine room for **Reactor Repair** (built for 0.1.16, installed validation pending).
+- Tap the engine room for **Reactor Repair** (in 0.1.16; physical phone and board play outstanding).
   Fit a sign, second number and answer for arithmetic. For advanced expressions, fit only
   the answer. Swap chips freely, **Reset** the row or **Undo** one edit, including Reset.
   Only **Submit** counts as an attempt. A miss shows your row and a worked example.

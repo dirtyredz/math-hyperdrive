@@ -27,7 +27,7 @@
   MoonEngine submits once at touchdown, bounces on misses and guides a revealed
   answer without another attempt. Motion OFF cuts committed jumps to landing.
   MoonScreen shares the correction card, pause panel and station results with Catch.
-- The engine room opens ReactorController (0.1.16, installed validation pending).
+- The engine room opens ReactorController (0.1.16).
   EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
   solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
   ReactorLayout supplies drawing and touch bounds. ReactorEngine keeps draft history

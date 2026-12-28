@@ -11,7 +11,7 @@
    - **S2b** - [Moon Hop](plans/math-hyperdrive-moon-hop.md) implemented for 0.1.15 (16).
      Physical phone and board play is outstanding.
    - **S2c** - [Reactor Repair](plans/math-hyperdrive-reactor-repair.md) implemented for 0.1.16 (17).
-     ANU gates, installed validation and physical phone and board play remain outstanding.
+     Physical phone and board play is outstanding.
    - **S2 companion shop** - [implemented](plans/astro-math-s2.md) for 0.1.10. Automated
      checks run on ANU; owner device validation is outstanding.
 4. **S5–S9** - shared service, privacy, family boards, recovery and World.

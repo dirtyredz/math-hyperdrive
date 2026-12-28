@@ -89,8 +89,8 @@ src/script-run/   Node script wrapper (copied template)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
-- Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), implemented pending installed validation
-- Comet Rush: [S2d proposal](docs/plans/math-hyperdrive-comet-rush.md), awaiting approval
+- Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), implemented, installed validation passed
+- Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), approved, not yet built
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
 - Commands and fast gate: [CLAUDE.md](CLAUDE.md)

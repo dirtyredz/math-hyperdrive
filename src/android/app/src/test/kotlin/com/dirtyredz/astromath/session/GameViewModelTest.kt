@@ -220,10 +220,10 @@ class GameViewModelTest {
         }
     }
 
-    // reduced = false pauses during the sixth animation, reduced = true on the reveal card.
+    // misses: 0 hit, 1 corrected after Try again, 2 revealed (miss animation, or the card when reduced).
     @Test fun resolvedSixthPatrolAnswerIsSavedOnceWhateverThePlayerDoesNext() {
         val lost = mutableListOf<String>()
-        for (revealed in listOf(false, true)) {
+        for (misses in 0..2) {
             for (reduced in listOf(false, true)) {
                 for (background in listOf(false, true)) {
                     store.attempts.clear()
@@ -257,17 +257,18 @@ class GameViewModelTest {
                             vm.flight.advanceFrame()
                         }
                     }
-                    if (revealed) {
+                    if (misses > 0) {
                         shoot(false)
                         finishMiss()
                         time += 500
                         vm.flight.proceed()
                         settle(vm)
                     }
-                    shoot(!revealed)
-                    if (revealed && reduced) finishMiss()
-                    val case = "revealed=$revealed reduced=$reduced background=$background"
-                    val during = if (!revealed) Phase.HIT else if (reduced) Phase.REVEAL else Phase.MISS
+                    shoot(misses < 2)
+                    if (misses == 2 && reduced) finishMiss()
+                    val case = "misses=$misses reduced=$reduced background=$background"
+                    val revealing = if (reduced) Phase.REVEAL else Phase.MISS
+                    val during = listOf(Phase.HIT, Phase.CORRECTED, revealing)[misses]
                     assertEquals(case, during, vm.flight.phase)
                     if (background) {
                         vm.visibility(false)
@@ -276,7 +277,7 @@ class GameViewModelTest {
                         vm.pause()
                     }
                     vm.hub()
-                    val saved = store.attempts.map { it.score } == listOf(if (revealed) 50 else 60)
+                    val saved = store.attempts.map { it.score } == listOf(if (misses == 0) 60 else 50)
                     if (!saved || vm.screen != Screen.HUB) lost.add(case)
                 }
             }
