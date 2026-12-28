@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.catching
 
+import androidx.core.graphics.withClip
 import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
@@ -142,11 +143,8 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, player: Player
                     if (active) 0xaa106578.toInt() else 0xbb101845.toInt(), if (active) MINT else STEEL)
                 group(x, field.planetY(run.index, lane, 0f)) { planet(lane, value, false) }
             }
-            else -> {
-                c.save()
-                c.clipRect(0f, field.laneTop, 412f, rim)
+            else -> c.withClip(0f, field.laneTop, 412f, rim) {
                 group(x, field.planetY(run.index, lane, game.progress)) { planet(lane, value, true) }
-                c.restore()
             }
         }
     }

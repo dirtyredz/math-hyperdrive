@@ -118,6 +118,24 @@ class CatchEngineTest {
         assertEquals(0, game.run.score)
     }
 
+    @Test fun correctedCrashAndFiveFirstCatchesEarnFifty() {
+        val game = game()
+        game.tick(90000)
+        assertEquals(Attempt.RETRY, game.outcome)
+        game.tick(CatchEngine.CRASH)
+        game.proceed()
+        repeat(6) { index ->
+            val question = game.run.current
+            game.begin(game.laneX(question.choices.indexOf(question.answer)))
+            game.tick(CatchEngine.DROP)
+            assertEquals(if (index == 0) Attempt.CORRECTED else Attempt.FIRST, game.outcome)
+            game.tick(CatchEngine.HOLD)
+        }
+        assertTrue(game.done)
+        assertEquals(1, game.run.assisted)
+        assertEquals(50, game.run.score)
+    }
+
     @Test fun selectionAndMotionChangesPreserveRetriesAndRevealAdvancesOnce() {
         val game = game()
         repeat(2) { index ->
