@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.cockpit
 
+import com.dirtyredz.astromath.math.spoken
 import com.dirtyredz.astromath.drawing.*
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
@@ -102,7 +103,7 @@ internal fun CockpitEngine.description(reduced: Boolean): String {
         phase == Phase.GAME_OVER -> "Shields down! Restarting Sum Patrol."
         phase == Phase.MISS -> if (missKind == MissKind.TIMEOUT) "Asteroids incoming!" else "Shot missed. Asteroids incoming!"
         impact -> if (missKind == MissKind.TIMEOUT) "Time’s up! Shield hit!" else "Shield hit!"
-        teaching -> "$missMessage. ${question.steps.joinToString(". ")}"
+        teaching -> "$missMessage. ${question.steps.spoken()}"
         jump(reduced).incoming -> "Next question. ${checkNotNull(run.next).prompt}."
         success == null -> "Next question."
         phase != Phase.JUMP && chain() != Chain.CLEAR -> "Sum Patrol"

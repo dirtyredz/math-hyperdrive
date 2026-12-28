@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.catching
 
+import com.dirtyredz.astromath.math.spoken
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -64,7 +65,7 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
         if (game.done) return@BoxWithConstraints
         val question = game.run.current
         val detail = when {
-            game.teaching -> "You chose ${game.run.wrong}. ${question.steps.joinToString(". ")}"
+            game.teaching -> "You chose ${game.run.wrong}. ${question.steps.spoken()}"
             game.solved -> question.display(true)
             else -> "${question.display(false)}. ${question.choices.joinToString()}"
         }

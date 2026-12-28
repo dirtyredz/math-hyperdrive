@@ -9,7 +9,7 @@ class ProblemGeneratorTest {
         val q = RankedProblem(PatrolMix.forPatrol(263)[4], Quadratic(4, -9, -5), listOf(90, 72, -8))
         assertEquals("f(x) = (x − 4)² − 9\nFind f(−5)", q.display(false))
         assertEquals("f(x) = (x − 4)² − 9\nf(−5) = 72", q.display(true))
-        assertEquals(listOf("(−5 − 4)² − 9", "(−9)² = 81", "81 − 9 = 72"), q.steps)
+        assertEquals(listOf("(−5 − 4)² − 9", "(−9)² = 81", "81 − 9 = 72"), q.steps.map { it.equation })
     }
 
     @Test fun generatedAnswersAndCorrectionsFollowTheSameExpression() {

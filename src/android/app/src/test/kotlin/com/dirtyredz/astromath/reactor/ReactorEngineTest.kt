@@ -87,7 +87,7 @@ class ReactorEngineTest {
         game.undo()
         assertEquals(Attempt.RETRY, game.outcome)
         assertEquals("You tried 3 − 2 = 5", game.heading)
-        assertEquals(listOf("3 + 2 = 5"), p.problem.steps)
+        assertEquals(listOf("3 + 2 = 5"), p.problem.steps.map { it.equation })
         game.proceed()
         assertSame(p, game.puzzle)
         assertEquals(wrong, game.draft)
@@ -113,6 +113,6 @@ class ReactorEngineTest {
         val rate = EquationPuzzle(question.copy(slot = question.slot.copy(band = 25),
             expression = Rate(12, 2)))
         assertEquals("6 km in 1 h", rate.row(rate.solution))
-        assertEquals(listOf("12 ÷ 2 = 6", "6 km in 1 h"), rate.problem.steps)
+        assertEquals(listOf("12 ÷ 2 = 6", "6 km in 1 h"), rate.problem.steps.map { it.equation })
     }
 }

@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.moon
 
+import com.dirtyredz.astromath.math.spoken
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -59,7 +60,7 @@ internal fun MoonScreen(controller: MoonController, vm: GameViewModel, paused: B
         val route = remember(maxWidth, maxHeight) { MoonRoute(412f * maxHeight.value / maxWidth.value) }
         val question = game.run.current
         val detail = when {
-            phase == Hop.TEACH -> "You chose ${game.run.wrong}. ${question.steps.joinToString(". ")}"
+            phase == Hop.TEACH -> "You chose ${game.run.wrong}. ${question.steps.spoken()}"
             game.collected -> question.display(true)
             else -> "${question.display(false)}. ${question.choices.joinToString()}"
         }
