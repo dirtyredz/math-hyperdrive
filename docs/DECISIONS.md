@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-27 - Comet Rush
+
+The [approved bonus flight](plans/math-hyperdrive-comet-rush.md#chosen-scope) awards
+eight cosmetic stars on completion. Unlimited retries earn the same celebration.
+A separate per-pilot total and last flight ID keep storage bounded and isolate the
+bonus from ranked questions, shop earnings and bests.
+
 ## 2026-12-27 - Reactor Repair
 
 The [approved build depth](plans/math-hyperdrive-reactor-repair.md#chosen-scope)

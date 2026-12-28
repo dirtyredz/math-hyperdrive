@@ -4,8 +4,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StationCatalogTest {
-    @Test fun onlyBuiltStationsLaunch() {
-        assertEquals(5, Station.entries.size)
-        assertEquals(listOf(Station.PATROL, Station.CATCH, Station.MOON, Station.REPAIR), Station.entries.filter { it.playable })
+    @Test fun onlyCoreStationsHaveRankedActivities() {
+        assertEquals(listOf(Station.RUSH), Station.entries.filterNot { it.ranked })
+        assertEquals(listOf(Station.PATROL, Station.CATCH, Station.MOON, Station.REPAIR), Station.entries.filter { it.ranked })
     }
 }

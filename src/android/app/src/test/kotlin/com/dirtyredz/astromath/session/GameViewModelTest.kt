@@ -22,6 +22,7 @@ class GameViewModelTest {
         var unavailable = false
         var loadFailed = false
         val attempts = mutableListOf<RunCommit>()
+        override fun saveBonus(receipt: com.dirtyredz.astromath.storage.BonusReceipt): Long? = error("Unexpected bonus")
         override fun settings() = device
         override fun configure(settings: DeviceSettings) { device = settings }
         override fun load(): PlayerSession? {
@@ -57,7 +58,7 @@ class GameViewModelTest {
             }
             return load()
         }
-        override fun close() = Unit
+        override val queue = kotlinx.coroutines.sync.Mutex()
     }
 
     private val store = Guest()

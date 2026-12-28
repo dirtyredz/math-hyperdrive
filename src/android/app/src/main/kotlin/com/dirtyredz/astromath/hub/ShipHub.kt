@@ -1,7 +1,6 @@
 package com.dirtyredz.astromath.hub
 
 import android.graphics.Paint
-import com.dirtyredz.astromath.reactor.reactorCore
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -90,13 +89,19 @@ fun ShipHub(vm: GameViewModel) {
             label("LUNAR AIRLOCK", 90f, 57f, 13f, SOFT)
             label("Moon Hop ›", 90f, 81f, 19f)
         }
-        Illustration(place(19f, repairTop, 374f, repairHeight).semantics {
+        Illustration(place(19f, repairTop, 181f, repairHeight).semantics {
             contentDescription = "Engine room, Reactor Repair"
-        }.clickable(role = Role.Button, onClick = vm::startRepair), 76f, 374f) {
-            box(1f, 1f, 372f, 74f, 18f, MINT, ICE, 3f, BLUE)
-            group(57f, 38f, .24f) { reactorCore(false, 1f) }
-            label("ENGINE ROOM", 214f, 24f, 13f, INK)
-            label("Reactor Repair ›", 214f, 49f, 24f, INK)
+        }.clickable(role = Role.Button, onClick = vm::startRepair), 76f, 181f) {
+            box(1f, 1f, 179f, 74f, 18f, GLASS, STEEL, 3f, INK)
+            label("ENGINE ROOM", 90f, 24f, 13f, SOFT)
+            label("Reactor Repair ›", 90f, 50f, 18f, ICE, 165f)
+        }
+        Illustration(place(212f, repairTop, 181f, repairHeight).semantics {
+            contentDescription = "Hyperdrive, Comet Rush"
+        }.clickable(role = Role.Button, onClick = vm::startRush), 76f, 181f) {
+            box(1f, 1f, 179f, 74f, 18f, 0xfffff99d.toInt(), ICE, 3f, 0xffff961a.toInt())
+            label("HYPERDRIVE", 90f, 24f, 13f, INK)
+            label("Comet Rush ›", 90f, 50f, 19f, INK, 165f)
         }
         ActivePilot(pilotTop, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
         PilotButton(controls + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)

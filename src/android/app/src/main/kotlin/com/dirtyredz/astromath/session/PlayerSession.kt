@@ -15,6 +15,7 @@ data class PlayerSession(
     val records: Map<String, Int>,
     val history: List<HistoricalBest> = emptyList(),
     val shop: Shop,
+    val bonusStars: Long = 0,
 ) {
     fun displayName(player: Player): String {
         val matching = pilots.filter { it.nickname == player.nickname && it.picture == player.picture }

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dirtyredz.astromath.bonus.*
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.hub.ShipHub
@@ -27,12 +28,11 @@ import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
 import com.dirtyredz.astromath.shop.*
 import com.dirtyredz.astromath.settings.SettingsScreen
-import com.dirtyredz.astromath.storage.GameDatabase
 
 @Composable
 fun MathApp() {
-    val app = LocalContext.current.applicationContext
-    val vm = viewModel<GameViewModel> { GameViewModel(GameDatabase(app)) }
+    val app = LocalContext.current.applicationContext as MathApplication
+    val vm = viewModel<GameViewModel> { GameViewModel(app.store) }
     LifecycleResumeEffect(vm) {
         vm.visibility(true)
         onPauseOrDispose { vm.visibility(false) }
@@ -53,10 +53,11 @@ fun MathApp() {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
                     is CatchController -> CatchScreen(game, vm)
                     is MoonController -> MoonScreen(game, vm)
+                    is RushController -> RushScreen(game, vm)
                     is ReactorController -> ReactorScreen(game, vm)
                     else -> error("Unknown game")
                 }
-                Screen.RESULTS -> Results(vm)
+                Screen.RESULTS -> if (vm.game is RushController) RushResults(vm) else Results(vm)
                 Screen.PILOTS, Screen.BESTS -> PlayerPicker(vm, vm.screen == Screen.BESTS)
                 Screen.ADD, Screen.EDIT -> PlayerEditor(vm)
                 Screen.CUSTOMIZE -> Customize(vm)
@@ -69,6 +70,10 @@ fun MathApp() {
                         is MoonController -> {
                             MoonScreen(game, vm, paused = true)
                             StationPause("Moon Hop", vm)
+                        }
+                        is RushController -> {
+                            RushScreen(game, vm, paused = true)
+                            StationPause("Comet Rush · ${game.engine.matches} of 8", vm)
                         }
                         is ReactorController -> {
                             ReactorScreen(game, vm, paused = true)
@@ -119,14 +124,15 @@ private fun Pause(vm: GameViewModel) {
 private fun Pending(vm: GameViewModel) {
     val saving = vm.screen == Screen.SAVING || vm.screen == Screen.FAILED
     val failed = vm.screen == Screen.LOAD_FAILED || vm.screen == Screen.FAILED
-    val pilot = if (saving) vm.pending.launch.player else vm.loadingPlayer
+    val rush = saving && vm.game is RushController
+    val pilot = if (rush) vm.player else if (saving) vm.pending.launch.player else vm.loadingPlayer
     val title = when (vm.screen) {
-        Screen.SAVING -> "Saving score…"
+        Screen.SAVING -> if (rush) "Saving flight…" else "Saving score…"
         Screen.FAILED -> "Couldn’t save"
         Screen.LOAD_FAILED -> "Couldn’t load pilot"
         else -> "Loading pilot"
     }
-    val detail = if (saving) "${vm.pending.launch.station.title}  ·  ${vm.pending.score} points"
+    val detail = if (rush) "Comet Rush · Flight complete" else if (saving) "${vm.pending.launch.station.title}  ·  ${vm.pending.score} points"
         else if (failed) "Try loading your pilot again." else "Getting your ship ready…"
     PilotSheet(title, "$title. ${pilot?.identity.orEmpty()}. $detail") { y ->
         Illustration(place(0f, y, 412f, 620f), 620f) {
@@ -140,7 +146,7 @@ private fun Pending(vm: GameViewModel) {
             label(detail, 206f, 371f, 19f, if (saving) GOLD else MINT, 338f)
             if (failed && saving) {
                 box(42f, 451f, 328f, 44f, 18f, INK)
-                label("Try saving this score again.", 206f, 473f, 18f)
+                label(if (rush) "Try saving this flight again." else "Try saving this score again.", 206f, 473f, 18f)
             } else if (!failed && pilot != null) {
                 dot(206f, 529f, 77f, INK)
                 dot(206f, 529f, 77f, STEEL, 2f)

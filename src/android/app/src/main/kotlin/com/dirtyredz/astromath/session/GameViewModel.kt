@@ -1,6 +1,8 @@
 package com.dirtyredz.astromath.session
 
 import com.dirtyredz.astromath.hub.Station
+import com.dirtyredz.astromath.bonus.RushController
+import com.dirtyredz.astromath.bonus.Wave
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -14,6 +16,7 @@ import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 
 enum class Screen { LOADING, LOAD_FAILED, HUB, SHOP, LOCKER, SETTINGS, PILOTS, ADD, EDIT, CUSTOMIZE, BESTS, FLIGHT, PAUSE, SAVING, FAILED, RESULTS }
 
@@ -56,7 +59,7 @@ class GameViewModel(
         retryLoad = { load(target, destination, operation) }
         screen = Screen.LOADING
         viewModelScope.launch {
-            val loaded = withContext(io) { operation() }
+            val loaded = stored(operation)
             if (loaded == null) {
                 screen = Screen.LOAD_FAILED
             } else {
@@ -111,7 +114,7 @@ class GameViewModel(
         val id = player.id
         shopStep = ShopStep.SAVING
         viewModelScope.launch {
-            val saved = withContext(io) { store.updateShop(id, item, action) }
+            val saved = stored { store.updateShop(id, item, action) }
             if (saved == null) {
                 shopStep = ShopStep.FAILED
             } else {
@@ -147,7 +150,11 @@ class GameViewModel(
                 ShopStep.SAVING -> Unit
                 else -> shopStep = ShopStep.PREVIEW
             }
-            Screen.FLIGHT -> pause()
+            Screen.FLIGHT -> {
+                val previewing = (game as? RushController)?.engine?.phase == Wave.INTRO
+                pause()
+                if (previewing) hub()
+            }
             Screen.PAUSE -> resume()
             Screen.ADD -> navigate(Screen.PILOTS)
             Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE -> navigate(Screen.LOCKER)
@@ -173,7 +180,7 @@ class GameViewModel(
     fun start() {
         when (screen) {
             Screen.HUB -> begin(Station.PATROL)
-            Screen.RESULTS -> begin(result.receipt.launch.station)
+            Screen.RESULTS -> begin(if (game is RushController) Station.RUSH else result.receipt.launch.station)
             else -> Unit
         }
     }
@@ -190,6 +197,10 @@ class GameViewModel(
         if (screen == Screen.HUB) begin(Station.REPAIR)
     }
 
+    fun startRush() {
+        if (screen == Screen.HUB) begin(Station.RUSH)
+    }
+
     private fun begin(station: Station) {
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
@@ -200,7 +211,7 @@ class GameViewModel(
             Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.REPAIR -> ReactorController(player, foreground, now, { settings.reduced }, audio::play, complete)
-            Station.RUSH -> error("Station unavailable")
+            Station.RUSH -> RushController(player, foreground, now, { settings.reduced }, audio::play, ::save)
         }
         screen = Screen.FLIGHT
     }
@@ -218,11 +229,36 @@ class GameViewModel(
         if (foreground) game.resume()
     }
 
+    // Store calls run one at a time in request order, across every ViewModel sharing the store,
+    // so a reopened pilot loads only after an earlier screen's writes have landed.
+    private suspend fun <T> stored(call: () -> T): T = store.queue.withLock { withContext(io) { call() } }
+
+    // A finished round is written even if the activity closes while the write is still queued.
+    private suspend fun <T> finished(write: () -> T): T {
+        val saved = withContext(NonCancellable) { stored(write) }
+        currentCoroutineContext().ensureActive()
+        return saved
+    }
+
     private fun save() {
         screen = Screen.SAVING
+        val rush = game as? RushController
+        if (rush != null) {
+            viewModelScope.launch {
+                val total = finished { store.saveBonus(rush.receipt) }
+                if (total == null) {
+                    screen = Screen.FAILED
+                } else {
+                    current = session.copy(bonusStars = total)
+                    screen = Screen.RESULTS
+                    rush.saveSucceeded()
+                }
+            }
+            return
+        }
         val receipt = pending
         viewModelScope.launch {
-            val saved = withContext(io) { store.complete(receipt) }
+            val saved = finished { store.complete(receipt) }
             if (saved == null) {
                 screen = Screen.FAILED
                 return@launch
@@ -236,6 +272,5 @@ class GameViewModel(
 
     override fun onCleared() {
         audio.release()
-        store.close()
     }
 }

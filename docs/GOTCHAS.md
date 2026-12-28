@@ -2,7 +2,7 @@
 
 - **Math Blaster is off limits** -> this is an original game -> take no name, character, art, music,
   level or look from it.
-- SQLite v3 imports `cadet` preferences even if patrol.db never existed. Ignore the old
+- SQLite v4 imports `cadet` preferences even if patrol.db never existed. Ignore the old
   `eyes` colour. Map `emoji` to hearts or dots. Preserve legacy palette indices when
   changing display order. Only `muted` and `reduced` stay live in preferences.
   Import v1 bests as rules 1. Never seed receipts from them. Existing pilot.grade
@@ -11,10 +11,16 @@
   Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
   in insertion order so a late retry can recover its original promotion.
 - The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Planet Catch, Moon Hop and Reactor Repair receipts
-  for mission `six`. Ranks count rules 2 across all four games. Keep Device bests on Sum Patrol.
+  for mission `six`. Ranks count rules 2 across the four ranked games. Keep Device bests on Sum Patrol.
   Always subtract the price paid. A pilot edit must preserve the equipped companion.
   Load the shop outside the optional leaderboard fallback so a failed read cannot show
   an empty wallet or reset equipment.
+- Never insert Comet Rush into ranked receipts. The rank query counts every rules-2 row.
+  Keep the same flight ID on save failure. Settle an eighth match
+  even when the pause tick itself crosses the ring.
+- **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
+  transaction, and a new screen can load before the write lands -> never close the app's store,
+  and send every load and write through GameViewModel's `stored` so they run in request order.
 - A second miss resolves the question before Continue. Catch, Moon and Reactor must settle
   the sixth answer on pause or background, including a landing at the pause timestamp.
   Reactor must check the entire row. A correct total with a wrong sign is a miss.

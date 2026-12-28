@@ -15,7 +15,7 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
-docs/mockups/{catch,console,moon,ranks,reactor,settings,shop}/  study sources and review pages
+docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
@@ -25,8 +25,9 @@ src/android/      Gradle setup, catalog and wrapper
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
+        MathApplication.kt           the one app-wide store
         hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
-        hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room and six-round rank meter
+        hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
         results/Results.kt, StationResults.kt  station bests, shop earnings and promotions
         shop/                        sidekick catalog, shared art, previews and confirmation
         math/, game/                 curriculum and run rules
@@ -42,6 +43,9 @@ src/android/      Gradle setup, catalog and wrapper
         reactor/EquationPuzzle.kt, ReactorEngine.kt  chip constraints, drafts, attempts and settlement
         reactor/ReactorController.kt, ReactorScreen.kt  session clock, taps and pause
         reactor/ReactorLayout.kt, ReactorArt.kt  shared targets, sockets, coils and feedback
+        bonus/RingCourse.kt, RushEngine.kt   grade-band triples, steering and crossings
+        bonus/RushController.kt              bonus receipt, pause and completion
+        bonus/RushScreen.kt, RushArt.kt, RushLayout.kt  rail, tunnel, teaching and bonus results
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
@@ -57,11 +61,12 @@ src/android/      Gradle setup, catalog and wrapper
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
         session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, shop, save retries
-                                     and the ActiveGame lifecycle for all four stations
+                                     and the ActiveGame lifecycle for all five stations
         session/StationController.kt, StationPause.kt  Catch, Moon and Reactor clocks, cues, settlement and pause controls
         session/                     launch receipts, promotion results and session refresh
-        storage/GameDatabase.kt      SQLite v3 schema, profiles, sessions and transactions
+        storage/GameDatabase.kt      SQLite v4 schema, profiles, sessions and transactions
         storage/PatrolStore.kt       roster with ranked counts, bests, receipts and earnings
+        storage/BonusStore.kt        last flight ID and lifetime stars per pilot
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
@@ -90,6 +95,7 @@ src/script-run/   Node script wrapper (copied template)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), implemented, installed validation passed
+- Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
 - Commands and fast gate: [CLAUDE.md](CLAUDE.md)

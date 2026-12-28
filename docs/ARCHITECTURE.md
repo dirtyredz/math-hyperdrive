@@ -2,10 +2,10 @@
 
 ## Offline Android client
 
-- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, all four games, pause, save and results.
+- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, all five games, pause, save and results.
   It owns GameAudio and enables playback only while foreground and unmuted.
   Settings and Pause share the device Sound and Motion preferences.
-- Play, Fly, the cargo hatch, the lunar airlock, the engine room and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
+- Play, Fly, the cargo hatch, the lunar airlock, the engine room and ranked replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small
   sums and differences and expression steps for the other families.
@@ -18,7 +18,7 @@
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
-- GameViewModel starts the station frozen in PatrolLaunch on replay, using the
+- GameViewModel starts the ranked station frozen in PatrolLaunch on replay, using the
   refreshed pilot. ActiveGame shares pause, resume and save completion. MathApp
   routes the concrete controller to its screen.
 - StationController shares resumed time, cues and receipt delivery across Catch, Moon and Reactor.
@@ -27,6 +27,17 @@
   MoonEngine submits once at touchdown, bounces on misses and guides a revealed
   answer without another attempt. Motion OFF cuts committed jumps to landing.
   MoonScreen shares the correction card, pause panel and station results with Catch.
+- The hyperdrive opens RushController. RingCourse freezes eight trios at the launch level.
+  RushEngine waits for Fly, loops skipped waves and keeps each missed trio through retries.
+  Motion OFF settles a locked choice on resume. Pause and background advance to the event
+  timestamp and settle the eighth match before changing screens. RushScreen shares
+  RushLayout with RushArt and uses StationPause. Replay generates a fresh course.
+- BonusStore keeps the latest flight ID and cumulative stars in one row per pilot.
+  The transaction adds eight to the stored total; the caller passes no total. Banking
+  the latest flight again adds nothing. Earlier flight IDs are not kept, so storage does
+  not reject them. The store queue below keeps an older pending flight from landing after
+  a newer one. GameViewModel updates only the active session's bonus total and shows it
+  on the saved bonus result.
 - The engine room opens ReactorController (0.1.16).
   EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
   solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
@@ -88,8 +99,13 @@
   Each tick changes timed phase at most once and starts the next phase at age zero.
   The third impact enters GAME_OVER for 1.5 seconds, then resets RunEngine on the same
   question list and restores three shields. Only DONE triggers a save.
-- GameDatabase opens patrol.db v3 on the IO dispatcher. Creation and v1 import seed one
+- MathApplication owns the one GameDatabase. No ViewModel closes it. Every load and
+  write holds the store's fair mutex while it runs on the IO dispatcher, so calls run in
+  request order across ViewModels. A reopened app loads the pilot after the writes an
+  earlier screen left pending.
+- GameDatabase opens patrol.db v4 on the IO dispatcher. Creation and v1 import seed one
   guest from cadet preferences. Upgrading v2 preserves the roster and selection.
+  The v3 upgrade adds only the empty bonus table.
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
@@ -110,6 +126,9 @@
   requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact
   retry returns the original result with the latest session. Pending saves live in memory.
+  A finished round's write, ranked or bonus, is not cancelled when the ViewModel clears,
+  whether it is still queued or already in its transaction.
+  A process death before the write completes still loses it.
 
 ## In-app updates
 
