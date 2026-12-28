@@ -17,6 +17,7 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
+docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
 docs/mockups/catch-restyle/  approved recovery and tunnel study, scene.mjs and sprites.mjs Android exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
@@ -87,7 +88,7 @@ src/android/      Gradle setup, catalog and wrapper
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
                   board/ covers session timing and the activity launch flag
 scripts/owner/    owner-run PowerShell steps
-scripts/ci-runner/ Windows runner setup and capacity hook
+scripts/ci-runner/ Windows runner setup, capacity hook and old-name cleanup
 .github/workflows/ tag-triggered unsigned Android build
 tests/releases/   draft asset recovery and publish cleanup tests
 src/script-run/   Node script wrapper (copied template)
