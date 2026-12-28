@@ -2,6 +2,13 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
+## Planet Catch · S2a proposal
+
+[Review the plan](../plans/math-hyperdrive-planet-catch.md) and [open the phone storyboard](catch/overview.html)
+or [download the sheet](catch/overview.png). Choose a frame for its scalable drawing.
+Compare play on [phone](catch/phone-play.html), [board](catch/board-play.html) and [compact](catch/compact-play.html).
+Each drawing has a matching PNG. Run `node docs/mockups/catch/export.mjs` from the repo root to regenerate them.
+
 ## Cockpit and K–12 ranks · Review 07
 
 [Play the flight](flight.html) or [compare stills](index.html#s15). The ringed planet passes out of view as a blue planet and moons approach. After the solved sum, the next targets grow from a distant point. Answers unlock and the full timer starts at 1,100 ms. Motion OFF holds the reward for 360 ms and cuts to the settled field. Drag the slider to pause at either boundary. The preview loops after a hold.
