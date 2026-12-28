@@ -20,6 +20,10 @@ internal class RushController(
     private var saved = false
     var frame by mutableLongStateOf(0L)
         private set
+    val selectedLane by derivedStateOf(structuralEqualityPolicy<Int?>()) {
+        frame
+        engine.lane
+    }
     var gesture by mutableLongStateOf(0L)
         private set
 

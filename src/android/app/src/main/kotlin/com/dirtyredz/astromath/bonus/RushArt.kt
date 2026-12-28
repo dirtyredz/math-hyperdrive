@@ -166,33 +166,26 @@ internal fun Art.rushScene(layout: RushLayout, game: RushEngine, level: Int) {
     val showingCard = game.phase == Wave.MATCH || game.phase == Wave.WRONG
     val flying = game.phase == Wave.CROSS
     val depth = game.depth
-    val near = layout.near
-    val passing = if (game.phase == Wave.RETURN)
-        sin(game.progress * Math.PI.toFloat()) else 0f
-    val y = near - (1 - depth) * (near - layout.horizon) * .64f + passing * (layout.ship - near + 52)
-    group(120f + 22 * sin(game.motion / 900f), layout.horizon + 19, .82f) { comet() }
+    val y = layout.hoopY(depth)
+    group(120f + 22 * sin(game.motion / 900f), layout.cometY, layout.cometScale, angle = 15f) { comet() }
     if (game.phase == Wave.MATCH && !game.still) {
         dot(206f, layout.horizon, 30 + 510 * game.progress, MINT, 7f)
     }
     if (game.phase == Wave.RETURN) {
-        group(37f, near - 66, .8f) {
+        group(26f, y - 68, .55f) {
             path("M15 74Q-36 11 25 -17", GOLD, 5f)
             path("M11 -27L40 -23L21 0Z", GOLD)
         }
     }
-    fun drawShip() {
-        val travel = if (flying) game.progress else 0f
-        val x = 206 + ((game.lane ?: 1) - 1) * (124 + 8 * travel)
-        group(x, layout.ship + (y - layout.ship) * travel, 1 - travel * .48f) { ship() }
-    }
-    if (passing > 0) drawShip()
     game.ring.choices.forEachIndexed { lane, n ->
         val x = 206 + (lane - 1) * (98 + depth * 34)
-        group(x, y, .68f + .32f * depth) { hoop(n, game.lane == lane, game.phase == Wave.MATCH) }
+        group(x, y, layout.hoopScale(depth)) { hoop(n, game.lane == lane, game.phase == Wave.MATCH) }
     }
     if (showingCard) feedback(layout, game)
     else {
-        if (passing <= 0) drawShip()
+        val travel = if (flying) game.progress else 0f
+        val x = 206 + ((game.lane ?: 1) - 1) * (124 + 8 * travel)
+        group(x, layout.ship + (y - layout.ship) * travel, 1 - travel * .48f) { ship() }
         rail(layout, game)
     }
     header(game, level)
