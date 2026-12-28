@@ -1,163 +1,94 @@
 package com.dirtyredz.astromath.catching
 
-import androidx.core.graphics.withClip
 import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.learning.CardBounds
 import com.dirtyredz.astromath.learning.correction
-import com.dirtyredz.astromath.players.*
-import com.dirtyredz.astromath.shop.*
 
-private fun Art.terrain() {
-    path("M0 -140L65 -85L150 -110L269 -53L374 -144L412 -125V200H0Z", 0xff5b46ae.toInt())
-    path("M0 -79L80 -95L167 -42L332 -80L412 -121V200H0Z", 0xff392882.toInt())
-    fun crystal(x: Float, scale: Float, tilt: Float) = group(x, -15f, scale, tilt) {
-        val shard = "M-17 0L-23 -63L0 -103L18 -60L15 0Z"
-        path(shard, 0xffa46aec.toInt())
-        path(shard, INK, 3f)
-        path("M0 -103L-6 -56L-23 -63Z", 0xffffddfd.toInt())
-        path("M-6 -56L18 -60L15 0L-1 0Z", 0xff452798.toInt())
-        path("M-6 -56L-1 0", 0xfff4a2ff.toInt(), 2f)
-    }
-    crystal(12f, 1.2f, -11f)
-    crystal(42f, .65f, 15f)
-    crystal(319f, .55f, -11f)
-    crystal(382f, 1f, 15f)
-    crystal(405f, 1.55f, -11f)
-    val ground = "M0 -24L75 -32L142 -20L278 -26L412 -17V200H0Z"
-    path(ground, 0xff281c68.toInt())
-    path(ground, 0xff9977f0.toInt(), 4f)
-    repeat(11) { box(it * 43f - 24, 3f + it * 17 % 39, 26f, 5f, 3f, STEEL) }
-}
+private val amber = 0xffff8555.toInt()
 
-private fun Art.ship(companion: Sidekick) = group(206f, 164f) {
-    mirror(0f) {
-        path("M119 23L131 52L157 32Z", 0x4251ffed)
-        path("M127 25L136 46L148 25Z", MINT)
-        box(114f, -4f, 44f, 44f, 12f, GOLD, INK, 4f, ORANGE)
-        path("M126 30H146", ICE, 5f)
-        val wing = "M0 -19L101 -28L151 -62L174 -56L167 -27L195 3L182 21L0 26Z"
-        path(wing, ICE)
-        path(wing, INK, 5f)
-        path("M123 -23L168 -44L154 -21L183 4L127 2Z", BLUE)
-        path("M139 12H172", INK, 6f)
-        path("M141 12H166", MINT, 3f)
-    }
-    box(-50f, -79f, 100f, 100f, 50f, MINT, INK, 5f, BLUE)
-    group(0f, -49f, .68f) { sidekick(companion) }
-    val frame = "M-119 -34H119L136 0L111 47H-111L-136 0Z"
-    path(frame, GOLD)
-    path(frame, INK, 5f)
-    box(-108f, -27f, 216f, 64f, 16f, INK, ICE, 2f)
-    repeat(3) { box(-62f + 48 * it, 43f, 28f, 7f, 3f, MINT, INK, 2f) }
-}
-
-internal fun Art.shipPrompt(display: String, solved: Boolean) {
-    val color = if (solved) MINT else ICE
+internal fun Art.cargoPrompt(display: String, solved: Boolean) {
+    val color = if (solved) recovered else ICE
     val text = display.replace('-', '−')
     val split = text.indexOf('\n')
-    if (split < 0) label(text, 206f, 169f, 36f, color, 196f)
+    if (split < 0) label(text, 206f, 151f, 41f, color, 208f)
     else {
-        label(text.substring(0, split), 206f, 155f, 22f, color, 196f)
-        label(text.substring(split + 1), 206f, 182f, 23f, color, 196f)
+        label(text.substring(0, split), 206f, 136f, 24f, color, 208f)
+        label(text.substring(split + 1), 206f, 166f, 24f, color, 208f)
     }
 }
 
-private fun Art.basket(cadet: Cadet) {
-    c.drawOval(-58f, 117f, 58f, 137f, brush(0xaa080e32.toInt()))
-    mirror(0f) {
-        box(4f, 102f, 24f, 26f, 8f, ICE, INK, 3f, SOFT)
-        path("M21 80L43 27", INK, 17f)
-        path("M21 80L43 27", ICE, 10f)
-        dot(43f, 26f, 10f, GOLD)
-        dot(43f, 26f, 10f, INK, 3f)
+private fun Art.slider(game: CatchEngine) {
+    stationPanel(16f, 0f, 380f, 75f)
+    val hint = when {
+        game.solved -> "Pod caught!"
+        game.crashing -> CatchEngine.MISS
+        else -> "Slide to catch"
     }
-    box(-23f, 68f, 46f, 45f, 14f, ICE, INK, 4f, SOFT)
-    box(-13f, 93f, 26f, 12f, 5f, MINT, INK, 2f, BLUE)
-    group(0f, 64f, 1.12f) { helmet(cadet) }
-    path("M-52 0H52L37 29H-37Z", GOLD)
-    path("M-52 0H52L37 29H-37Z", INK, 4f)
-    c.drawLine(-CatchField.HALF_OPENING, 0f, CatchField.HALF_OPENING, 0f, brush(INK, 16f))
-    c.drawLine(-CatchField.HALF_OPENING, 0f, CatchField.HALF_OPENING, 0f, brush(MINT, 8f))
-    path("M-18 16H18", INK, 5f)
+    val light = if (game.solved) recovered else amber
+    label(hint, 206f, 22f, 20f, if (game.dropping) ICE else light, 352f)
+    box(57f, 48f, 298f, 9f, 4f, 0xff030912.toInt(), 0xff718997.toInt(), 2f)
+    group(game.basket, 52f) {
+        box(-30f, -11f, 60f, 22f, 5f, ICE, 0xff030912.toInt(), 2f, 0xff354455.toInt())
+        stationLamp(0f, 0f, 41f, light)
+    }
 }
 
-internal fun Art.catchScene(field: CatchField, game: CatchEngine, player: Player, companion: Sidekick) {
+internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, art: CargoArt) {
     if (game.done) return
     val run = game.run
     val question = run.current
     val rim = if (game.teaching) field.teachingRim else field.rim
-    sky()
-    box(0f, 0f, 412f, field.height, 0f, 0x99070b29.toInt())
-    group(0f, field.height - 133) { terrain() }
-    box(14f, 13f, 313f, 56f, 17f, GLASS, STEEL, 2f, INK)
-    label("${run.index + 1} / ${RankCatalog.QUESTIONS_PER_PATROL}", 67f, 41f, 21f, MINT)
-    label("Level ${player.rank.level}", 168f, 41f, 16f, SOFT)
+    val scale = if (game.teaching) minOf(CARGO_SCALE, (rim - field.actionY - 65) / 166) else CARGO_SCALE
+    art.deck(this, field, rim, scale)
+    stationPanel(14f, 13f, 313f, 56f)
+    label("${run.index + 1} / ${RankCatalog.QUESTIONS_PER_PATROL}", 67f, 41f, 21f, amber)
+    label("Level $level", 168f, 41f, 16f)
     label("${run.score} pts", 275f, 41f, 18f, GOLD)
-    box(337f, 10f, 62f, 62f, 17f, GLASS, STEEL, 2f, INK)
-    path("M361 30V52M375 30V52", ICE, 6f)
-    ship(companion)
-    shipPrompt(question.display(game.solved), game.solved)
+    stationPanel(337f, 10f, 62f, 62f)
+    pauseBars(368f, 41f)
+    cargoPrompt(question.display(game.solved), game.solved)
     val reveal = game.outcome == Attempt.REVEAL
     when {
         game.teaching -> {
-            val bounds = CardBounds(230f, field.actionY, (field.actionY - 243f) / 268f)
+            val bounds = CardBounds(214f, field.actionY, minOf(1f, (field.actionY - 227f) / 268f))
             correction(bounds, question, run.wrong, reveal, 1f, showPod = false,
                 rowHeading = if (run.wrong == null) CatchEngine.MISS else null)
         }
         game.solved -> {
-            panel(260f, 102f, MINT)
-            label("Great catch!", 206f, 298f, 29f, MINT)
-            label(if (game.outcome == Attempt.FIRST) "+10 points" else "Corrected!", 206f, 336f, 22f, GOLD)
+            group(206f, minOf(rim - 140f, rim * .72f)) {
+                box(-92f, -26f, 184f, 52f, 26f, 0xff263b50.toInt(), recovered, 2f, 0xff060e1a.toInt())
+                path("M-72 0l10 10 19 -21", recovered, 5f)
+                label(if (game.outcome == Attempt.FIRST) "+10 points" else "Corrected!",
+                    19f, 0f, 22f, recovered, 126f)
+            }
+            glow(game.basket, rim - 24, 140f, 0x7374ffc0)
         }
         game.still -> {
-            box(90f, field.height - 129, 232f, 32f, 15f, INK)
-            label("Motion OFF · Tap a lane", 206f, field.height - 113, 16f)
+            stationPanel(90f, field.height - 137, 232f, 38f)
+            label("Motion OFF · Tap a lane", 206f, field.height - 118, 16f)
         }
     }
     question.choices.forEachIndexed { lane, value ->
         val x = game.laneX(lane)
         when {
-            game.crashing -> group(x, rim) { impact(lane, game.crashProgress) }
-            !game.dropping -> {
-                if (game.selected == lane || (reveal && value == question.answer)) {
-                    if (game.solved && rim > 535f) {
-                        repeat(7) { i ->
-                            val left = (x - 78).coerceIn(18f, 238f)
-                            group(left + 26 * i, rim - 116 - 31 * (i % 2)) {
-                                path("M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z", ICE)
-                            }
-                        }
-                    }
-                    group(x, rim - CatchField.RADIUS) {
-                        if (reveal && value == question.answer) dot(0f, 0f, 49f, MINT, 6f)
-                        if (reveal && value != question.answer) c.scale(.8f, .8f)
-                        planet(lane, value, false)
-                    }
-                }
+            game.crashing -> group(x, rim, scale) { art.crash(this, lane, game.crashProgress) }
+            game.dropping -> {
+                val active = game.still && lane == game.selected
+                if (game.still) box(x - 56, field.laneTop, 112f, field.laneHeight, 16f,
+                    0x66060914, if (active) recovered else 0xff718997.toInt())
+                val start = field.planetY(run.index, lane, 0f) - CatchField.RADIUS + 141 * scale
+                val y = start + (rim - 61 * scale - start) * game.progress
+                group(x, y, scale) { art.cargo(this, value, active) }
             }
-            game.still -> {
-                val active = lane == game.selected
-                box(x - 56, field.laneTop, 112f, field.laneHeight, 20f,
-                    if (active) 0xaa106578.toInt() else 0xbb101845.toInt(), if (active) MINT else STEEL)
-                group(x, field.planetY(run.index, lane, 0f)) { planet(lane, value, false) }
-            }
-            else -> c.withClip(0f, field.laneTop, 412f, rim) {
-                group(x, field.planetY(run.index, lane, game.progress)) { planet(lane, value, true) }
+            game.selected == lane || (reveal && value == question.answer) -> {
+                val seat = if (game.selected == lane && !reveal) game.basket else x
+                group(seat, rim - 23 * scale, scale) { art.cargo(this, value, reveal && value == question.answer) }
             }
         }
     }
-    group(game.basket, rim, minOf(1f, (field.height - rim) / 142f)) { basket(player.cadet) }
-    if (!game.teaching && (!game.still || game.solved)) group(0f, field.strip) {
-        box(16f, 0f, 380f, 75f, 23f, GLASS, STEEL, 3f, INK)
-        val hint = when {
-            game.solved -> "Planet caught!"
-            game.crashing -> CatchEngine.MISS
-            else -> "Slide to catch"
-        }
-        label(hint, 206f, 24f, 19f, if (game.crashing) GOLD else ICE, 352f)
-        path("M57 51H355", STEEL, 6f)
-        box(game.basket - 30, 43f, 60f, 16f, 8f, MINT, ICE, 2f, BLUE)
-    }
+    val netX = if (reveal) game.selected?.let { game.laneX(it) } ?: game.basket else game.basket
+    group(netX, rim, scale) { art.recoveryNet(this, game.solved) }
+    if (!game.teaching && (!game.still || game.solved)) group(0f, field.strip) { slider(game) }
 }

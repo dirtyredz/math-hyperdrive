@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.players.*
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.session.GameViewModel
 
 private fun Modifier.slider(controller: CatchController) = pointerInput(controller) {
@@ -47,7 +48,7 @@ private data class CatchControls(
 internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused: Boolean = false) {
     val game = controller.engine
     val foreground = vm.foreground && !paused
-    val companion = vm.session.shop.equipped
+    val art = rememberCargo()
     val animate by remember(controller) {
         derivedStateOf {
             controller.frame
@@ -74,14 +75,19 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
                 val heading = game.run.wrong?.let { "You chose $it." } ?: CatchEngine.MISS
                 "$heading ${question.steps.spoken()}"
             }
-            game.solved -> question.display(true)
-            else -> "${question.display(false)}. ${question.choices.joinToString()}"
+            game.solved -> "Pod caught! ${question.display(true)}"
+            else -> {
+                val hint = if (still) {
+                    selected?.let { "Pod ${question.choices[it]} selected. Tap Catch." } ?: "Choose a pod, then tap Catch."
+                } else "Slide the net to catch a pod."
+                "${question.display(false)}. Pods ${question.choices.joinToString()}. $hint"
+            }
         }
         Illustration(Modifier.fillMaxSize().semantics {
-            if (!paused) contentDescription = "Planet Catch, question ${index + 1}. $detail"
+            if (!paused) contentDescription = "${Station.CATCH.title}, question ${index + 1}. $detail"
         }, field.height) {
             controller.frame
-            catchScene(field, game, controller.player, companion)
+            catchScene(field, game, controller.player.rank.level, art)
         }
         if (!foreground) return@BoxWithConstraints
         Box(place(337f, 10f, 62f, 62f).semantics { contentDescription = "Pause" }
@@ -95,7 +101,7 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
             game.dropping && still -> {
                 question.choices.forEachIndexed { lane, value ->
                     Box(place(game.laneX(lane) - 56, field.laneTop, 112f, field.laneHeight)
-                        .semantics { contentDescription = "Choose $value" }
+                        .semantics { contentDescription = "Choose pod $value" }
                         .clickable(role = Role.Button) { controller.select(lane) })
                 }
                 val title = if (selected == null) "Catch" else "Catch ${question.choices[selected]}"
@@ -103,7 +109,7 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
                     action = controller::submit)
             }
             game.dropping -> Box(place(16f, field.strip, 380f, 75f)
-                .semantics { contentDescription = "Slide to catch" }.slider(controller))
+                .semantics { contentDescription = "Slide the net to catch a pod" }.slider(controller))
         }
     }
 }
