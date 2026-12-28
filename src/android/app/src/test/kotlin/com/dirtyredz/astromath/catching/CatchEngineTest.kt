@@ -78,6 +78,15 @@ class CatchEngineTest {
         assertEquals(60, game.run.score)
     }
 
+    @Test fun netArtStaysOnScreenAcrossTheWholeDragRange() {
+        val half = 139 * CARGO_SCALE
+        for (x in 60..352) {
+            val seat = netSeat(x.toFloat(), CARGO_SCALE)
+            assertTrue(seat - half >= -.001f && seat + half <= 412.001f)
+        }
+        assertEquals(206f, netSeat(206f, CARGO_SCALE), 0f)
+    }
+
     @Test fun rateRetryKeepsBothLinesAndWorkedSteps() {
         val questions = PatrolMix.forPatrol(0).map { RankedProblem(it, Rate(60, 3), listOf(19, 21, 20)) }
         val game = CatchEngine(RunEngine(questions), true)

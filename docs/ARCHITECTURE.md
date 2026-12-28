@@ -57,9 +57,8 @@
   on the board while the card still shows the submitted row.
 - The cargo hatch opens CatchController. CatchEngine drops one row over 6,300 ms
   of resumed time. Before applying new input it samples the opening once at the rim.
-  An empty net submits null before a 450 ms burst. Try again repeats the same row.
+  An empty net submits null before a 450 ms burst; Try again repeats the row. Catch and Rush art is remembered bitmaps.
   Motion OFF waits for lane selection and explicit submission in both Catch and Rush.
-  Cargo Catch and Comet Rush remember text-free bitmaps per screen and draw live labels over them.
   CatchScreen draws from CatchField and shares the correction card with flight.
   Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
