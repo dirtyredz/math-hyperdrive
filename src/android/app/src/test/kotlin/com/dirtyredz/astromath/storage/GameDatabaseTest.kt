@@ -328,6 +328,35 @@ class GameDatabaseTest {
         }
     }
 
+    @Test fun moonCreditAndBestSurviveRetryPromotionAndPilotSwitch() {
+        GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            fun save(station: Station, score: Int) =
+                db.complete(RunCommit(PatrolLaunch(db.load()!!.active, station = station), score))!!
+
+            save(Station.PATROL, 20)
+            save(Station.CATCH, 60)
+            repeat(3) { save(Station.MOON, 10) }
+            val sixth = save(Station.MOON, 50)
+            assertTrue(sixth.promoted)
+            assertEquals(36, sixth.after.completedQuestions)
+            assertEquals(50, sixth.best)
+            assertEquals(20, sixth.session.best(guest))
+            assertEquals(160L, sixth.session.shop.balance)
+            assertEquals(sixth, db.complete(sixth.receipt))
+            assertEquals(6, db.readableDatabase.countRows("receipt"))
+            repeat(17) { save(Station.CATCH, 0) }
+            val promotion = save(Station.MOON, 30)
+            assertTrue(promotion.gradeChanged)
+            assertEquals(50, promotion.best)
+            assertEquals(10, save(Station.MOON, 10).best)
+            val other = db.save(Player("Rio", Picture.MOON))!!
+            assertEquals(0L, other.shop.balance)
+            assertEquals(20, save(Station.MOON, 20).best)
+            assertEquals(200L, db.select(guest.id)!!.shop.balance)
+        }
+    }
+
     @Test fun mixedRoundsShareCreditButKeepLaunchGradeBestsPerStationAndPilot() {
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active

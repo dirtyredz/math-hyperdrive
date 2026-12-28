@@ -15,7 +15,7 @@ import com.dirtyredz.astromath.session.displayBest
 @Composable
 fun Results(vm: GameViewModel) {
     val result = vm.result
-    if (result.receipt.launch.station == Station.CATCH) {
+    if (result.receipt.launch.station != Station.PATROL) {
         StationResults(vm)
         return
     }

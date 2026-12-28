@@ -3,6 +3,7 @@ package com.dirtyredz.astromath.session
 import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.cockpit.Phase
 import com.dirtyredz.astromath.catching.*
+import com.dirtyredz.astromath.moon.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
@@ -124,6 +125,58 @@ class GameViewModelTest {
         vm.hub()
         vm.start()
         assertEquals(24_900L, vm.flight.deadline)
+    }
+
+    @Test fun moonExitAndReplayKeepExactlyOneResolvedSixthEvenDuringBounce() {
+        for (misses in 0..2) for (background in listOf(false, true)) {
+            store.attempts.clear()
+            store.profile = store.profile.copy(savedPatrols = 5)
+            store.device = store.device.copy(reduced = true)
+            val vm = session()
+            vm.visibility(true)
+            vm.startMoon()
+            vm.back()
+            vm.hub()
+            assertTrue(store.attempts.isEmpty())
+            vm.startMoon()
+            val game = vm.game as MoonController
+            repeat(5) {
+                val q = game.engine.run.current
+                game.select(q.choices.indexOf(q.answer))
+                game.submit()
+                time += Hop.LANDED.duration
+                game.advanceFrame()
+            }
+            val q = game.engine.run.current
+            val right = q.choices.indexOf(q.answer)
+            if (misses > 0) {
+                game.select((right + 1) % 3)
+                game.submit()
+                game.proceed()
+            }
+            vm.pause()
+            vm.configure(vm.settings.copy(reduced = false))
+            vm.resume()
+            game.begin()
+            game.aim(if (misses == 2) (right + 1) % 3 else right)
+            game.release()
+            time += Hop.JUMP.duration
+            store.unavailable = true
+            if (background) vm.visibility(false) else vm.back()
+            vm.hub()
+            vm.visibility(true)
+            assertEquals(Screen.FAILED, vm.screen)
+            val receipt = store.attempts.single()
+            assertEquals("moon-hop", receipt.launch.station.activity)
+            assertEquals(if (misses == 0) 60 else 50, receipt.score)
+            store.unavailable = false
+            vm.retry()
+            assertEquals(listOf(receipt, receipt), store.attempts)
+            assertSame(receipt, store.attempts.last())
+            assertEquals(Screen.RESULTS, vm.screen)
+            vm.start()
+            assertEquals(2, (vm.game as MoonController).player.rank.level)
+        }
     }
 
     @Test fun resolvedSixthCatchIsSavedOnceWhateverThePlayerDoesNext() {

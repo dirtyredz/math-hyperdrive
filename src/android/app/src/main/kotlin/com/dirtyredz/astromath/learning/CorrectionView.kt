@@ -4,7 +4,7 @@ import android.graphics.Paint
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.math.*
 
-data class CardBounds(val cardTop: Float, val actionY: Float, val cardScale: Float)
+data class CardBounds(val cardTop: Float, val actionY: Float, val cardScale: Float, val bottom: Float = actionY - 13f)
 
 fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Boolean, progress: Float, showPod: Boolean = reveal) {
     val sum = p.expression
@@ -28,7 +28,7 @@ fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Bool
 }
 
 private fun Art.workedSteps(view: CardBounds, p: RankedProblem, wrong: Int?) {
-    val height = view.actionY - view.cardTop - 13f
+    val height = view.bottom - view.cardTop
     val heading = if (wrong == null) "Time’s up!" else "You chose $wrong"
     val scale = (height / 306f).coerceIn(.86f, 1f)
     group(0f, view.cardTop) {
