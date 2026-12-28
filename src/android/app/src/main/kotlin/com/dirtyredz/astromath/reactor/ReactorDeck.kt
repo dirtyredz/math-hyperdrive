@@ -18,10 +18,6 @@ internal fun Art.deck(view: ReactorLayout, game: ReactorEngine) {
         path("M0 22L26 0H386L412 22", edge, 3f)
         mirror {
             path("M14 120V67L27 54V33L42 18H61V0M12 152V360L23 371V${view.terminal - 26}L49 ${view.terminal}H63", edge, 3f)
-            if (view.lowerRings) {
-                dot(63f, view.terminal, 5f, INK)
-                dot(63f, view.terminal, 5f, edge, 3f)
-            }
         }
         label(game.part, 206f, head * .34f, minOf(21f, head * .44f), if (game.repairs > 0) MINT else GOLD, 278f)
         repeat(6) {
