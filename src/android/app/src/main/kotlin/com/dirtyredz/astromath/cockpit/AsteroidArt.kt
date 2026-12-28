@@ -82,7 +82,7 @@ fun Art.asteroids(f: CockpitEngine, view: FlightGeometry, reduced: Boolean, chai
         beam(source, view.field)
         return
     }
-    val progress = if (reduced) 1f else f.age * 3f / f.phase.duration - (if (chain == Chain.SPLIT) 1 else 2)
+    val progress = chain.progress(f, reduced)
     repeat(2) { branch ->
         val i = fragmentTarget(f.fired, branch)
         val dest = position(i)
@@ -99,7 +99,7 @@ private fun Art.missedShot(bolt: Bolt) {
 }
 
 internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Boolean) {
-    val impact = f.phase != Phase.MISS
+    val impact = f.impact
     val miss = Miss(f.age, reduced, timeout = f.run.wrong == null)
     val travel = if (impact) 1f else miss.travel
     // A miss passes behind the rocks, so the bolt is drawn before any of them.

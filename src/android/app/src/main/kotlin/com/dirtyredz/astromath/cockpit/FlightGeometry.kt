@@ -84,12 +84,17 @@ class FlightGeometry(width: Float, height: Float) {
     }
 }
 
-enum class Chain { BEAM, SPLIT, CLEAR }
+enum class Chain {
+    BEAM, SPLIT, CLEAR;
+
+    internal fun progress(f: CockpitEngine, reduced: Boolean) =
+        if (reduced) 1f else f.age * entries.size.toFloat() / f.phase.duration - ordinal
+}
 
 fun CockpitEngine.chain(): Chain? = when {
     phase != Phase.HIT && phase != Phase.CORRECTED -> null
-    age * 3 < phase.duration -> Chain.BEAM
-    age * 3 < phase.duration * 2 -> Chain.SPLIT
+    age * Chain.entries.size < phase.duration -> Chain.BEAM
+    age * Chain.entries.size < phase.duration * 2 -> Chain.SPLIT
     else -> Chain.CLEAR
 }
 

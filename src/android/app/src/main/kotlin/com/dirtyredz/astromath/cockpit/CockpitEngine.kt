@@ -24,6 +24,8 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
 
     var success: Attempt? = null
         private set
+    internal val impact get() =
+        (phase == Phase.RETRY || phase == Phase.REVEAL || phase == Phase.GAME_OVER) && age < IMPACT_MS
     val teaching get() = (phase == Phase.RETRY || phase == Phase.REVEAL) && age >= IMPACT_MS
     var fired = 1
         private set
