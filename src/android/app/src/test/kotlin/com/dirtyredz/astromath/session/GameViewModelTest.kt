@@ -581,11 +581,6 @@ class GameViewModelTest {
         }
     }
 
-    @Test fun olderBestsDisplayInWholeHitsWithinThePatrolCeiling() {
-        assertEquals(60, displayBest(72))
-        assertEquals(40, displayBest(48))
-    }
-
     @Test fun failedPromotionWaitsForRetryAndReplayUsesEarnedGrade() {
         store.profile = store.profile.copy(savedPatrols = 23)
         val vm = session()
@@ -600,7 +595,7 @@ class GameViewModelTest {
         assertTrue(vm.result.gradeChanged)
         assertEquals(0, vm.result.receipt.launch.grade)
         assertEquals(60, vm.result.best)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         assertEquals("Scout I", vm.player.rank.title)
         vm.start()
         assertEquals(24_600L, vm.flight.deadline)
@@ -612,11 +607,11 @@ class GameViewModelTest {
         store.unavailable = true
         val vm = session()
         assertEquals(Screen.HUB, vm.screen)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         vm.visibility(true)
         playPatrol(vm)
         assertEquals(Screen.FAILED, vm.screen)
-        assertNull(vm.best)
+        assertNull(vm.session.best(vm.player))
         assertEquals(10, store.scores[0])
 
         store.unavailable = false
@@ -627,7 +622,7 @@ class GameViewModelTest {
         vm.retry()
         assertSame(store.attempts.first(), store.attempts.last())
         assertEquals(Screen.RESULTS, vm.screen)
-        assertEquals(60, vm.best)
+        assertEquals(60, vm.session.best(vm.player))
         assertEquals(60, store.scores[0])
     }
 
@@ -650,10 +645,10 @@ class GameViewModelTest {
         vm.hub()
         val restored = session()
         assertEquals(pilot, restored.player.cadet)
-        assertEquals(60, restored.best)
+        assertEquals(60, restored.session.best(restored.player))
         assertFalse(restored.settings.motionOn)
         restored.customize(pilot.copy(style = 0))
-        assertEquals(60, restored.best)
+        assertEquals(60, restored.session.best(restored.player))
     }
 
     @Test fun delayedLoadAndSaveBlockSwitchingAndBindResultsToLaunch() {

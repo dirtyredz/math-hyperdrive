@@ -7,9 +7,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Dp
 import com.dirtyredz.astromath.drawing.*
-import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.session.PlayerSession
 import com.dirtyredz.astromath.session.displayBest
+
+fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RankCatalog.QUESTIONS_PER_PATROL} questions"
 
 /** Device bests saved before earned ranks. Adds nothing when there are none. */
 fun LazyListScope.beforeRanks(session: PlayerSession, unit: Dp) {
@@ -23,7 +25,7 @@ fun LazyListScope.beforeRanks(session: PlayerSession, unit: Dp) {
     items(bests, key = { (pilot, best) -> "${pilot.id}/${best.grade}" }) { (pilot, best) ->
         val name = session.displayName(pilot)
         val grade = gradeName(best.grade)
-        val score = "${displayBest(best.points)} / ${RunEngine.MAX_SCORE}"
+        val score = scoreText(displayBest(best.points))
         val spoken = "Before ranks, $name, ${pilot.picture.title}, $grade, $score"
         Illustration(Modifier.fillMaxWidth().height(unit * 90).semantics { contentDescription = spoken }, 90f) {
             identity(pilot.picture, name, grade, score, false)

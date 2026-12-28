@@ -8,12 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import com.dirtyredz.astromath.drawing.*
-import com.dirtyredz.astromath.game.RankCatalog
-import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.session.scoreText
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
-
-fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RankCatalog.QUESTIONS_PER_PATROL} questions"
 
 @Composable
 fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
@@ -34,7 +31,7 @@ fun PlayerPicker(vm: GameViewModel, bests: Boolean) {
                 val name = session.displayName(pilot)
                 val score = session.best(pilot)
                 val tag = when {
-                    bests -> if (score == null) "—" else "$score / ${RunEngine.MAX_SCORE}"
+                    bests -> if (score == null) "—" else scoreText(score)
                     active -> "✓ Active"
                     else -> ""
                 }

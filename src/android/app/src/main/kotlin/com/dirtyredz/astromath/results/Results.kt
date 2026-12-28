@@ -5,7 +5,7 @@ import com.dirtyredz.astromath.game.RankCatalog
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.dirtyredz.astromath.drawing.*
-import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.session.scoreText
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
@@ -21,8 +21,8 @@ fun Results(vm: GameViewModel) {
     }
     val player = result.before
     val earned = result.after
-    val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
-    val best = if (result.improved) "New personal best!" else "Personal best  ${displayBest(result.best)} / ${RunEngine.MAX_SCORE}"
+    val score = scoreText(result.receipt.score)
+    val best = if (result.improved) "New personal best!" else "Personal best  ${scoreText(displayBest(result.best))}"
     val mission = "Sum Patrol · ${player.gradeLabel}"
     val credit = "+${RankCatalog.QUESTIONS_PER_PATROL} questions"
     val milestone = result.promoted || result.finishedLadder

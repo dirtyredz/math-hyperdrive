@@ -36,7 +36,6 @@ class GameViewModel(
     private var current by mutableStateOf<PlayerSession?>(null)
     val session get() = checkNotNull(current)
     val player get() = session.active
-    val best get() = session.best(player)
     private lateinit var retryLoad: () -> Unit
     lateinit var pending: RunCommit
         private set

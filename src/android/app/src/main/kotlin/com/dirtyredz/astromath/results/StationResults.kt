@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.semantics
 import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
+import com.dirtyredz.astromath.session.scoreText
 import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel
@@ -27,7 +28,7 @@ internal fun StationResults(vm: GameViewModel) {
     val player = result.before
     val earned = result.after
     val pilot = "${vm.session.displayName(player)}  ·  ${player.gradeLabel}"
-    val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
+    val score = scoreText(result.receipt.score)
     val first = result.receipt.score / RunEngine.HIT_POINTS
     val help = if (station != Station.CATCH) "corrected" else "assisted"
     val hits = if (station != Station.CATCH) {

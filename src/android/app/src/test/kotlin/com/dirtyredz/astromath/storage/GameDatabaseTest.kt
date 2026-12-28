@@ -233,10 +233,10 @@ class GameDatabaseTest {
             vm.navigate(Screen.PILOTS)
             vm.navigate(Screen.ADD)
             vm.savePilot(other)
-            assertNull(vm.best)
+            assertNull(vm.session.best(vm.player))
             vm.navigate(Screen.PILOTS)
             vm.select(guest, false)
-            assertNull(vm.best)
+            assertNull(vm.session.best(vm.player))
             vm.navigate(Screen.PILOTS)
             vm.select(other, true)
             assertEquals(Screen.FLIGHT, vm.screen)
@@ -267,7 +267,7 @@ class GameDatabaseTest {
             assertEquals(Screen.RESULTS, vm.screen)
             assertEquals(other, vm.result.receipt.launch.player)
             assertEquals(50L, vm.session.shop.balance)
-            assertEquals(50, vm.best)
+            assertEquals(50, vm.session.best(vm.player))
             assertNull(vm.session.best(guest))
             vm.start()
             vm.pause()
@@ -340,7 +340,7 @@ class GameDatabaseTest {
                 assertEquals(count < 312 && count % 24 == 0, result.gradeChanged)
                 assertEquals(count == 312, result.finishedLadder)
                 assertEquals(if (count >= 312) 36 else count % 6 * 6, vm.player.rankQuestions)
-                if (result.gradeChanged) assertNull(vm.best) else assertEquals(60, vm.best)
+                if (result.gradeChanged) assertNull(vm.session.best(vm.player)) else assertEquals(60, vm.session.best(vm.player))
                 if (count == 24) promotion = result.receipt
             }
             val retry = db.complete(checkNotNull(promotion))!!
