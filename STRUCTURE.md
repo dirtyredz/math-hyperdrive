@@ -15,7 +15,7 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
-docs/mockups/{catch,console,ranks,settings,shop}/  study sources and review pages
+docs/mockups/{catch,console,moon,ranks,settings,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
