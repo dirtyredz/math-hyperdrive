@@ -215,3 +215,7 @@ Physical acceptance remains pending until this check passes. Emulator results ca
 - Retention covers committed scores and the existing protected completion writes. Process death before an uncommitted write lands and failed saves awaiting manual retry remain existing limitations.
 - Shared services, accounts, leaderboards, new game layouts and unrelated station polish remain outside this item.
 - Planning used the checked-in dk-44b2f64f body at `f757f4a` because `dk` could not resolve the worktree in this read-only session. No files or Docket items were changed, and no builds or tests were run.
+
+## Amendment 2026-12-28: dk-e90a06e5 in 0.1.18
+
+The release claims the hoop geometry fix and lane choice tracking the visible lane as checked. selected=true is out of scope (dk-3841015b).
