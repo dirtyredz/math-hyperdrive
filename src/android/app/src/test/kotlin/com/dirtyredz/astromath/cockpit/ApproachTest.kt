@@ -19,10 +19,10 @@ class ApproachTest {
             val f = CockpitEngine(RunEngine(questions), level, reduced = false)
             f.refreshRate = 60f
             f.resume(0)
-            f.viewPresented(f.viewToken, 0)
+            f.viewPresented(f.viewToken, 0, reduced = false)
             f.tick(390)
             assertEquals(Phase.AIM, f.phase)
-            f.viewPresented(f.viewToken, 390)
+            f.viewPresented(f.viewToken, 390, reduced = false)
             val deadline = f.deadline
             val samples = listOf(0L, deadline / 4, deadline / 2, 3 * deadline / 4, deadline - 1).map { ms ->
                 f.tick(390 + ms)

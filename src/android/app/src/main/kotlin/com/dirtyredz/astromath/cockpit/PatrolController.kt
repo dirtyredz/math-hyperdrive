@@ -97,7 +97,7 @@ internal class PatrolController(
         phase = engine.phase
         when (phase) {
             Phase.HIT, Phase.CORRECTED -> play(Cue.BOLT)
-            Phase.MISS -> if (engine.run.wrong != null) play(Cue.MISS)
+            Phase.MISS -> if (engine.missKind == MissKind.WRONG_SHOT) play(Cue.MISS)
             Phase.RETRY, Phase.REVEAL, Phase.GAME_OVER -> play(Cue.KNOCK)
             Phase.DONE -> {
                 resumed = false

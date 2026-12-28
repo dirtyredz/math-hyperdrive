@@ -7,6 +7,13 @@ shared launcher can resume the same locked task. Family HQ owns kiosk policy and
 maintenance. Board Settings omits the updater to keep permission and installer screens
 out of play. See the [launch contract](family-hq-handoff.md).
 
+## 2026-12-27 - Three-asteroid impact
+
+To avoid a jump at expiry, all three asteroids rush in from their last drawn positions
+over 600 ms. A wrong shot starts their 1,600 ms approach as the beam fires. Either
+impact costs one shield. Motion OFF skips the rush and keeps the wrong-shot beam
+still for 900 ms. The owner confirmed the feel on installed v0.1.12 ([dk-ca789e24](items/dk-ca789e24.md)).
+
 ## 2026-12-27 - Comet Rush
 
 The [approved bonus flight](plans/math-hyperdrive-comet-rush.md#chosen-scope) awards

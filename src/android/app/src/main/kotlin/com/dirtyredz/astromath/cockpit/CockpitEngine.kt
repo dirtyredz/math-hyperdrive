@@ -6,7 +6,7 @@ import com.dirtyredz.astromath.game.RunEngine
 import kotlin.math.roundToLong
 
 enum class Phase(val duration: Long = Long.MAX_VALUE) {
-    ARRIVAL(390), AIM, HIT(650), JUMP(1100), MISS(PASS_MS + 600),
+    ARRIVAL(390), AIM, HIT(650), JUMP(1100), MISS(MissKind.WRONG_SHOT.animatedMs),
     RETRY, REVEAL, CORRECTED(900), GAME_OVER(1500), DONE
 }
 
@@ -53,7 +53,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     private var since = 0L
     val age get() = elapsed - since
     val missMessage get() = with(run.current) {
-        val reason = if (run.wrong == null) "Time’s up!" else "Missed!"
+        val reason = if (missKind == MissKind.TIMEOUT) "Time’s up!" else "Missed!"
         "$reason ${display(true)}"
     }
     var shield = MAX_SHIELDS
@@ -101,7 +101,7 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
     }
 
     // The view was on screen from shownAt, so the time held since then is charged here.
-    internal fun viewPresented(token: Int, shownAt: Long, reduced: Boolean = false) {
+    internal fun viewPresented(token: Int, shownAt: Long, reduced: Boolean) {
         val now = last ?: return
         if (!unpresented || token != viewToken) return
         since -= (now - maxOf(shownAt, heldFrom)).coerceAtLeast(0)
@@ -118,7 +118,6 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
         when (phase) {
             Phase.ARRIVAL -> if (reduced || age >= arrivalEnd) enter(Phase.AIM)
             Phase.AIM -> if (age >= deadline) {
-                fired = 1
                 run.answer(null)
                 if (reduced) impact() else enter(Phase.MISS)
             }
@@ -128,21 +127,11 @@ class CockpitEngine(val run: RunEngine, level: Int, reduced: Boolean) {
             }
             Phase.JUMP -> if (age >= (if (reduced) STATIC_HOLD else phase.duration)) advance()
             Phase.MISS -> {
-                val timeout = run.wrong == null
-                val drawn = drawnMissAge
+                val kind = missKind
                 // Ticks between draws share one step. Discard stalls only from MISS.
-                if (drawn == null) since = elapsed
-                else if (timeout || drawn < PASS_MS) {
-                    val limit = drawn + if (timeout) 50 else 100
-                    if (age > limit) since = elapsed - limit
-                }
-                val duration = when {
-                    timeout && reduced -> 0L
-                    timeout -> TIMEOUT_RUSH_MS
-                    reduced -> STILL_MISS_MS
-                    else -> phase.duration
-                }
-                if (age >= duration) impact()
+                val limit = drawnMissAge?.let { kind.drawLimit(it) } ?: 0L
+                if (age > limit) since = elapsed - limit
+                if (age >= kind.duration(reduced)) impact()
             }
             Phase.GAME_OVER -> if (age >= phase.duration) {
                 run.restart()
