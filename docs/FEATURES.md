@@ -4,12 +4,12 @@
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
-  On shorter screens the Planet Catch and Moon Hop icons sit beside their labels.
-- Tap the cargo hatch for **Planet Catch**. Slide along the bottom strip to catch the
-  numbered planet that solves the ship’s question. The planets fall together for 6.3 seconds.
-  An empty basket makes them crash. With Motion OFF, take your time choosing a lane
+  On shorter screens the Cargo Catch and Moon Hop icons sit beside their labels.
+- Tap the cargo hatch for **Cargo Catch**. Slide along the bottom strip to catch the
+  numbered cargo pod that solves the question. Three pods parachute down together over 6.3 seconds.
+  If the net misses, all three pods burst on the deck. With Motion OFF, take your time choosing a lane
   and tap **Catch** to submit. First catches earn 10 points each. A wrong catch or
-  empty basket shows the working and offers a retry. A second miss highlights the answer. Finish six to save and see your Catch
+  empty net shows the working and offers a retry. A second miss highlights the answer. Finish six to save and see your Catch
   best for that grade. Play again opens the same game at the earned rank.
 - Tap the lunar airlock for **Moon Hop**. Drag from the boots and release to jump to
   the highlighted answer. Return to the boots to cancel. With Motion OFF, tap a rock
@@ -27,7 +27,7 @@
   no time or points. The clock stops during teaching, feedback and pause. Motion OFF
   keeps the countdown with still art. Fix both coils, both rails and the glass, then
   ignite the core to save and see your Reactor best for the launch grade.
-- Tap the hyperdrive for **Comet Rush** (in 0.1.17; physical phone and board play outstanding). Preview the rule, start the
+- Tap the hyperdrive for **Comet Rush** (restyled in 0.1.23). Steer a silver fighter through numbered hoops in a steel tunnel. Preview the rule, start the
   flight and slide or tap to steer. Android reports the chosen lane as selected.
   Confirm with **Fly through** within 4.4 seconds or miss the rings.
   Motion OFF holds the rings still. A miss shows the working and lets you retry as often
@@ -74,7 +74,7 @@
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
-- Each saved Sum Patrol, Planet Catch, Moon Hop or Reactor Repair score earns the same number of shop points. Open **Shop**
+- Each saved Sum Patrol, Cargo Catch, Moon Hop or Reactor Repair score earns the same number of shop points. Open **Shop**
   beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
   and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
   Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.

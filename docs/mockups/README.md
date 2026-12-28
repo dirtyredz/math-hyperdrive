@@ -2,6 +2,8 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
+[Cargo Catch and Comet Rush · 0.1.23](catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs` and `node docs/mockups/catch-restyle/sprites.mjs`.
+
 ## Comet Rush · S2d proposal
 
 [Read the plan](../plans/math-hyperdrive-comet-rush.md) and [open the storyboard](rush/overview.html)

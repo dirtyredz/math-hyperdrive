@@ -57,8 +57,9 @@
   on the board while the card still shows the submitted row.
 - The cargo hatch opens CatchController. CatchEngine drops one row over 6,300 ms
   of resumed time. Before applying new input it samples the opening once at the rim.
-  An empty basket submits null before a 450 ms burst. Try again repeats the same row.
+  An empty net submits null before a 450 ms burst. Try again repeats the same row.
   Motion OFF waits for lane selection and explicit submission in both Catch and Rush.
+  Cargo Catch and Comet Rush remember text-free bitmaps per screen and draw live labels over them.
   CatchScreen draws from CatchField and shares the correction card with flight.
   Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
@@ -120,7 +121,7 @@
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
-  for rules 1 and 2 of Sum Patrol and rules 2 of Planet Catch, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
+  for rules 1 and 2 of Sum Patrol and rules 2 of Cargo Catch, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. ShopFlow owns the preview, review,
   saving and failure states. It checks actions against the current session and locks
