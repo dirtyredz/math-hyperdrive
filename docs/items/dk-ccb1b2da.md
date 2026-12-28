@@ -28,3 +28,7 @@ Acceptance:
 ### 2026-12-28T17:33:51.233Z · open · agent
 
 Lead installed check pending on Folkvangr for fec61eb (0.1.21 code 22). Compare phone and board openings against ca379c9, then verify one phone miss, explicit retry and saved result.
+
+### 2026-12-28T17:52:55.601Z · open · agent
+
+v0.1.21 signed and published 2026-12-28. Pending: owner play check.
