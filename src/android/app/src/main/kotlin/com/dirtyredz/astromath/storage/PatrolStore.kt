@@ -30,15 +30,18 @@ internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
     return pilots
 }
 
+/** What separates one best-score table from another; the leaderboard read and the save share it. */
+private data class RecordKey(val grade: Int, val activity: String, val mission: String, val rules: Int)
+
 internal data class PatrolRecords(val scores: Map<String, Int>, val history: List<HistoricalBest>)
 
 internal fun SQLiteDatabase.patrolRecords(grade: Int): PatrolRecords {
     val scores = mutableMapOf<String, Int>()
     val history = mutableListOf<HistoricalBest>()
-    val key = arrayOf(Station.PATROL.activity, PatrolLaunch.MISSION,
-        grade.toString(), PatrolLaunch.RULES.toString())
+    val key = RecordKey(grade, Station.PATROL.activity, PatrolLaunch.MISSION, PatrolLaunch.RULES)
     rawQuery("""SELECT pilot,grade,points,rules FROM best WHERE activity=? AND mission=?
-        AND (rules=1 OR (grade=? AND rules=?)) ORDER BY pilot,grade""", key).use {
+        AND (rules=1 OR (grade=? AND rules=?)) ORDER BY pilot,grade""",
+        arrayOf(key.activity, key.mission, key.grade.toString(), key.rules.toString())).use {
         while (it.moveToNext()) {
             if (it.getInt(3) == 1) history.add(HistoricalBest(it.getString(0), it.getInt(1), it.getInt(2)))
             else scores[it.getString(0)] = it.getInt(2)
@@ -62,7 +65,8 @@ internal data class PatrolResult(val best: Int, val improved: Boolean)
 /** Called in the same transaction as the required session refresh. */
 internal fun SQLiteDatabase.savePatrol(run: RunCommit): PatrolResult {
     val launch = run.launch
-    val key = with(launch) { arrayOf(player.id, grade.toString(), activity, mission, rules.toString()) }
+    val record = with(launch) { RecordKey(grade, activity, mission, rules) }
+    val key = with(record) { arrayOf(launch.player.id, grade.toString(), activity, mission, rules.toString()) }
     val filter = "pilot=? AND grade=? AND activity=? AND mission=? AND rules=?"
     // Receipts are append-only. Match a retry against its original ordinal, even after promotion.
     rawQuery("""SELECT improved,result_best,
