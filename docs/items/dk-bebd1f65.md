@@ -21,9 +21,3 @@ Acceptance:
 - Mockup of 6 reactor stages, near-explosion to fully repaired, phone size, current art style, plus a countdown UI frame, published to the review page.
 - Each correct answer visibly fixes a piece and adds time; the reactor worsens as the countdown runs down.
 - The owner approves the mockup before any game code.
-
-## Notes
-
-### 2026-12-28T17:13:29.271Z · open · agent
-
-Mockups published 2026-12-28: https://dirtyredz.com/review/astro-math/20261228T171316816Z-reactor-meltdown/ (branch work/dk-bebd1f65/smock, 5a004dd). Proposed 30 s start, +8 s per correct answer. Waiting for owner approval via Skippy; no game code until then. Before merging the branch, register export.mjs with knip.
