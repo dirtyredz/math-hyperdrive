@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-28 - One attempt per approach
+
+The [owner change](plans/2026-12-28-planet-comet-miss.md#chosen-scope) supersedes free
+returns so a missed row gives immediate feedback. An empty basket costs one ranked
+attempt across all three planets. Letting rings pass without Fly requires a retry.
+Catch still scores only first successes and Rush still awards eight cosmetic stars
+after eight matches. Motion OFF remains untimed.
+
 ## 2026-12-28 - Shared Android drawing
 
 Shop and cockpit both use drawing for canvas primitives and scenery. Keeping flight caches
@@ -48,7 +56,7 @@ Only first tries score. Moon Hop shares rank and shop credit and keeps its own g
 
 The owner approved the [numbered planets and rules A–C](plans/math-hyperdrive-planet-catch.md#chosen-scope).
 Both games use the same ranked mix, so each saved six-question round counts equally for
-promotion and pays one shop point per score point. Catch has no deadline. Its personal
+promotion and pays one shop point per score point. Its personal
 best appears on Results and Device bests stays on Sum Patrol.
 
 ## 2026-12-26 - Companion shop

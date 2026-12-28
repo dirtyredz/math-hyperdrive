@@ -6,10 +6,10 @@
   Sum Patrol, or tap Switch and then Fly beside another pilot.
   On shorter screens the Planet Catch and Moon Hop icons sit beside their labels.
 - Tap the cargo hatch for **Planet Catch**. Slide along the bottom strip to catch the
-  numbered planet that solves the ship’s question. Park between lanes to wait. Missed
-  planets return for free. With Motion OFF, choose a lane and tap **Catch** to submit.
-  First catches earn 10 points each. A wrong catch shows the working and offers a retry.
-  A second wrong catch highlights the answer. Finish six to save and see your Catch
+  numbered planet that solves the ship’s question. The planets fall together for 6.3 seconds.
+  An empty basket makes them crash. With Motion OFF, take your time choosing a lane
+  and tap **Catch** to submit. First catches earn 10 points each. A wrong catch or
+  empty basket shows the working and offers a retry. A second miss highlights the answer. Finish six to save and see your Catch
   best for that grade. Play again opens the same game at the earned rank.
 - Tap the lunar airlock for **Moon Hop**. Drag from the boots and release to jump to
   the highlighted answer. Return to the boots to cancel. With Motion OFF, tap a rock
@@ -24,7 +24,7 @@
   10 points. Close six circuits to save and see your Reactor best for the launch grade.
 - Tap the hyperdrive for **Comet Rush** (in 0.1.17; physical phone and board play outstanding). Preview the rule, start the
   flight and slide or tap to steer. Android reports the chosen lane as selected.
-  Confirm with **Fly through**. Skipped rings return.
+  Confirm with **Fly through** within 4.4 seconds or miss the rings.
   Motion OFF holds the rings still. A miss shows the working and lets you retry as often
   as you like. Match eight rings to bank eight cosmetic stars, including corrected rings.
   Only the saved result shows the award and pilot total. Rank, bests and shop points stay

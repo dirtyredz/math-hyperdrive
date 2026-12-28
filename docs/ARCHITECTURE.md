@@ -32,7 +32,8 @@
   answer without another attempt. Motion OFF cuts committed jumps to landing.
   MoonScreen shares the correction card, pause panel and station results with Catch.
 - The hyperdrive opens RushController. RingCourse freezes eight trios at the launch level.
-  RushEngine waits for Fly, loops skipped waves and keeps each missed trio through retries.
+  RushEngine allows 4,400 ms to confirm Fly. Expiry clears steering and shows the
+  working without a chosen number. Try again restarts the same trio from the far pose.
   Motion OFF settles a locked choice on resume. Pause and background advance to the event
   timestamp and settle the eighth match before changing screens. RushScreen shares
   RushLayout with RushArt and uses StationPause. RushController exposes the selected lane
@@ -52,10 +53,10 @@
   across pause and retry. Only Submit calls RunEngine.answer. A false row passes null
   and supplies its own correction heading. On reveal, the solution replaces the draft
   on the board while the card still shows the submitted row.
-- The cargo hatch opens CatchController. CatchEngine keeps three staggered cycles
-  on a resumed clock. A lane centre must lie inside the opening at the rim crossing.
-  The engine accounts for elapsed time before moving the basket. Passing planets
-  return without calling RunEngine. Motion OFF separates selection from submission.
+- The cargo hatch opens CatchController. CatchEngine drops one row over 6,300 ms
+  of resumed time. Before applying new input it samples the opening once at the rim.
+  An empty basket submits null before a 450 ms burst. Try again repeats the same row.
+  Motion OFF waits for lane selection and explicit submission in both Catch and Rush.
   CatchScreen draws from CatchField and shares the correction card with flight.
   Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
