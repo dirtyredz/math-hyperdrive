@@ -37,6 +37,7 @@ internal class CatchController(
 
     override fun pause() {
         advanceFrame()
+        update { settle() }
         engine.release()
         last = null
     }

@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.catching
 
 import com.dirtyredz.astromath.game.Attempt
+import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.game.RunEngine
 import kotlin.math.abs
 
@@ -120,6 +121,12 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
             Attempt.REVEAL -> if (!done) advance()
             else -> Unit
         }
+    }
+
+    // Leaving must not wait for the last catch display or Continue to make the round saveable.
+    fun settle() {
+        val last = run.index == RankCatalog.QUESTIONS_PER_PATROL - 1
+        if (!done && last && (solved || outcome == Attempt.REVEAL)) advance()
     }
 
     private fun advance() {

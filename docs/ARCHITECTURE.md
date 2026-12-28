@@ -26,6 +26,7 @@
   The engine accounts for elapsed time before moving the basket. Passing planets
   return without calling RunEngine. Motion OFF separates selection from submission.
   CatchScreen draws from CatchField and shares the correction card with flight.
+  Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
   CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
   resumed time, publishes frames and selects cues. A final tick at pause or background can

@@ -7,7 +7,7 @@
    including rank screens and progression, are implemented. Device validation is in
    progress, ahead of adaptive missions, three more games and board mode.
    - **S2a** - [Planet Catch](plans/math-hyperdrive-planet-catch.md) implemented for 0.1.13 (14).
-     ANU checks and installed validation of Catch and mixed-game promotion remain.
+     ANU checks passed; installed validation of Catch and mixed-game promotion remains.
    - **S2 companion shop** - [implemented](plans/astro-math-s2.md) for 0.1.10. Automated
      checks run on ANU; owner device validation is outstanding.
 4. **S5–S9** - shared service, privacy, family boards, recovery and World.

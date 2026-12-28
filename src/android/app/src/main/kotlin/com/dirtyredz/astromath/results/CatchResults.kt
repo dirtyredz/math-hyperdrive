@@ -22,7 +22,7 @@ internal fun CatchResults(vm: GameViewModel) {
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
     val first = result.receipt.score / RunEngine.HIT_POINTS
     val hits = if (first == 1) "1 first catch" else "$first first catches"
-    val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} corrected"
+    val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} assisted"
     val best = "Planet Catch best   ${result.best}"
     val shop = result.session.shop
     val points = "+${result.credit} shop points   ·   ${shop.balance} total"
