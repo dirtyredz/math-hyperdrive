@@ -23,7 +23,8 @@ class ReactorLayoutTest {
                 for (a in targets) for (b in targets) if (a !== b) {
                     assertTrue(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)
                 }
-                assertTrue(view.card.cardTop + 268 <= view.action.y)
+                assertTrue(view.action.y + view.action.h < view.submit.y)
+                assertTrue(view.card.cardTop + 268 * view.card.cardScale <= view.action.y)
             }
         }
     }

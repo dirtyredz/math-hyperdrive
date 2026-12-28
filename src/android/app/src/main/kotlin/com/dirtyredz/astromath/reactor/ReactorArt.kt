@@ -168,14 +168,19 @@ private fun Art.tray(view: ReactorLayout, game: ReactorEngine) {
                     box(x + 9, y + 10, 9f, 3f, 1f, color)
                     box(x + w - 18, y + h - 13, 9f, 3f, 1f, color)
                 }
-                if (selected && game.moving == socket) {
-                    val dest = view.slot(socket, puzzle)
-                    group(cx + (dest.cx - cx) * game.slide, cy + (dest.cy - cy) * game.slide) {
-                        box(-35f, -26f, 70f, 52f, 11f, color, ICE)
-                        label(value, 0f, 0f, 30f, INK, 62f)
-                    }
-                }
             }
+        }
+    }
+    game.moving?.let { socket ->
+        val value = game.draft.label(socket)
+        val index = (0 until puzzle.count(socket)).first { puzzle.fit(game.draft, socket, it) == game.draft }
+        val source = view.chip(socket, index, single)
+        val dest = view.slot(socket, puzzle)
+        val x = source.cx + (dest.cx - source.cx) * game.slide
+        val y = source.cy + (dest.cy - source.cy) * game.slide
+        group(x, y) {
+            box(-35f, -26f, 70f, 52f, 11f, socket.color, ICE)
+            label(checkNotNull(value), 0f, 0f, 30f, INK, 62f)
         }
     }
     fun action(target: Target, text: String, enabled: Boolean, primary: Boolean = false) = with(target) {

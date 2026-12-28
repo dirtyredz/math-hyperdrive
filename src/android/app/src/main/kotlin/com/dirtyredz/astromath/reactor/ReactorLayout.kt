@@ -18,8 +18,10 @@ internal class ReactorLayout(widthDp: Float, heightDp: Float) {
     private val pitch = touch + 11f
     val tray = bottom - 5f - 3 * pitch
     val deck = tray - 262f
-    val action = Target(46f, bottom - 6f, 320f, touch)
-    val card = CardBounds(deck + 193f, action.cy - 29f, 1f, action.y - 14f)
+    val action = Target(46f, bottom - touch - 6f, 320f, touch)
+    private val cardTop = deck + 197f
+    private val cardBottom = action.y - 12f
+    val card = CardBounds(cardTop, action.cy - 29f, minOf(1f, (cardBottom - cardTop) / 268f), cardBottom)
 
     fun chip(socket: Socket, index: Int, single: Boolean): Target {
         val col = if (single) index else socket.ordinal
