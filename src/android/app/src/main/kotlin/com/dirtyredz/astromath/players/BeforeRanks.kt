@@ -10,6 +10,7 @@ import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.session.PlayerSession
 import com.dirtyredz.astromath.session.displayBest
+import com.dirtyredz.astromath.session.scoreText
 
 fun mission(player: Player) = "Sum Patrol  ·  ${player.gradeLabel}  ·  ${RankCatalog.QUESTIONS_PER_PATROL} questions"
 
