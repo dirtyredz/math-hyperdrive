@@ -126,6 +126,47 @@ class GameViewModelTest {
         assertEquals(24_900L, vm.flight.deadline)
     }
 
+    @Test fun resolvedSixthCatchIsSavedOnceWhateverThePlayerDoesNext() {
+        store.device = store.device.copy(reduced = true)
+        for (revealed in listOf(false, true)) {
+            for (background in listOf(false, true)) {
+                store.attempts.clear()
+                val vm = session()
+                vm.visibility(true)
+                vm.startCatch()
+                val game = vm.game as CatchController
+                repeat(6) { index ->
+                    val question = game.engine.run.current
+                    val correct = question.choices.indexOf(question.answer)
+                    if (index == 5 && revealed) {
+                        game.select((correct + 1) % 3)
+                        game.submit()
+                        game.proceed()
+                        game.select((correct + 1) % 3)
+                    } else {
+                        game.select(correct)
+                    }
+                    game.submit()
+                    if (index < 5) {
+                        time += CatchEngine.HOLD
+                        game.advanceFrame()
+                    }
+                }
+                if (background) {
+                    vm.visibility(false)
+                    vm.visibility(true)
+                } else {
+                    vm.pause()
+                }
+                vm.hub()
+                val case = "revealed=$revealed background=$background"
+                assertEquals(case, 1, store.attempts.size)
+                assertEquals(case, if (revealed) 50 else 60, store.attempts.single().score)
+                assertEquals(case, Screen.HUB, vm.screen)
+            }
+        }
+    }
+
     @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
         val vm = session()
         val pilot = vm.player
