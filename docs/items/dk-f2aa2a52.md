@@ -2,7 +2,7 @@
 id: dk-f2aa2a52
 type: feature
 created: 2026-12-28
-status: wip
+status: verify
 since: 2026-12-28
 area:
 priority: P1
