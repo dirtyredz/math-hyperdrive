@@ -26,13 +26,16 @@ src/android/      Gradle setup, catalog and wrapper
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
         hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
-        hub/ShipHub.kt               active pilot and six-patrol rank meter
-        results/Results.kt           score, shop earnings and promotions
+        hub/ShipHub.kt               active pilot, cargo hatch and six-round rank meter
+        results/Results.kt, CatchResults.kt  station bests, shop earnings and promotions
         shop/                        sidekick catalog, shared art, previews and confirmation
         math/, game/                 curriculum and run rules
         game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, steps and bounded rank bands
+        catching/CatchEngine.kt      staggered drops, rim geometry, lane selection and resolutions
+        catching/CatchController.kt  resumed time, cues and completion
+        catching/CatchScreen.kt, CatchScene.kt, PlanetArt.kt  touch, pause and planet rendering
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
@@ -48,7 +51,7 @@ src/android/      Gradle setup, catalog and wrapper
         settings/                    release check, verified download and Android install handoff
         players/Player.kt            earned rank and saved patrol count per pilot
         session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, shop, save retries
-                                     and the app lifecycle-to-PatrolController bridge
+                                     and the ActiveGame lifecycle for both stations
         session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v3 schema, profiles, sessions and transactions
         storage/PatrolStore.kt       roster with ranked counts, bests, receipts and earnings
@@ -77,6 +80,7 @@ src/script-run/   Node script wrapper (copied template)
 
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
+- Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
 - Commands and fast gate: [CLAUDE.md](CLAUDE.md)

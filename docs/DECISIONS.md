@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-27 - Planet Catch
+
+The owner approved the [numbered planets and rules A–C](plans/math-hyperdrive-planet-catch.md#chosen-scope).
+Both games use the same ranked mix, so each saved six-question round counts equally for
+promotion and pays one shop point per score point. Catch has no deadline. Its personal
+best appears on Results and Device bests stays on Sum Patrol.
+
 ## 2026-12-26 - Companion shop
 
 The [approved screens](mockups/shop/index.html) separate buying from equipping.

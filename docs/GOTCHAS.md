@@ -10,7 +10,8 @@
   Count rules-2 receipts per pilot. A failed count must fail loading.
   Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
   in insertion order so a late retry can recover its original promotion.
-- The shop counts rules-1 and rules-2 Sum Patrol receipts. Ranks count only rules 2.
+- The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Planet Catch receipts
+  for mission `six`. Ranks count rules 2 across both games. Keep Device bests on Sum Patrol.
   Always subtract the price paid. A pilot edit must preserve the equipped companion.
   Load the shop outside the optional leaderboard fallback so a failed read cannot show
   an empty wallet or reset equipment.
