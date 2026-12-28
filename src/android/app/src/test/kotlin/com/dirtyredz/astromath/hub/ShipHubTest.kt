@@ -68,7 +68,7 @@ class ShipHubTest {
         val nodes = (view as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
         val scale = width / 412f
         val compact = expectedHeight < 92f
-        return listOf("Cargo hatch, Planet Catch", "Lunar airlock, Moon Hop").mapIndexed { index, name ->
+        return listOf("Cargo hatch, Cargo Catch", "Lunar airlock, Moon Hop").mapIndexed { index, name ->
             val node = nodes.single { it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf(name) }
             assertNotNull(node.config.getOrNull(SemanticsActions.OnClick))
             val bounds = node.boundsInRoot

@@ -3,6 +3,7 @@
   "entry": [
     "docs/mockups/export.mjs",
     "docs/mockups/catch/export.mjs",
+    "docs/mockups/catch-restyle/{export,sprites}.mjs",
     "docs/mockups/console/export.mjs",
     "docs/mockups/moon/export.mjs",
     "docs/mockups/reactor/export.mjs",

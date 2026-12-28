@@ -23,6 +23,7 @@ import com.dirtyredz.astromath.bonus.*
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.hub.ShipHub
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.moon.*
 import com.dirtyredz.astromath.reactor.*
 import com.dirtyredz.astromath.players.*
@@ -80,7 +81,7 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
                     when (val game = vm.game) {
                         is CatchController -> {
                             CatchScreen(game, vm, paused = true)
-                            StationPause("Planet Catch", vm)
+                            StationPause(Station.CATCH.title, vm)
                         }
                         is MoonController -> {
                             MoonScreen(game, vm, paused = true)

@@ -18,6 +18,7 @@ docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
+docs/mockups/catch-restyle/  approved recovery and tunnel study, scene.mjs and sprites.mjs Android exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
@@ -26,7 +27,7 @@ src/android/      Gradle setup, catalog and wrapper
     publish-work.mjs  temporary publish workspace and prior release verification
   app/            application build, version and Node packaging tests
     src/main/     manifest and resources
-      res/drawable-nodpi/          transparent reactor backings, machinery and effects
+      res/drawable-nodpi/          station backings, machinery and effects
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
         board/BoardSession.kt, BoardChrome.kt  idle deadline and reserved Family HQ footer
@@ -35,6 +36,7 @@ src/android/      Gradle setup, catalog and wrapper
         hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
         results/Results.kt, StationResults.kt  station bests, shop earnings and promotions
         drawing/Art.kt, Scenery.kt   canvas adapter, palette, Compose host, buttons and shared scenery
+        drawing/StationPanels.kt, StationSprites.kt  steel panels and filtered bitmap drawing for Catch and Rush
         shop/                        sidekick catalog, shared art and gallery
         shop/ShopFlow.kt             selection, review, pending action, failure and Back
         math/, game/                 curriculum and run rules
@@ -43,7 +45,7 @@ src/android/      Gradle setup, catalog and wrapper
         math/Problem.kt, Curriculum.kt  integer expressions, captioned steps and bounded rank bands
         catching/CatchEngine.kt      single drop, impact, rim geometry, lane selection and resolutions
         catching/CatchController.kt  basket and lane input
-        catching/CatchScreen.kt, CatchScene.kt, PlanetArt.kt  touch, pause and planet rendering
+        catching/CatchScreen.kt, CatchScene.kt, CargoArt.kt  touch, pause, pods and recovery net
         moon/MoonEngine.kt, MoonRoute.kt  landings, assistance, aim and arc geometry
         moon/MoonController.kt, MoonScreen.kt  gestures, tap confirmation and resumed frames
         moon/MoonScene.kt, MoonArt.kt  lunar surface, pilot, rocks and feedback
@@ -54,7 +56,7 @@ src/android/      Gradle setup, catalog and wrapper
         reactor/ReactorChamber.kt, ReactorDeck.kt  layered machinery, chips and feedback
         bonus/RingCourse.kt, RushEngine.kt   grade-band triples, steering and crossings
         bonus/RushController.kt              bonus receipt, pause and completion
-        bonus/RushScreen.kt, RushArt.kt, RushLayout.kt  rail, tunnel, teaching and bonus results
+        bonus/RushScreen.kt, RushArt.kt, RushLayout.kt, RushSprites.kt  rail, tunnel, teaching and bonus results
         cockpit/, learning/          flight simulation, art, input and teaching
         cockpit/PatrolController.kt  launch, flight clock, input, presentation, cues and completion
         cockpit/FlightGeometry.kt    uniform viewport, targets, controls and shot sequence
@@ -107,7 +109,7 @@ src/script-run/   Node script wrapper (copied template)
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
 - Board integration: [Family HQ handoff](docs/family-hq-handoff.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
-- Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
+- Cargo Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md), [0.1.23 restyle with Comet Rush](docs/plans/2026-12-28-catch-restyle.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), [meltdown redesign](docs/plans/2026-12-28-reactor-meltdown.md) in 0.1.22, installed check pending
 - Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed

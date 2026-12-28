@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planet Catch and Comet Rush · Art review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #070e17;
+      color: #edf6ff;
+      font: 17px/1.5 system-ui;
+      margin: 0 auto;
+      padding: 24px 4vw;
+      max-width: 1220px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    p {
+      color: #bdd0df;
+      max-width: 68ch;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      letter-spacing: -0.04em;
+    }
+    nav {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    nav a,
+    b {
+      color: #85f1ed;
+      background: #112833;
+      padding: 8px 15px;
+      border-radius: 7px;
+      text-decoration: none;
+    }
+    b {
+      margin-right: 12px;
+      font-size: 0.8em;
+    }
+    section {
+      border-top: 1px solid #304350;
+      margin: 30px 0;
+      padding-top: 24px;
+    }
+    .frames {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .frames + p {
+      margin-top: 12px;
+    }
+    figure {
+      min-width: 0;
+      margin: 0;
+      flex: 1;
+      scroll-snap-align: start;
+    }
+    figcaption {
+      color: #85f1ed;
+      font-weight: 600;
+      padding: 6px 0;
+    }
+    figure:first-child figcaption {
+      color: #adc1d3;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #304350;
+      border-radius: 10px;
+    }
+    @media (max-width: 720px) {
+      figure {
+        flex: 0 0 min(79vw, 36svh);
+      }
+      h2 {
+        font-size: 22px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Planet Catch &amp; Comet Rush</h1>
+    <p>
+      Pick A, B or C for Planet Catch. All three keep the same drop, steering
+      and miss timing. Comet Rush has a separate ring study.
+    </p>
+    <p>Swipe across each row on a phone. Tap a frame to inspect it.</p>
+    <nav>
+      <a href="#A">A · Cells</a><a href="#B">B · Ore</a><a href="#C">C · Pods</a
+      ><a href="#R">Rush</a>
+    </nav>
+  </header>
+  <section id="A">
+    <h2><b>A</b>Charging dock</h2>
+    <div class="frames" tabindex="0" aria-label="Charging dock comparison">
+      <figure>
+        <figcaption>Current · 0.1.21</figcaption>
+        <a href="current-catch.png"
+          ><img
+            src="current-catch.png"
+            alt="Current · 0.1.21 · Planet Catch"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Opening</figcaption>
+        <a href="cell-open.png"
+          ><img
+            src="cell-open.png"
+            alt="Opening · Charging dock"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Catch</figcaption>
+        <a href="cell-catch.png"
+          ><img
+            src="cell-catch.png"
+            alt="Power cell 2 seated in the socket, green check and 10 points"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Miss</figcaption>
+        <a href="cell-miss.png"
+          ><img
+            src="cell-miss.png"
+            alt="Miss · Charging dock"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+    </div>
+    <p>
+      Slide the glowing socket under the power cell marked 2. A green check and
+      10 points mean you caught it, while a blue flash means you missed.
+    </p>
+  </section>
+  <section id="B">
+    <h2><b>B</b>Meteor mine</h2>
+    <div class="frames" tabindex="0" aria-label="Meteor mine comparison">
+      <figure>
+        <figcaption>Current · 0.1.21</figcaption>
+        <a href="current-catch.png"
+          ><img
+            src="current-catch.png"
+            alt="Current · 0.1.21 · Planet Catch"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Opening</figcaption>
+        <a href="ore-open.png"
+          ><img
+            src="ore-open.png"
+            alt="Opening · Meteor mine"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Catch</figcaption>
+        <a href="ore-catch.png"
+          ><img
+            src="ore-catch.png"
+            alt="Ore marked 2 in the steel scoop, green check and 10 points"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Miss</figcaption>
+        <a href="ore-miss.png"
+          ><img
+            src="ore-miss.png"
+            alt="Miss · Meteor mine"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+    </div>
+    <p>
+      Drive the scoop under the hot rock marked 2. A green check and 10 points
+      mean it landed in the scoop, while flying chips mean it hit the track.
+    </p>
+  </section>
+  <section id="C">
+    <h2><b>C</b>Cargo recovery</h2>
+    <div class="frames" tabindex="0" aria-label="Cargo recovery comparison">
+      <figure>
+        <figcaption>Current · 0.1.21</figcaption>
+        <a href="current-catch.png"
+          ><img
+            src="current-catch.png"
+            alt="Current · 0.1.21 · Planet Catch"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Opening</figcaption>
+        <a href="rescue-open.png"
+          ><img
+            src="rescue-open.png"
+            alt="Opening · Cargo recovery"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Catch</figcaption>
+        <a href="rescue-catch.png"
+          ><img
+            src="rescue-catch.png"
+            alt="Cargo pod 2 in the net, green check and 10 points"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Miss</figcaption>
+        <a href="rescue-miss.png"
+          ><img
+            src="rescue-miss.png"
+            alt="Miss · Cargo recovery"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+    </div>
+    <p>
+      Move the net under the parachute pod marked 2. A green check and 10 points
+      mean the pod landed safely, while a broken shell means you missed.
+    </p>
+  </section>
+  <section id="R">
+    <h2><b>R</b>Comet Rush</h2>
+    <p>
+      Small rings approach through the tunnel. When time runs out, the near
+      rings stay visible above the counting guide.
+    </p>
+    <div class="frames" tabindex="0" aria-label="Comet Rush comparison">
+      <figure>
+        <figcaption>Current · 0.1.21</figcaption>
+        <a href="current-rush.png"
+          ><img
+            src="current-rush.png"
+            alt="Current · 0.1.21 · Comet Rush"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Opening</figcaption>
+        <a href="rush-open.png"
+          ><img
+            src="rush-open.png"
+            alt="Opening · Comet Rush"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Miss</figcaption>
+        <a href="rush-miss.png"
+          ><img
+            src="rush-miss.png"
+            alt="Miss · Comet Rush"
+            width="720"
+            height="1600"
+        /></a>
+      </figure>
+    </div>
+  </section>
+  <footer>
+    <p>
+      Mockups only. The current screens are phone captures from 0.1.21. The
+      proposed screens show the game area without Android system bars.
+    </p>
+  </footer>
+</html>

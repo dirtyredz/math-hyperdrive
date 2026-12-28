@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-28 - Cargo Catch and Comet Rush
+
+The owner selected [concept C and the Rush study](mockups/catch-restyle/index.html) and named the station Cargo Catch.
+Use the study’s text-free layers for detailed machinery while keeping questions and answers live.
+Keep `planet-catch` so historical receipts, bests and earnings still belong to the same station.
+
 ## 2026-12-28 - Reactor Repair countdown
 
 The owner approved the second study (f21114e) at 12:34 PM CT. The [chosen scope](plans/2026-12-28-reactor-meltdown.md#chosen-scope)
