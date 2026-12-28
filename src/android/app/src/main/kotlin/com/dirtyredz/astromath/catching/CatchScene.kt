@@ -40,7 +40,7 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
     val run = game.run
     val question = run.current
     val rim = if (game.teaching) field.teachingRim else field.rim
-    val scale = if (game.teaching) minOf(CARGO_SCALE, (rim - field.actionY - 65) / 166) else CARGO_SCALE
+    val scale = if (game.teaching) minOf(CARGO_SCALE, (rim - field.actionY - 65) / 178) else CARGO_SCALE
     art.deck(this, field, rim, scale)
     stationPanel(14f, 13f, 313f, 56f)
     label("${run.index + 1} / ${RankCatalog.QUESTIONS_PER_PATROL}", 67f, 41f, 21f, amber)
@@ -84,7 +84,9 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
             }
             game.selected == lane || (reveal && value == question.answer) -> {
                 val seat = if (game.selected == lane && !reveal) game.basket else x
-                group(seat, rim - 23 * scale, scale) { art.cargo(this, value, reveal && value == question.answer) }
+                val answer = reveal && value == question.answer
+                val offset = if (answer) 36 else 23
+                group(seat, rim - offset * scale, scale) { art.cargo(this, value, answer) }
             }
         }
     }

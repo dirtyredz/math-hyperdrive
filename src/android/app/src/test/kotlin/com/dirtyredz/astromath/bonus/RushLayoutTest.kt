@@ -11,7 +11,8 @@ class RushLayoutTest {
             game.start()
             with(layout) {
                 assertTrue(cometTop > 164)
-                assertEquals(164 + (near - 164) * .54f, hoopY(0f), .001f)
+                assertTrue(cometScale > 0f)
+                assertEquals(minOf(near - 40, 260 + (near - 260) * .54f), hoopY(0f), .001f)
                 assertEquals(.58f, hoopScale(0f), .001f)
                 var previous = 164f
                 repeat(4400) {

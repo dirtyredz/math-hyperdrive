@@ -13,9 +13,10 @@ internal class RushLayout(widthDp: Float, heightDp: Float) {
     val fighterBottom = ship + 164 * fighterScale
     val near = minOf(fighterTop - 80, bottom - 282)
     val cardTop = near + 80
-    val horizon = 164 + (near - 164) * .48f
-    private val far = 164 + (near - 164) * .54f
-    val cometScale = minOf(.54f, ((far - 214) / 340).coerceAtLeast(.08f))
+    // Reserve headroom for the trail and at least 40 units of approach on short boards.
+    private val far = minOf(near - 40, 260 + (near - 260) * .54f)
+    val horizon = far - 14
+    val cometScale = ((far - 214) / 340).coerceIn(0f, .54f)
     val cometY = far - 46 - 94 * cometScale
     val cometTop = cometY - 246 * cometScale
     val cometBottom = cometY + 94 * cometScale
