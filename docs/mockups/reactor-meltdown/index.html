@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="img-src 'self'; script-src 'none'"
+  />
+  <title>Reactor Repair · Meltdown study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1180px;
+      padding: 24px 14px 48px;
+      background: #080e32;
+      color: #f5ffff;
+      font:
+        17px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      max-width: 680px;
+    }
+    h1,
+    h2 {
+      line-height: 1.1;
+      margin: 10px 0;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 52px);
+    }
+    b,
+    small {
+      color: #52ffeb;
+    }
+    small {
+      font-weight: 800;
+      letter-spacing: 0.13em;
+    }
+    p {
+      color: #b9ceff;
+      margin: 12px 0 24px;
+    }
+    a {
+      color: #ffdf54;
+      text-underline-offset: 4px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 28px 20px;
+      margin: 28px 0;
+    }
+    figure {
+      margin: 0;
+      max-width: 390px;
+      justify-self: center;
+    }
+    figcaption {
+      padding-bottom: 10px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #415894;
+      border-radius: 16px;
+    }
+    @media (min-width: 680px) {
+      figcaption {
+        min-height: 64px;
+      }
+    }
+  </style>
+  <header>
+    <small>MATH HYPERDRIVE &nbsp; / &nbsp; DESIGN PROPOSAL</small>
+    <h1>Reactor Repair</h1>
+    <p>
+      Start with <b>30 seconds</b>. Each correct answer adds
+      <b>8 seconds</b> and fixes one part. The last repair stops the clock. At
+      zero, the reactor explodes.
+    </p>
+    <nav>
+      <a href="#bonus">Time bonus</a> &nbsp; · &nbsp;
+      <a href="#heat">Countdown to zero</a>
+    </nav>
+  </header>
+  <a href="before-after.png">
+    <img
+      src="before-after.png"
+      alt="Original and revised reactor damage at stage 1, with the explosion below"
+    />
+  </a>
+  <section aria-label="Repair sequence">
+    <figure>
+      <figcaption>
+        <b>Stage 1</b> · Three seconds left. Both coils are broken and the core
+        is cracked.
+      </figcaption>
+      <a href="stage-1.png"
+        ><img
+          src="stage-1.png"
+          alt="Red alarms and flames around the damaged reactor"
+      /></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <b>Stage 2</b> · The left coil reconnects and its five gold bands light
+        up.
+      </figcaption>
+      <a href="stage-2.png"
+        ><img src="stage-2.png" alt="Left coil lit, right coil split"
+      /></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <b>Stage 3</b> · The right coil reconnects. Both sides now carry power.
+      </figcaption>
+      <a href="stage-3.png"
+        ><img src="stage-3.png" alt="Two working coils with two broken rails"
+      /></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <b>Stage 4</b> · The lower rail locks together under the core.
+      </figcaption>
+      <a href="stage-4.png"
+        ><img
+          src="stage-4.png"
+          alt="A continuous row of mint lights along the base"
+      /></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <b>Stage 5</b> · The upper rail closes, leaving the cracked core
+        exposed.
+      </figcaption>
+      <a href="stage-5.png"
+        ><img
+          src="stage-5.png"
+          alt="Both rails lit around the red warning sign"
+      /></a>
+    </figure>
+    <figure id="bonus">
+      <figcaption>
+        <b>Time bonus</b> · Sealing the glass on answer five takes the clock
+        from 0:20 to 0:28.
+      </figcaption>
+      <a href="countdown.png"
+        ><img
+          src="countdown.png"
+          alt="Plus eight seconds beside the timer and a gold power switch"
+      /></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <b>Stage 6</b> · The sixth answer restores ignition. The blue bolt means
+        the reactor is safe.
+      </figcaption>
+      <a href="stage-6.png"
+        ><img src="stage-6.png" alt="All six circuits online and timer stopped"
+      /></a>
+    </figure>
+    <figure id="heat">
+      <figcaption>
+        <b>Stage 3 held fixed</b> · Both coils stay lit through sparks and fire
+        until the blast.
+      </figcaption>
+      <a href="meltdown.png"
+        ><img
+          src="meltdown.png"
+          alt="At 24 seconds the chamber is quiet, at 10 alarms light, at 3 flames rise, at zero the core explodes"
+      /></a>
+    </figure>
+  </section>
+</html>
