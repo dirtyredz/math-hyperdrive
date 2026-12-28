@@ -2,8 +2,8 @@
 id: dk-bf154ca2
 type: task
 created: 2026-12-25
-status: todo
-since: 2026-12-25
+status: wip
+since: 2026-12-28
 area:
 priority: P2
 rank: zw
