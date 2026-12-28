@@ -57,7 +57,10 @@
   on the board while the card still shows the submitted row.
 - The cargo hatch opens CatchController. CatchEngine drops one row over 6,300 ms
   of resumed time. Before applying new input it samples the opening once at the rim.
-  An empty net submits null before a 450 ms burst; Try again repeats the row. Catch and Rush art is remembered bitmaps.
+  An empty net submits null before a 450 ms burst. A wrong pod submits at contact,
+  settles for 180 ms, shows a red X for 500 ms and splits for 520 ms. Only then
+  can the card show the working and, on a second miss, the answer pod.
+  Motion OFF skips the impact. Try again repeats the row. Catch and Rush reuse remembered bitmaps.
   Motion OFF waits for lane selection and explicit submission in both Catch and Rush.
   CatchScreen draws from CatchField and shares the correction card with flight.
   Once the sixth question resolves, a pause or background finishes the round and saves it.

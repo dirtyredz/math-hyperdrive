@@ -15,7 +15,8 @@ internal class StationSprites(private val resources: Resources) {
 
     fun load(id: Int) = ImageBitmap.imageResource(resources, id).asAndroidBitmap()
 
-    fun draw(canvas: Canvas, image: Bitmap, originX: Float, originY: Float) {
+    fun draw(canvas: Canvas, image: Bitmap, originX: Float, originY: Float, opacity: Float = 1f) {
+        paint.alpha = (255 * opacity).toInt()
         bounds.set(-originX, -originY, image.width - originX, image.height - originY)
         canvas.drawBitmap(image, null, bounds, paint)
     }

@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-28 - Wrong cargo pod
+
+The owner chose [option A](mockups/wrong-catch/index.html) so the player can see which
+pod they caught before the lesson opens. Keep the number readable under the red X,
+then split just that pod. The 1.2 seconds delay teaching only. The attempt still counts at contact.
+
 ## 2026-12-28 - Cargo Catch and Comet Rush
 
 The owner selected [concept C and the Rush study](mockups/catch-restyle/index.html) and named the station Cargo Catch.

@@ -41,7 +41,7 @@ private fun Modifier.slider(controller: CatchController) = pointerInput(controll
 }
 
 private data class CatchControls(
-    val index: Int, val outcome: Attempt?, val selected: Int?, val crashing: Boolean, val still: Boolean,
+    val index: Int, val outcome: Attempt?, val selected: Int?, val impact: CatchImpact?, val still: Boolean,
 )
 
 @Composable
@@ -52,7 +52,7 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
     val animate by remember(controller) {
         derivedStateOf {
             controller.frame
-            game.crashing || game.solved || (game.dropping && !game.still)
+            game.impact != null || game.solved || (game.dropping && !game.still)
         }
     }
     if (foreground && animate) LaunchedEffect(controller) {
@@ -63,14 +63,14 @@ internal fun CatchScreen(controller: CatchController, vm: GameViewModel, paused:
         val controls by remember(controller) {
             derivedStateOf {
                 controller.frame
-                CatchControls(game.run.index, game.outcome, game.selected, game.crashing, game.still)
+                CatchControls(game.run.index, game.outcome, game.selected, game.impact, game.still)
             }
         }
-        val (index, outcome, selected, crashing, still) = controls
+        val (index, outcome, selected, impact, still) = controls
         if (game.done) return@BoxWithConstraints
         val question = game.run.current
         val detail = when {
-            crashing -> CatchEngine.MISS
+            impact != null -> game.run.wrong?.let { "${impact.status} You caught $it." } ?: impact.status
             game.teaching -> {
                 val heading = game.run.wrong?.let { "You chose $it." } ?: CatchEngine.MISS
                 "$heading ${question.steps.spoken()}"
