@@ -15,4 +15,4 @@ relates: []
 # Math Hyperdrive: build the Planet Catch, Moon Hop, Reactor Repair and Comet Rush stations
 
 
-The four stations besides Sum Patrol: S2a Planet Catch, S2b Moon Hop (owner asked for moon levels), S2c Reactor Repair, S2d Comet Rush. Each needs a playable phone level, teaching flow, results and return to the hub (docs/plans/astro-math-action.md S2). Not built in v0.1.12. Split from dk-9425576c.
+S2a Planet Catch is tracked in dk-eea0dea8. Remaining stations are S2b Moon Hop (owner asked for moon levels), S2c Reactor Repair and S2d Comet Rush. Each needs a playable phone level, teaching flow, results and return to the hub (docs/plans/astro-math-action.md S2). Not built in v0.1.12. Split from dk-9425576c.

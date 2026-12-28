@@ -12,6 +12,7 @@ From [S2](astro-math-s2.md). The original acceptance checks span several slices.
 | 9 | "Keep hyperdrive for now" - owner, 2026-12-25 ~1:37 PM CT, relayed by Skippy | All S2 | The installed app and revised mockups show “Math Hyperdrive”. | kept |
 | 10 | "Graphics look good but we're missing the mark on some of the originalty. Able to choose different style games and playing from inside a ship" - owner, 2026-12-25 ~1:45 PM CT, relayed by the supervisor | S2-L, S2-B, S2a–d | A family member enters the ship, chooses and plays each of five distinct games, returns to the hub and pilots the shooter through a first-person cockpit. The owner reviews the experience on both devices. | kept |
 | 21 | "This menu is confusing I don't know if it's on or off I'm also not hearing any sound or sound" - owner, S1 playtest 2026-12-25, relayed by Skippy | All S2 | Change Sound and Motion in the locker and pause menu during real play. Confirm clear ON/OFF states and corresponding behaviour. | kept |
+| 22 | "they dont look like planets" - owner, Planet Catch screen review, 2026-12-27 | S2a | Check that the numbered answers look like a gas giant, a ringed planet and an ocean world on the installed build. | kept |
 
 From [earned ranks](astro-math-ranks.md). The asteroid speed request applies to flight.
 
@@ -25,17 +26,18 @@ From [earned ranks](astro-math-ranks.md). The asteroid speed request applies to 
 
 ## Chosen scope
 
-**Proposed for owner review.** Approve the [phone storyboard](../mockups/catch/overview.png),
-[board](../mockups/catch/board-play.png), [compact](../mockups/catch/compact-play.png) and
-three calls below before building. One offline, six-question mission for the active pilot.
+**Owner approved** the redrawn [phone storyboard](../mockups/catch/overview.png),
+[board](../mockups/catch/board-play.png), [compact](../mockups/catch/compact-play.png)
+and rules A, B and C below. Mailbox answer 2026-12-27, operation
+`f0d23550-4ca8-4ca5-8bcc-2e667b3e2a69`. One offline, six-question mission for the active pilot.
 Open Planet Catch directly from the cargo hatch. Keep Play and Switch → Fly on Sum Patrol.
 Keep Shop, Locker, Device bests and the rank meter in place. No grade picker or unlock gate.
 
-| Owner call | Recommendation | Reason |
+| Owner call | Decision | Reason |
 |---|---|---|
-| Rank progress | Yes. A saved round earns six questions, even with corrections. | Both games use the same ranked mix. Six completed rounds in any combination earn a rank. |
-| Shop points | Yes. Pay one per saved score point, up to 60 per round. | Keep the same reward for the same first-answer work. |
-| Bests | Yes. Show the pilot’s Catch best for the launch grade on Results. | Catch has no deadline. Keep Device bests on Sum Patrol so the scores stay separate. |
+| A · Rank progress | Yes. A saved round earns six questions, even with corrections. | Both games use the same ranked mix. Six completed rounds in any combination earn a rank. |
+| B · Shop points | Yes. Pay one per saved score point, up to 60 per round. | Keep the same reward for the same first-answer work. |
+| C · Bests | Yes. Show the pilot’s Catch best for the launch grade on Results. | Catch has no deadline. Keep Device bests on Sum Patrol so the scores stay separate. |
 
 ## What the pilot sees
 
@@ -101,8 +103,9 @@ Resume without charging elapsed background time. Leaving early discards the roun
 
 ## Validation
 
-None for this planning package. The [S2a exit](astro-math-s2.md#s2a--planet-catch--essential)
-for the future build is a real phone round offline. Let the correct planet pass twice,
-verify zero attempts, catch a wrong planet, correct it, finish six, inspect the saved
-result, replay and return to the hub. Repeat with Motion OFF, waiting and changing
-lanes twice before confirming. Check the best, balance and progress after restart.
+- Claim: a pilot can play Planet Catch on the installed build and it counts like Sum Patrol, and earned promotion works from real play.
+- Metric: completed rounds, rank credit, shop points, Catch best, attempts from uncaught drops, promotion at 36 questions.
+- Method: agent-driven on the Folkvangr emulator (-gpu host), installed candidate APK, no database edits or seeded saves: new pilot, one Catch round (let the correct planet pass twice, one wrong catch then correct it), repeat in Motion OFF, restart offline, then mix Sum Patrol and Catch rounds to 36 saved questions.
+- Runs: one sequence on the candidate SHA.
+- Target: zero attempts from uncaught drops; 6 rank questions and shop points = score per saved round; Catch best separate from Device bests; promotion to Cadet II exactly at 36; state survives restart.
+- Baseline: unavailable on v0.1.12 for Catch (no station); earned promotion never checked on a device.
