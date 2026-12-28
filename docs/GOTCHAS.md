@@ -10,13 +10,15 @@
   Count rules-2 receipts per pilot. A failed count must fail loading.
   Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
   in insertion order so a late retry can recover its original promotion.
-- The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Planet Catch and Moon Hop receipts
-  for mission `six`. Ranks count rules 2 across all three games. Keep Device bests on Sum Patrol.
+- The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Planet Catch, Moon Hop and Reactor Repair receipts
+  for mission `six`. Ranks count rules 2 across all four games. Keep Device bests on Sum Patrol.
   Always subtract the price paid. A pilot edit must preserve the equipped companion.
   Load the shop outside the optional leaderboard fallback so a failed read cannot show
   an empty wallet or reset equipment.
-- A second miss resolves the question before Continue. Catch and Moon must settle
+- A second miss resolves the question before Continue. Catch, Moon and Reactor must settle
   the sixth answer on pause or background, including a landing at the pause timestamp.
+  Reactor must check the entire row. A correct total with a wrong sign is a miss.
+  Keep the submitted row for teaching even while showing the fitted solution.
   A guided hop after reveal must never call RunEngine.answer again.
 - In flight, scale both axes from the 412-unit width. The 246-unit offset belongs only
   to the incoming projection. Aurora starts its 350-unit grid at 60% of the safe height.
