@@ -26,8 +26,6 @@ internal class ReactorLayout(widthDp: Float, heightDp: Float) {
     val coreScale = minOf(.81f, (deck - clockEnd) / 240f)
     val coreY = (deck + clockEnd) / 2 + 2.5f * tall
     val terminal = minOf(449f, height - deck - 7f)
-    // Short layouts put the bottom controls over the lower circuit ends.
-    val lowerRings = deck + terminal + 6.5f <= bottom
     private val space = tray - deck
     val equationTop = deck + space * .27f
     val equationHeight = 68f + 30 * tall
