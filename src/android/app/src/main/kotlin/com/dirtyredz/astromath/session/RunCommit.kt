@@ -4,14 +4,22 @@ import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.shop.shopCredit
 import java.util.UUID
 
-data class PatrolLaunch(val player: Player, val id: String = UUID.randomUUID().toString()) {
+enum class Station(val activity: String, val title: String) {
+    PATROL("sum-patrol", "Sum Patrol"),
+    CATCH("planet-catch", "Planet Catch")
+}
+
+data class PatrolLaunch(
+    val player: Player,
+    val id: String = UUID.randomUUID().toString(),
+    val station: Station = Station.PATROL,
+) {
     val grade = player.rank.grade
-    val activity = ACTIVITY
+    val activity = station.activity
     val mission = MISSION
     val rules = RULES
 
     companion object {
-        const val ACTIVITY = "sum-patrol"
         const val MISSION = "six"
         const val RULES = 2
     }
