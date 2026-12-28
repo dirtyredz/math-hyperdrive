@@ -38,6 +38,8 @@ Paths below are relative to `src/android/app/src/main/kotlin/com/dirtyredz/astro
 | `learning/CorrectionView.kt` | Support timeout feedback without a fabricated numerical error. |
 | `session/GameViewModel.kt` | Supply grade tuning at patrol creation, retain lifecycle gating and dispatch existing sound cues once per transition. |
 
+> The flight sequence below is historical, superseded by the [cockpit plan](astro-math-cockpit.md) and [rank timing](astro-math-ranks.md). Step 5 and its allocation check remain deferred.
+
 ## Sequence
 
 ### S1 — Flying asteroids — essential
