@@ -2,7 +2,7 @@
 id: dk-ccb1b2da
 type: bug
 created: 2026-12-28
-status: todo
+status: wip
 since: 2026-12-28
 area:
 priority: P1
