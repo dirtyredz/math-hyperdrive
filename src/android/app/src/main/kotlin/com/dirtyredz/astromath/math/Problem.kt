@@ -30,7 +30,7 @@ data class RankedProblem(val slot: PatrolMix.Slot, val expression: Expression, v
 }
 
 private fun signed(n: Int) = n.toString().replace('-', '−')
-private fun operand(n: Int) = if (n < 0) "(−${-n})" else n.toString()
+internal fun operand(n: Int) = if (n < 0) "(−${-n})" else n.toString()
 private fun offset(n: Int) = when {
     n < 0 -> " − ${-n}"
     n > 0 -> " + $n"
