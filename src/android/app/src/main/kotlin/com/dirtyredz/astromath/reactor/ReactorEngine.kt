@@ -11,7 +11,8 @@ internal class ReactorEngine(override val run: RunEngine, private var still: Boo
         private set
     private val history = ArrayDeque<Draft>()
     val canUndo get() = history.isNotEmpty()
-    val complete get() = puzzle.sockets.all { draft.label(it) != null }
+    val complete get() = draft.answer != null && (puzzle.signs.isEmpty() ||
+        (draft.sign != null && draft.number != null))
     override var outcome: Attempt? = null
         private set
     override var done = false

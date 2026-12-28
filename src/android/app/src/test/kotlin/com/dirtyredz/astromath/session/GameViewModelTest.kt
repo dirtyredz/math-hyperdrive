@@ -15,7 +15,7 @@ import org.junit.Test
 internal val GameViewModel.flight get() = game as com.dirtyredz.astromath.cockpit.PatrolController
 
 class GameViewModelTest {
-    private class Guest : PlayerStore {
+    internal class Guest : PlayerStore {
         var profile = Player("Guest", Picture.SHIP)
         var device = DeviceSettings(muted = true)
         val scores = mutableMapOf<Int, Int>()

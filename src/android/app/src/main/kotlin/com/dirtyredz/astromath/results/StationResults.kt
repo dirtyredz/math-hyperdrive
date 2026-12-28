@@ -20,14 +20,18 @@ internal fun StationResults(vm: GameViewModel) {
     val station = result.receipt.launch.station
     val moon = station == Station.MOON
     val title = station.title
-    val message = if (moon) "6 cells collected!" else "Cargo secured!"
+    val message = when (station) {
+        Station.MOON -> "6 cells collected!"
+        Station.REPAIR -> "Reactor online!"
+        else -> "Cargo secured!"
+    }
     val player = result.before
     val earned = result.after
     val pilot = "${vm.session.displayName(player)}  ·  ${player.gradeLabel}"
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"
     val first = result.receipt.score / RunEngine.HIT_POINTS
-    val help = if (moon) "corrected" else "assisted"
-    val hits = if (moon) {
+    val help = if (station != Station.CATCH) "corrected" else "assisted"
+    val hits = if (station != Station.CATCH) {
         if (first == 1) "1 first try" else "$first first tries"
     } else if (first == 1) "1 first catch" else "$first first catches"
     val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} $help"

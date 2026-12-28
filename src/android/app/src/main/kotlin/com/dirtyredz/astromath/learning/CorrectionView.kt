@@ -6,14 +6,15 @@ import com.dirtyredz.astromath.math.*
 
 data class CardBounds(val cardTop: Float, val actionY: Float, val cardScale: Float, val bottom: Float = actionY - 13f)
 
-fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Boolean, progress: Float, showPod: Boolean = reveal) {
+fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Boolean, progress: Float, showPod: Boolean = reveal,
+                   rowHeading: String? = null) {
     val sum = p.expression
     if (sum is Arithmetic && (sum.op == Op.ADD || sum.op == Op.SUB) &&
         sum.a > 0 && sum.b > 0 && maxOf(sum.a, sum.answer) <= 20) {
         group(206f, view.cardTop, view.cardScale) {
             c.translate(-206f, -219f)
             box(29f, 219f, 354f, 268f, 24f, GLASS, GOLD, 3f, INK)
-            val message = if (wrong == null) "Time’s up!" else {
+            val message = rowHeading ?: if (wrong == null) "Time’s up!" else {
                 val delta = kotlin.math.abs(wrong - p.answer)
                 if (wrong > p.answer) "$wrong is $delta too many" else "$wrong is $delta too few"
             }
@@ -22,14 +23,14 @@ fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Bool
             if (showPod) group(206f, 537f, .63f) { pod(p.answer) }
         }
     } else {
-        workedSteps(view, p, wrong)
+        workedSteps(view, p, wrong, rowHeading)
     }
     button(view.actionY, if (reveal) "Continue" else "Try again", primary = true)
 }
 
-private fun Art.workedSteps(view: CardBounds, p: RankedProblem, wrong: Int?) {
+private fun Art.workedSteps(view: CardBounds, p: RankedProblem, wrong: Int?, rowHeading: String?) {
     val height = view.bottom - view.cardTop
-    val heading = if (wrong == null) "Time’s up!" else "You chose $wrong"
+    val heading = rowHeading ?: if (wrong == null) "Time’s up!" else "You chose $wrong"
     val scale = (height / 306f).coerceIn(.86f, 1f)
     group(0f, view.cardTop) {
         box(28f, 0f, 356f, height, 24f, GLASS, GOLD, 3f, INK)

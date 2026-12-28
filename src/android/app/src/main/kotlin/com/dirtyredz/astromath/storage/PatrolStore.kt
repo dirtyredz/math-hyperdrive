@@ -52,8 +52,9 @@ internal fun SQLiteDatabase.patrolEarnings(pilot: String): Long {
     return rawQuery("""SELECT coalesce(sum(points),0) FROM receipt
         WHERE pilot=? AND mission=? AND (
             (activity=? AND rules IN (${CREDIT_RULES.joinToString()})) OR
-            (activity IN (?,?) AND rules=2))""",
-        arrayOf(pilot, PatrolLaunch.MISSION, Station.PATROL.activity, Station.CATCH.activity, Station.MOON.activity)
+            (activity IN (?,?,?) AND rules=2))""",
+        arrayOf(pilot, PatrolLaunch.MISSION, Station.PATROL.activity, Station.CATCH.activity, Station.MOON.activity,
+            Station.REPAIR.activity)
     ).use { it.moveToFirst(); it.getLong(0) }
 }
 

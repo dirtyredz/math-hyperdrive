@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.hub
 
 import android.graphics.Paint
+import com.dirtyredz.astromath.reactor.reactorCore
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -19,11 +20,17 @@ fun ShipHub(vm: GameViewModel) {
     val player = vm.player
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight.value * 412f / maxWidth.value
-        val deck = height - 396
-        val hatchHeight = minOf(102f, (deck - 166f) * .43f)
-        val hatchTop = deck - hatchHeight - if (height < 800f) 12f else 30f
-        val center = (hatchTop + 166f) / 2
-        val scale = minOf(1.12f, (hatchTop - 166f) / 158f)
+        val compact = height < 810f
+        val pilotTop = if (compact) 46f else 76f
+        val controls = height - 396
+        val deck = if (compact) controls + 31f else controls
+        val touch = 58f * 412 / maxWidth.value
+        val repairHeight = maxOf(touch, 76f)
+        val repairTop = deck - repairHeight
+        val hatchHeight = maxOf(touch, minOf(102f, (repairTop - 176f) * .45f))
+        val hatchTop = repairTop - hatchHeight - 10f
+        val center = (hatchTop + pilotTop + 90f) / 2
+        val scale = ((hatchTop - pilotTop - 90f) / 158f).coerceIn(0f, 1.12f)
         val progress = "${player.rankQuestions} / ${RankCatalog.QUESTIONS_PER_RANK} questions"
         val goal = "${player.remaining} to ${player.nextGoal}"
         val complete = "All ${RankCatalog.levels} ranks complete!"
@@ -34,7 +41,7 @@ fun ShipHub(vm: GameViewModel) {
         }, height) {
             sky()
             canopy()
-            label("Math Hyperdrive", 206f, 40f, 30f, GOLD, outline = true)
+            label("Math Hyperdrive", 206f, pilotTop / 2, if (compact) 25f else 30f, GOLD, outline = true)
             group(206f, center, scale) {
                 glow(0f, 0f, 120f, BLUE)
                 group(0f, 0f, 2.16f) { helmet(player.cadet) }
@@ -57,7 +64,7 @@ fun ShipHub(vm: GameViewModel) {
                 }
                 path("M39 174H373", STEEL, 2f)
                 label("SUM PATROL", 206f, 198f, 24f, outline = true)
-                label("Tap the answer on a space rock!", 206f, 226f, 16f, SOFT, outline = true)
+                if (!compact) label("Tap the answer on a space rock!", 206f, 226f, 16f, SOFT, outline = true)
             }
         }
         SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
@@ -74,22 +81,30 @@ fun ShipHub(vm: GameViewModel) {
         Illustration(place(212f, hatchTop, 181f, hatchHeight).semantics {
             contentDescription = "Lunar airlock, Moon Hop"
         }.clickable(role = Role.Button, onClick = vm::startMoon), 102f, 181f) {
-            box(1f, 1f, 179f, 100f, 18f, MINT, ICE, 3f, BLUE)
+            box(1f, 1f, 179f, 100f, 18f, GLASS, STEEL, 3f, INK)
             dot(90f, 25f, 19f, ICE)
             dot(90f, 25f, 19f, INK, 3f)
             dot(83f, 21f, 5f, STEEL)
             dot(96f, 32f, 6f, STEEL)
             dot(99f, 16f, 3f, STEEL)
-            label("LUNAR AIRLOCK", 90f, 57f, 13f, INK)
-            label("Moon Hop ›", 90f, 81f, 19f, INK)
+            label("LUNAR AIRLOCK", 90f, 57f, 13f, SOFT)
+            label("Moon Hop ›", 90f, 81f, 19f)
         }
-        ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
-        PilotButton(deck + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)
+        Illustration(place(19f, repairTop, 374f, repairHeight).semantics {
+            contentDescription = "Engine room, Reactor Repair"
+        }.clickable(role = Role.Button, onClick = vm::startRepair), 76f, 374f) {
+            box(1f, 1f, 372f, 74f, 18f, MINT, ICE, 3f, BLUE)
+            group(57f, 38f, .24f) { reactorCore(false, 1f) }
+            label("ENGINE ROOM", 214f, 24f, 13f, INK)
+            label("Reactor Repair ›", 214f, 49f, 24f, INK)
+        }
+        ActivePilot(pilotTop, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
+        PilotButton(controls + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)
         val balance = vm.session.shop.balance
-        PilotButton(deck + 249, "Shop", 242f, 146f, description = "Shop, $balance points", detail = "✦  $balance pts") {
+        PilotButton(controls + 249, "Shop", 242f, 146f, description = "Shop, $balance points", detail = "✦  $balance pts") {
             vm.navigate(Screen.SHOP)
         }
-        PilotButton(deck + 322, "Locker", 24f, 176f) { vm.navigate(Screen.LOCKER) }
-        PilotButton(deck + 322, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
+        PilotButton(controls + 322, "Locker", 24f, 176f) { vm.navigate(Screen.LOCKER) }
+        PilotButton(controls + 322, "Device bests", 212f, 176f) { vm.navigate(Screen.BESTS) }
     }
 }
