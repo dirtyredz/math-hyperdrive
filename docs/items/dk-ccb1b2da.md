@@ -2,7 +2,7 @@
 id: dk-ccb1b2da
 type: bug
 created: 2026-12-28
-status: wip
+status: verify
 since: 2026-12-28
 area:
 priority: P1
@@ -22,3 +22,9 @@ Acceptance:
 - A missed planet crashes and counts as a failure; it never pops back up.
 - Planets' horizontal positions are roughly aligned with jitter, not identical.
 - Before/after screenshots on the Folkvangr emulator.
+
+## Notes
+
+### 2026-12-28T17:33:51.233Z · open · agent
+
+Lead installed check pending on Folkvangr for fec61eb (0.1.21 code 22). Compare phone and board openings against ca379c9, then verify one phone miss, explicit retry and saved result.
