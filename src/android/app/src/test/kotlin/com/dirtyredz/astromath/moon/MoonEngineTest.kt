@@ -114,6 +114,59 @@ class MoonEngineTest {
         assertTrue(game.done)
     }
 
+    @Test fun finalRevealSavesOnceBeforeDuringOrAfterContinue() {
+        for (stop in listOf(Hop.TEACH, Hop.GUIDE, Hop.LANDED, Hop.DONE)) {
+            var time = 0L
+            var off = true
+            val scores = mutableListOf<Int>()
+            val controller = MoonController(Player("Mo", Picture.SHIP), true, { time }, { off }, {},
+                { scores.add(it.score) })
+            val game = controller.engine
+            repeat(5) {
+                val q = game.run.current
+                controller.select(q.choices.indexOf(q.answer))
+                controller.submit()
+                time += Hop.LANDED.duration
+                controller.advanceFrame()
+            }
+            val q = game.run.current
+            val wrong = (q.choices.indexOf(q.answer) + 1) % 3
+            controller.select(wrong)
+            controller.submit()
+            controller.pause()
+            assertTrue(scores.isEmpty())
+            off = stop != Hop.GUIDE
+            controller.resume()
+            controller.proceed()
+            if (off) {
+                controller.select(wrong)
+                controller.submit()
+            } else {
+                controller.begin()
+                controller.aim(wrong)
+                controller.release()
+                time += Hop.JUMP.duration
+                controller.advanceFrame()
+                time += Hop.BOUNCE.duration
+                controller.advanceFrame()
+            }
+            if (stop != Hop.TEACH) {
+                controller.proceed()
+                if (stop == Hop.DONE) {
+                    time += Hop.LANDED.duration
+                    controller.advanceFrame()
+                }
+            }
+            assertEquals(stop, game.phase)
+            controller.pause()
+            controller.resume()
+            controller.proceed()
+            controller.advanceFrame()
+            controller.pause()
+            assertEquals(listOf(50), scores)
+        }
+    }
+
     @Test fun pauseDropsAimFreezesBounceAndCutsCommittedJumpOnMotionChange() {
         var time = 0L
         var off = false

@@ -39,10 +39,12 @@ internal abstract class StationController<E : StationEngine>(
         play(Cue.START)
     }
 
-    override fun resume() {
+    final override fun resume() {
         if (last != null || engine.done) return
+        val before = engine.outcome
+        engine.motionOff(reduced())
         last = now()
-        update { motionOff(reduced()) }
+        publish(before)
     }
 
     override fun pause() {
@@ -59,6 +61,10 @@ internal abstract class StationController<E : StationEngine>(
         val before = engine.outcome
         engine.tick(time - previous)
         if (!engine.done && (leaving || before == engine.outcome)) engine.input()
+        publish(before)
+    }
+
+    private fun publish(before: Attempt?) {
         frame++
         if (engine.done) {
             last = null
