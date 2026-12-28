@@ -35,7 +35,7 @@ internal class ReactorChamber(load: (Int) -> Bitmap) {
     private val fire = load(R.drawable.reactor_fire)
     private val blast = load(R.drawable.reactor_blast)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val bounds = RectF(-220f, -124f, 220f, 124f)
+    private val bounds = RectF(-240f, -124f, 240f, 124f)
 
     fun draw(art: Art, view: ReactorLayout, game: ReactorEngine) = with(art) {
         val danger = game.clock.danger

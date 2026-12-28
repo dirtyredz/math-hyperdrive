@@ -47,6 +47,22 @@ class ReactorLayoutTest {
         }
     }
 
+    @Test fun deckTerminalRingsStayInsideTheViewport() {
+        for ((width, height) in listOf(320f to 569f, 360f to 800f, 412f to 915f, 1080f to 1920f)) {
+            val view = ReactorLayout(width, height)
+            // Ring radius 5 plus half the 3-unit stroke.
+            assertTrue(view.deck + view.terminal + 6.5f <= view.height)
+        }
+    }
+
+    @Test fun teachingTouchAreaCoversTheWholeDrawnButton() {
+        for ((width, height) in listOf(320f to 569f, 360f to 800f, 412f to 915f, 1080f to 1920f)) {
+            val view = ReactorLayout(width, height)
+            assertTrue(view.action.y <= view.card.actionY)
+            assertTrue(view.action.y + view.action.h >= view.card.actionY + 58f)
+        }
+    }
+
     @Test fun signedPartsAndBothLinesStayAttachedToTheRequestedValue() {
         val view = ReactorLayout(360f, 800f)
         fun puzzle(band: Int, expression: Expression) = EquationPuzzle(RankedProblem(
