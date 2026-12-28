@@ -1,6 +1,6 @@
 # Features
 
-## Local pilots and earned play (Moon Hop Android and installed checks pending)
+## Local pilots and earned play (Android and emulator checks passed, physical-device play outstanding)
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
@@ -14,7 +14,7 @@
   the highlighted answer. Return to the boots to cancel. With Motion OFF, tap a rock
   and confirm with **Hop**. A miss bounces you back for a worked example and retry.
   After two misses, **Continue** takes you to the right rock. Collect six cells.
-  Each first try earns 10 points. Results shows your Moon Hop best for that grade.
+  Only a correct first landing earns 10 points. Results shows your Moon Hop best for that grade.
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   customize appearance. Matching nicknames are allowed.
   In the locker, open **Settings & updates** to change Sound and Motion for all pilots,
