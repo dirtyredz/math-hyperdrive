@@ -17,17 +17,21 @@ import com.dirtyredz.astromath.shop.sidekick
 @Composable
 private fun BoxWithConstraintsScope.Action(
     layout: RushLayout, y: Float, title: String, primary: Boolean = true, enabled: Boolean = true,
-    x: Float = 24f, width: Float = 364f, action: () -> Unit,
+    x: Float = 24f, width: Float = 364f, results: Boolean = false, action: () -> Unit,
 ) {
     val lit = primary && enabled
     Illustration(place(x, y, width, layout.touch).semantics { contentDescription = title }
         .clickable(enabled = enabled, role = Role.Button, onClick = action), layout.touch, width) {
-        box(1f, 1f, width - 2, layout.touch - 2, 15f, if (lit) 0xfffff99d.toInt() else GLASS,
-            if (lit) ICE else STEEL, 2f, if (lit) 0xffff961a.toInt() else INK)
-        if (title == "Pause") {
-            for (dx in listOf(-8, 8)) box(width / 2 + dx - 3, layout.touch / 2 - 13, 6f, 26f, 3f, ICE)
-        } else label(title, width / 2, layout.touch / 2, 21f,
-            if (lit) INK else if (enabled) ICE else SOFT, width - 16)
+        if (results) {
+            box(1f, 1f, width - 2, layout.touch - 2, 15f, if (lit) 0xfffff99d.toInt() else GLASS,
+                if (lit) ICE else STEEL, 2f, if (lit) 0xffff961a.toInt() else INK)
+            label(title, width / 2, layout.touch / 2, 21f, if (lit) INK else ICE, width - 16)
+        } else {
+            stationPanel(0f, 0f, width, layout.touch)
+            if (title == "Pause") pauseBars(width / 2, layout.touch / 2)
+            else label(title, width / 2, layout.touch / 2, 22f,
+                if (lit) rushLight else if (enabled) ICE else 0xffb6c7db.toInt(), width - 16)
+        }
     }
 }
 
@@ -73,6 +77,7 @@ private data class Controls(val phase: Wave, val choice: Int?, val locked: Boole
 @Composable
 internal fun RushScreen(controller: RushController, vm: GameViewModel, paused: Boolean = false) {
     val game = controller.engine
+    val art = rememberRush()
     val active = vm.foreground && !paused
     val controls by remember(controller) {
         derivedStateOf {
@@ -99,7 +104,7 @@ internal fun RushScreen(controller: RushController, vm: GameViewModel, paused: B
             if (!paused) contentDescription = "Comet Rush. ${game.matches} of 8. $prompt. $detail"
         }, layout.height) {
             controller.frame
-            rushScene(layout, game, controller.player.rank.level)
+            rushScene(layout, game, controller.player.rank.level, art)
         }
         if (!active) return@BoxWithConstraints
         if (phase == Wave.INTRO) {
@@ -148,7 +153,7 @@ internal fun RushResults(vm: GameViewModel) {
             label("Stars are for fun!", 206f, top + 304, 20f)
             label(balance, 206f, top + 336, 17f, SOFT, 324f)
         }
-        Action(layout, layout.rail, "Play again", action = vm::start)
-        Action(layout, layout.bottom, "Back to hub", false, action = vm::hub)
+        Action(layout, layout.rail, "Play again", results = true, action = vm::start)
+        Action(layout, layout.bottom, "Back to hub", false, results = true, action = vm::hub)
     }
 }
