@@ -2,8 +2,8 @@
 id: dk-ad7b1ed2
 type: task
 created: 2026-12-27
-status: todo
-since: 2026-12-27
+status: wip
+since: 2026-12-28
 area:
 priority: P3
 rank: zzzzzn
@@ -19,4 +19,6 @@ Seen by the validator on 2c98ae2 (v0.1.16), compared with docs/mockups/reactor/.
 - The resumed circuit heading omits "Motion OFF".
 - The board reactor is smaller, with simpler surrounding wiring, than the board mockup.
 
-What's left: both fixes; neither is started.
+Updated the resumed Motion OFF heading, board core size and chamber wiring. Added heading and layout tests.
+
+What's left: Run ANU fastCheck and androidDebug on work/dk-ad7b1ed2/sfix. The ANU tools were unavailable during implementation.

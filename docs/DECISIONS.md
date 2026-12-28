@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-28 - Family HQ board sessions
+
+Follow Star Sling's explicit Boolean opt-in and fixed 180-second idle return so the
+shared launcher can resume the same locked task. Family HQ owns kiosk policy and
+maintenance. Board Settings omits the updater to keep permission and installer screens
+out of play. See the [launch contract](family-hq-handoff.md).
+
 ## 2026-12-27 - Comet Rush
 
 The [approved bonus flight](plans/math-hyperdrive-comet-rush.md#chosen-scope) awards

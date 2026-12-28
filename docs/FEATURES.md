@@ -76,6 +76,9 @@
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 
-Board mode and connected features are planned.
+Family HQ can launch board mode in 0.1.18. The screen stays awake. Tap **Back to Family HQ**,
+press Android Back or leave the game idle for three minutes to return. Completed scores
+survive exit. Board Settings keeps Sound, Motion and version information and hides updates.
+Family HQ integration, physical wall acceptance and connected features remain pending.
 
 _Living doc - refresh with /project-docs when it drifts._

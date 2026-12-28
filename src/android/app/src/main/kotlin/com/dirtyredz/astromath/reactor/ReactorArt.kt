@@ -57,17 +57,23 @@ internal fun Art.reactorScene(view: ReactorLayout, game: ReactorEngine, level: I
         Attempt.CORRECTED -> "Circuit repaired!"
         Attempt.REVEAL -> "Correct circuit"
         Attempt.RETRY -> "You submitted"
-        null -> "Circuit $n of 6"
+        null -> game.circuitHeading
     }
     box(0f, 0f, 412f, view.height, 0f, GLASS, bottom = INK)
-    val room = (view.deck - view.pause.h - 7f).coerceAtLeast(0f)
-    group(206f, view.deck - room / 2) {
+    group(206f, view.deck - view.chamberHeight / 2) {
+        box(-43f, -206f, 86f, 412f, 0f, GLASS, STEEL, 5f)
         mirror(0f) {
-            path("M-206 -121L-145 -72V72L-206 121", STEEL, 5f)
-            path("M-206 0H-75M-40 -130V130", STEEL, 10f)
-            path("M-206 0H-75M-40 -130V130", edge, 4f)
+            path("M22 -206V206", edge, 8f)
+            val wall = "M210 -140L144 -88V88L210 140Z"
+            path(wall, GLASS)
+            path(wall, STEEL, 4f)
+            repeat(6) { group(163f, 22f * it - 45) { path("M0 0L34 -17", INK, 10f) } }
+            val wire = "M206 1H81M178 1V43L145 76V206"
+            path(wire, INK, 18f)
+            path(wire, STEEL, 9f)
+            path(wire, if (game.closed) MINT else SOFT, 3f)
         }
-        group(0f, 0f, minOf(1.04f, room / 248f)) { reactorCore(game.closed, game.pulse) }
+        group(0f, 0f, view.coreScale) { reactorCore(game.closed, game.pulse) }
     }
     with(view.pause) {
         box(10f, y, x - 20f, h, 16f, GLASS, STEEL, 2f, INK)
@@ -89,7 +95,7 @@ internal fun Art.reactorScene(view: ReactorLayout, game: ReactorEngine, level: I
             dot(53f, 186f, 5f, INK)
             dot(53f, 186f, 5f, edge, 3f)
         }
-        label(status, 206f, 24f, 21f, if (game.closed) MINT else GOLD)
+        label(status, 206f, 24f, 21f, if (game.closed) MINT else GOLD, 278f)
         val count = if (game.closed) n else n - 1
         repeat(6) { box(94f + it * 38, 46f, 34f, 9f, 5f, if (it < count) MINT else INK, STEEL, 1f) }
         box(33f, 72f, 346f, 98f, 16f, INK, edge)
@@ -162,7 +168,7 @@ private fun Art.tray(view: ReactorLayout, game: ReactorEngine) {
                     box(x + 17 + 18 * it, y - 3, 7f, h + 6, 2f, GOLD)
                 }
                 box(x, y, w, h, 12f, if (selected) color else GLASS, color, 2f, if (selected) color else INK)
-                label(value, cx, cy, 35f, if (selected) INK else color, w - 16)
+                label(value, cx, cy, minOf(35f, h * .72f), if (selected) INK else color, w - 16)
                 if (selected) group(x + w - 17, y + 13) { path("M-6 0L-2 5L7 -5", INK, 3f) }
                 else {
                     box(x + 9, y + 10, 9f, 3f, 1f, color)
