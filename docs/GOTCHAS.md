@@ -23,6 +23,10 @@
 - Never insert Comet Rush into ranked receipts. The rank query counts every rules-2 row.
   Keep the same flight ID on save failure. Settle an eighth match
   even when the pause tick itself crosses the ring.
+- Compose UI 1.10.6 maps Selected on a Button to Android checked. Use Tab for selected.
+  A selected tab loses its redundant click action, so keep Fly through separate.
+  Robolectric 4.16.1 can return empty provider nodes under legacy graphics. Follow
+  RushSemanticsTest and use native graphics, checking descriptions, classes and bounds first.
 - **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
   transaction, and a new screen can load before the write lands -> never close the app's store,
   and send every load and write through GameViewModel's `stored` so they run in request order.

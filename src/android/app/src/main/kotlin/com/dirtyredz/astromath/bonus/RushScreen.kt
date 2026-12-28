@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -34,7 +35,8 @@ private fun BoxWithConstraintsScope.Action(
 internal fun SemanticsPropertyReceiver.laneChoice(controller: RushController, index: Int, number: Int, token: Long) {
     contentDescription = "Choose ${number.ringLabel()}"
     selected = index == controller.selectedLane
-    role = Role.Button
+    // Compose reports selected (not checked) to Android only for tabs.
+    role = Role.Tab
     onClick {
         controller.steer(index, token)
         true
@@ -45,7 +47,7 @@ internal fun SemanticsPropertyReceiver.laneChoice(controller: RushController, in
 private fun BoxWithConstraintsScope.Rail(controller: RushController, layout: RushLayout) {
     val token = controller.gesture
     val game = controller.engine
-    Box(place(20f, layout.rail, 372f, layout.touch).pointerInput(token, layout) {
+    Box(place(20f, layout.rail, 372f, layout.touch).selectableGroup().pointerInput(token, layout) {
         awaitEachGesture {
             val down = awaitFirstDown()
             down.consume()
@@ -58,11 +60,12 @@ private fun BoxWithConstraintsScope.Rail(controller: RushController, layout: Rus
                 if (!change.pressed) break
             }
         }
-    })
-    game.ring.choices.forEachIndexed { i, n ->
-        Box(place(layout.center(i) - 58, layout.rail, 116f, layout.touch).semantics {
-            laneChoice(controller, i, n, token)
-        })
+    }) {
+        game.ring.choices.forEachIndexed { i, n ->
+            Box(this@Rail.place(layout.center(i) - 78, 0f, 116f, layout.touch).semantics {
+                laneChoice(controller, i, n, token)
+            })
+        }
     }
 }
 

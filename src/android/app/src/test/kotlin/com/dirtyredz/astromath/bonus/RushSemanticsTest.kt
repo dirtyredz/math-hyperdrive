@@ -1,8 +1,8 @@
 package com.dirtyredz.astromath.bonus
 
 import android.graphics.Rect
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.derivedStateOf
@@ -10,25 +10,26 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
-import com.dirtyredz.astromath.session.GameViewModel
-import com.dirtyredz.astromath.session.GameViewModelTest
-import com.dirtyredz.astromath.session.Screen
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import org.junit.Assert.assertTrue
-import org.robolectric.Robolectric
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.GraphicsMode
-import java.time.Duration
 import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import com.dirtyredz.astromath.players.Picture
 import com.dirtyredz.astromath.players.Player
+import com.dirtyredz.astromath.session.GameViewModel
+import com.dirtyredz.astromath.session.GameViewModelTest
+import com.dirtyredz.astromath.session.Screen
+import java.time.Duration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.Test
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -48,7 +49,7 @@ class RushSemanticsTest {
         looper.idle()
         val view = (activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
         val provider = checkNotNull(view.accessibilityNodeProvider)
-        fun nodes() : List<androidx.compose.ui.semantics.SemanticsNode> {
+        fun nodes(): List<SemanticsNode> {
             Snapshot.sendApplyNotifications()
             looper.idleFor(Duration.ofMillis(100))
             return (view as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
