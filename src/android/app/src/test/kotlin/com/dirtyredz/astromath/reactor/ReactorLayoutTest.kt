@@ -47,11 +47,12 @@ class ReactorLayoutTest {
         }
     }
 
-    @Test fun deckTerminalRingsStayInsideTheViewport() {
-        for ((width, height) in listOf(320f to 569f, 360f to 800f, 412f to 915f, 1080f to 1920f)) {
-            val view = ReactorLayout(width, height)
-            // Ring radius 5 plus half the 3-unit stroke.
-            assertTrue(view.deck + view.terminal + 6.5f <= view.height)
+    @Test fun lowerDeckRingsAreDrawnOnlyWhereTheControlsLeaveThemClear() {
+        for ((width, height) in listOf(412f to 732f, 1080f to 1920f)) {
+            assertFalse(ReactorLayout(width, height).lowerRings)
+        }
+        for ((width, height) in listOf(360f to 800f, 412f to 915f)) {
+            assertTrue(ReactorLayout(width, height).lowerRings)
         }
     }
 
