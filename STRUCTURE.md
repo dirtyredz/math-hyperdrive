@@ -45,7 +45,7 @@ src/android/      Gradle setup, catalog and wrapper
         game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, captioned steps and bounded rank bands
-        catching/CatchEngine.kt      single drop, impact, rim geometry, lane selection and resolutions
+        catching/CatchEngine.kt      single drop, empty-net and wrong-pod timing, rim geometry, lane selection and resolutions
         catching/CatchController.kt  basket and lane input
         catching/CatchScreen.kt, CatchScene.kt, CargoArt.kt  touch, pause, pods and recovery net
         moon/MoonEngine.kt, MoonRoute.kt  landings, assistance, aim and arc geometry

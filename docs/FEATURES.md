@@ -7,8 +7,10 @@
   On shorter screens the Cargo Catch and Moon Hop icons sit beside their labels.
 - Tap the cargo hatch for **Cargo Catch**. Slide along the bottom strip to catch the
   numbered cargo pod that solves the question. Three pods parachute down together over 6.3 seconds.
+  A wrong pod settles in the net, gets a red X and splits apart over 1.2 seconds.
   If the net misses, all three pods burst on the deck. With Motion OFF, take your time choosing a lane
-  and tap **Catch** to submit. First catches earn 10 points each. A wrong catch or
+  and tap **Catch** to submit. Wrong catches go straight to the lesson in this mode.
+  First catches earn 10 points each. A wrong catch or
   empty net shows the working and offers a retry. A second miss highlights the answer. Finish six to save and see your Catch
   best for that grade. Play again opens the same game at the earned rank.
 - Tap the lunar airlock for **Moon Hop**. Drag from the boots and release to jump to

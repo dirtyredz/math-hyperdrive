@@ -27,10 +27,18 @@ internal class CatchField(val height: Float) {
     }
 }
 
+internal enum class CatchImpact(val status: String) {
+    EMPTY(CatchEngine.MISS), LAND("Pod landed"), MARK("Wrong pod!"), BREAK("Wrong pod!")
+}
+
 internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : StationEngine {
     companion object {
         const val DROP = 6300L
         const val CRASH = 450L
+        private const val MARK_AT = 180L
+        private const val POP = 140L
+        private const val BREAK_AT = 680L
+        private const val CARD_AT = 1200L
         const val MISS = "Missed the catch!"
         const val HOLD = 1200L
     }
@@ -48,9 +56,20 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
     private var elapsed = 0L
     private var held = 0L
     private var dragging = false
-    val crashing get() = outcome != null && selected == null && held < CRASH && !still && !done
+    private val missed get() = outcome == Attempt.RETRY || outcome == Attempt.REVEAL
+    val impact: CatchImpact? get() = when {
+        !missed || still || done -> null
+        selected == null -> if (held < CRASH) CatchImpact.EMPTY else null
+        held < MARK_AT -> CatchImpact.LAND
+        held < BREAK_AT -> CatchImpact.MARK
+        held < CARD_AT -> CatchImpact.BREAK
+        else -> null
+    }
     val crashProgress get() = held.toFloat() / CRASH
-    val teaching get() = !crashing && (outcome == Attempt.RETRY || outcome == Attempt.REVEAL)
+    val landProgress get() = held.toFloat() / MARK_AT
+    val popProgress get() = ((held - MARK_AT).toFloat() / POP).coerceAtMost(1f)
+    val breakProgress get() = (held - BREAK_AT).toFloat() / (CARD_AT - BREAK_AT)
+    val teaching get() = missed && impact == null
     val dropping get() = !done && outcome == null
     val solved get() = outcome == Attempt.FIRST || outcome == Attempt.CORRECTED
 
@@ -59,7 +78,7 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
 
     override fun tick(ms: Long) {
         if (done || ms <= 0) return
-        if (crashing) {
+        if (impact != null) {
             held += ms
             return
         }
@@ -93,7 +112,7 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
 
     override fun motionOff(value: Boolean) {
         if (still == value) return
-        if (crashing) held = CRASH
+        if (missed) held = CARD_AT
         still = value
         if (dropping) resetDrop()
     }

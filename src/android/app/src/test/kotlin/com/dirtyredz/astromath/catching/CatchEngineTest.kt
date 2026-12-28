@@ -99,6 +99,106 @@ class CatchEngineTest {
         assertEquals(listOf(19, 21, 20), game.run.current.choices)
     }
 
+    @Test fun wrongPodDelaysBothCardsUntilTheShellBreaks() {
+        val game = game()
+        val question = game.run.current
+        val lane = question.choices.indexOfFirst { it != question.answer }
+        for (expected in listOf(Attempt.RETRY, Attempt.REVEAL)) {
+            game.begin(game.laneX(lane))
+            game.tick(CatchEngine.DROP)
+            assertFalse(game.teaching)
+            assertEquals(expected, game.outcome)
+            assertEquals(question.choices[lane], game.run.wrong)
+            game.proceed()
+            game.begin(CatchField.PARK)
+            assertEquals(CatchImpact.LAND, game.impact)
+            game.tick(179)
+            assertEquals(CatchImpact.LAND, game.impact)
+            game.tick(1)
+            assertEquals(CatchImpact.MARK, game.impact)
+            game.tick(499)
+            assertEquals(CatchImpact.MARK, game.impact)
+            game.tick(1)
+            assertEquals(CatchImpact.BREAK, game.impact)
+            game.tick(519)
+            assertFalse(game.teaching)
+            assertEquals(CatchImpact.BREAK, game.impact)
+            game.tick(1)
+            assertNull(game.impact)
+            assertTrue(game.teaching)
+            assertSame(question, game.run.current)
+            assertEquals(lane, game.selected)
+            game.proceed()
+        }
+        assertEquals(1, game.run.index)
+        assertEquals(0, game.run.score)
+    }
+
+    @Test fun wrongPodFreezesOnPauseAndMotionOffSkipsTheRemainingImpactOnce() {
+        var time = 0L
+        var off = false
+        val controller = CatchController(Player("Mo", Picture.SHIP), true, { time }, { off }, {}, {})
+        val game = controller.engine
+        val q = game.run.current
+        controller.begin(game.laneX(q.choices.indexOfFirst { it != q.answer }))
+        time += CatchEngine.DROP
+        controller.advanceFrame()
+        time += 679
+        controller.pause()
+        time += 60_000
+        controller.resume()
+        assertEquals(CatchImpact.MARK, game.impact)
+        time++
+        controller.advanceFrame()
+        assertEquals(CatchImpact.BREAK, game.impact)
+        controller.pause()
+        off = true
+        controller.resume()
+        assertTrue(game.teaching)
+        controller.pause()
+        off = false
+        controller.resume()
+        assertTrue(game.teaching)
+        assertEquals(Attempt.RETRY, game.outcome)
+    }
+
+    @Test fun pauseDuringFinalWrongPodSavesOnlyTheSecondMissAndOnlyOnce() {
+        var time = 0L
+        var saves = 0
+        val controller = CatchController(Player("Mo", Picture.SHIP), true, { time }, { false }, {}, { saves++ })
+        val game = controller.engine
+        repeat(5) {
+            val q = game.run.current
+            controller.begin(game.laneX(q.choices.indexOf(q.answer)))
+            time += CatchEngine.DROP
+            controller.advanceFrame()
+            time += CatchEngine.HOLD
+            controller.advanceFrame()
+        }
+        val q = game.run.current
+        val x = game.laneX(q.choices.indexOfFirst { it != q.answer })
+        controller.begin(x)
+        time += CatchEngine.DROP
+        controller.pause()
+        assertEquals(0, saves)
+        controller.resume()
+        time += 1200
+        controller.proceed()
+        controller.begin(x)
+        time += CatchEngine.DROP
+        controller.advanceFrame()
+        assertEquals(Attempt.REVEAL, game.outcome)
+        assertFalse(game.teaching)
+        assertEquals(0, saves)
+        time += 880
+        controller.pause()
+        controller.resume()
+        controller.pause()
+        assertTrue(game.done)
+        assertEquals(50, game.run.score)
+        assertEquals(1, saves)
+    }
+
     @Test fun parkingCrashesOnceThenWaitsForRetryAndRevealsOnSecondMiss() {
         val game = game()
         val question = game.run.current
@@ -111,7 +211,7 @@ class CatchEngineTest {
             game.tick(1)
             assertEquals(expected, game.outcome)
             assertNull(game.run.wrong)
-            assertTrue(game.crashing)
+            assertEquals(CatchImpact.EMPTY, game.impact)
             game.proceed()
             game.begin(206f)
             game.tick(449)
@@ -159,7 +259,9 @@ class CatchEngineTest {
             assertNull(game.outcome)
             game.submit()
             assertEquals(q.choices[wrong], game.run.wrong)
+            assertTrue(game.teaching)
             game.motionOff(false)
+            assertTrue(game.teaching)
             assertEquals(Attempt.RETRY, game.outcome)
             game.proceed()
             assertSame(q, game.run.current)
@@ -170,6 +272,7 @@ class CatchEngineTest {
                 game.tick(CatchEngine.HOLD)
             } else {
                 assertEquals(Attempt.REVEAL, game.outcome)
+                game.tick(1200)
                 game.proceed()
                 game.proceed()
             }

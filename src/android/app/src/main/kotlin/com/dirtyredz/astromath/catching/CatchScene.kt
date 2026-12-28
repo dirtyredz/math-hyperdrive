@@ -21,11 +21,7 @@ internal fun Art.cargoPrompt(display: String, solved: Boolean) {
 
 private fun Art.slider(game: CatchEngine) {
     stationPanel(16f, 0f, 380f, 75f)
-    val hint = when {
-        game.solved -> "Pod caught!"
-        game.crashing -> CatchEngine.MISS
-        else -> "Slide to catch"
-    }
+    val hint = if (game.solved) "Pod caught!" else game.impact?.status ?: "Slide to catch"
     val light = if (game.solved) recovered else amber
     label(hint, 206f, 22f, 20f, if (game.dropping) ICE else light, 352f)
     box(57f, 48f, 298f, 9f, 4f, 0xff030912.toInt(), 0xff718997.toInt(), 2f)
@@ -49,7 +45,7 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
     stationPanel(337f, 10f, 62f, 62f)
     pauseBars(368f, 41f)
     cargoPrompt(question.display(game.solved), game.solved)
-    val reveal = game.outcome == Attempt.REVEAL
+    val reveal = game.teaching && game.outcome == Attempt.REVEAL
     when {
         game.teaching -> {
             val bounds = CardBounds(214f, field.actionY, minOf(1f, (field.actionY - 227f) / 268f))
@@ -74,7 +70,7 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
     question.choices.forEachIndexed { lane, value ->
         val x = game.laneX(lane)
         when {
-            game.crashing -> group(x, rim, scale) { art.crash(this, lane, game.crashProgress) }
+            game.impact == CatchImpact.EMPTY -> group(x, rim, scale) { art.crash(this, lane, game.crashProgress) }
             game.dropping -> {
                 val active = game.still && lane == game.selected
                 if (game.still) box(x - 56, field.laneTop, 112f, field.laneHeight, 16f,
@@ -82,6 +78,9 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
                 val start = field.planetY(run.index, lane, 0f) - CatchField.RADIUS + 141 * scale
                 val y = start + (rim - 61 * scale - start) * game.progress
                 group(x, y, scale) { art.cargo(this, value, active) }
+            }
+            game.selected == lane && game.impact != null -> group(netX, rim, scale) {
+                art.wrongPod(this, value, game, netX)
             }
             game.selected == lane || (reveal && value == question.answer) -> {
                 val seat = if (game.selected == lane) netX else x
