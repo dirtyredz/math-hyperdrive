@@ -114,7 +114,7 @@ These are experiential references. Retain Math Hyperdrive's original artwork, co
 
 `A/` denotes `src/android/app/src/main/kotlin/com/dirtyredz/astromath/`. `T/` denotes the matching package under `src/android/app/src/test/kotlin/`.
 
-The visual authority is [flight.html](../mockups/flight.html), [flight.mjs](../mockups/gallery/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
+The visual authority is [flight.html](../mockups/flight.html), [flight.mjs](../mockups/gallery/flight/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
 
 ### Production
 

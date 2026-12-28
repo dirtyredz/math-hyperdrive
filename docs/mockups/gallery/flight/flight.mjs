@@ -13,8 +13,8 @@ import {
   txt,
   use,
   burst,
-} from './art.mjs'
-import { button } from './screens.mjs'
+} from '../art.mjs'
+import { button } from '../screens.mjs'
 
 export const flightSheets = [
   'flight-0 0 ms · Clear the field',

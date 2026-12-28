@@ -1,7 +1,7 @@
 import { asteroid, explosion, hud, instruments } from './approach.mjs'
-import { box, dot, gold, group, hot, ice, ink, line, mint, path, repeat, txt, use } from './art.mjs'
-import { rock } from './bridge.mjs'
-import { hub, patrol } from './players.mjs'
+import { box, dot, gold, group, hot, ice, ink, line, mint, path, repeat, txt, use } from '../art.mjs'
+import { rock } from '../bridge.mjs'
+import { hub, patrol } from '../players.mjs'
 
 export const stories = [
   ['jump', 'Sum Patrol · Between waves', [

@@ -16,9 +16,9 @@
   repeat,
   pixel,
   burst,
-} from './art.mjs'
-import { canopy, rock, dashboard } from './bridge.mjs'
-import { tempoDef } from './sidekicks.mjs'
+} from '../art.mjs'
+import { canopy, rock, dashboard } from '../bridge.mjs'
+import { tempoDef } from '../sidekicks.mjs'
 
 const steel = '#535da9'
 const glass = 'url(#glass)'
