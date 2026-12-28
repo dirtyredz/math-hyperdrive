@@ -167,6 +167,70 @@ class GameViewModelTest {
         }
     }
 
+    // reduced = false pauses during the sixth animation, reduced = true on the reveal card.
+    @Test fun resolvedSixthPatrolAnswerIsSavedOnceWhateverThePlayerDoesNext() {
+        val lost = mutableListOf<String>()
+        for (revealed in listOf(false, true)) {
+            for (reduced in listOf(false, true)) {
+                for (background in listOf(false, true)) {
+                    store.attempts.clear()
+                    store.device = store.device.copy(reduced = reduced)
+                    val vm = session()
+                    vm.visibility(true)
+                    vm.start()
+                    settle(vm)
+                    fun shoot(correct: Boolean) {
+                        val question = vm.flight.current
+                        val choice = question.choices.indexOfFirst { (it == question.answer) == correct }
+                        vm.flight.press(1, choice)
+                        vm.flight.release(1)
+                    }
+                    repeat(5) {
+                        shoot(true)
+                        time += Phase.HIT.duration
+                        vm.flight.advanceFrame()
+                        if (vm.flight.phase == Phase.JUMP) {
+                            time += Phase.JUMP.duration
+                            vm.flight.advanceFrame()
+                        }
+                        assertEquals(Phase.AIM, vm.flight.phase)
+                        vm.shown()
+                    }
+                    // Motion off has a still miss too, so both modes have to sit it out.
+                    fun finishMiss() {
+                        while (vm.flight.phase == Phase.MISS) {
+                            vm.flight.missDrawn()
+                            time += 100
+                            vm.flight.advanceFrame()
+                        }
+                    }
+                    if (revealed) {
+                        shoot(false)
+                        finishMiss()
+                        time += 500
+                        vm.flight.proceed()
+                        settle(vm)
+                    }
+                    shoot(!revealed)
+                    if (revealed && reduced) finishMiss()
+                    val case = "revealed=$revealed reduced=$reduced background=$background"
+                    val during = if (!revealed) Phase.HIT else if (reduced) Phase.REVEAL else Phase.MISS
+                    assertEquals(case, during, vm.flight.phase)
+                    if (background) {
+                        vm.visibility(false)
+                        vm.visibility(true)
+                    } else {
+                        vm.pause()
+                    }
+                    vm.hub()
+                    val saved = store.attempts.map { it.score } == listOf(if (revealed) 50 else 60)
+                    if (!saved || vm.screen != Screen.HUB) lost.add(case)
+                }
+            }
+        }
+        assertEquals(emptyList<String>(), lost)
+    }
+
     @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
         val vm = session()
         val pilot = vm.player
