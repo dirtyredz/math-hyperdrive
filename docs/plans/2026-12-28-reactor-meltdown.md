@@ -12,9 +12,10 @@ Lead, 2026-12-28, after plan-trimmer. Where this differs from the body below, th
 | Fire layer alpha flicker when Motion is on | keep; no particles or new blast animation | gets-worse must read as alive, cheaply |
 | Accessibility | keep existing labels and roles; add time left, online count and explosion text | |
 | Tests | extend ReactorEngineTest, ReactorLayoutTest, ReactorSessionTest only | |
-| Docs | FEATURES, DECISIONS, STRUCTURE, two lines in GOTCHAS (expiry before input; failure is not done) | |
+| Docs | FEATURES, DECISIONS, STRUCTURE, docs/ARCHITECTURE.md, two lines in GOTCHAS (expiry before input; failure is not done) | |
 | Off-thread decode and readiness gate, MathApp cache across pause, input-generation token, puzzle identity retention, spoken threshold announcements, sprite/semantics/countdown test files, packaging resource test, APK budget, determinism check, extra layout sizes, ReactorSprites.kt | cut | no owner ask; no measured problem |
 | Version | 0.1.22 (23) | release when green |
+| packaging test version floor raised with the version bump | keep | release convention |
 
 ## Validation
 
