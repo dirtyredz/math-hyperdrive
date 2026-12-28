@@ -91,6 +91,49 @@ class RushSessionTest {
         assertEquals(8L, vm.session.bonusStars)
     }
 
+    @Test fun motionOffBanksAllEightCorrectedRingsOnlyAfterTheLastMatch() {
+        vm.configure(vm.settings.copy(reduced = true))
+        launch()
+        repeat(8) { i ->
+            val ring = engine.ring
+            choose(false)
+            vm.pause()
+            assertEquals(Wave.WRONG, engine.phase)
+            vm.resume()
+            rush.retry()
+            assertSame(ring, engine.ring)
+            choose()
+            assertEquals(i + 1, engine.matches)
+            assertEquals(Wave.MATCH, engine.phase)
+            assertTrue(attempts.isEmpty())
+            time += 5000
+            rush.advanceFrame()
+        }
+        assertEquals(Screen.RESULTS, vm.screen)
+        assertEquals(8L, vm.session.bonusStars)
+        assertEquals(1, attempts.size)
+        assertEquals(0L, engine.motion)
+        assertTrue(guest.attempts.isEmpty())
+    }
+
+    @Test fun committedCrossingFreezesBeforeTheLastMillisecond() {
+        launch()
+        lastCrossing()
+        time--
+        vm.pause()
+        assertEquals(Screen.PAUSE, vm.screen)
+        assertTrue(attempts.isEmpty())
+        time += 50000
+        vm.resume()
+        rush.advanceFrame()
+        assertEquals(7, engine.matches)
+        time++
+        vm.visibility(false)
+        assertEquals(8, engine.matches)
+        assertEquals(Screen.RESULTS, vm.screen)
+        assertEquals(1, attempts.size)
+    }
+
     @Test fun idleLoopsReturnCommitPauseAndMotionOffKeepTrioUntilCorrected() {
         launch()
         val first = engine.ring
