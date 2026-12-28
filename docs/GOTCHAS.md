@@ -69,5 +69,9 @@
 - **A frame-commit callback registered inside `draw` misses that frame** -> Android captures the
   list before drawing, and the callback carries no timestamp -> listen before the traversal and use
   the frame's own timing (`PresentedFrame`).
+- **Validator runs fill both disks** -> their scripts live in scratch folders, not the repo -> every
+  validator or diagnosis brief must have the run delete decoded frames (`*.rgb`) after measuring and
+  its emulator AVD disks and build caches when it finishes, on failure too. Keep the mp4, reports and
+  evidence. Never clean a folder holding `.anu-workspace.json`.
 
 _Living doc - refresh with /project-docs when it drifts._
