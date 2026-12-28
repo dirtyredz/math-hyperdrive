@@ -88,7 +88,7 @@ src/android/      Gradle setup, catalog and wrapper
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
                   board/ covers session timing and the activity launch flag
 scripts/owner/    owner-run PowerShell steps
-scripts/ci-runner/ Windows runner setup, capacity hook and old-name cleanup
+scripts/ci-runner/ Windows runner setup and capacity hook
 .github/workflows/ tag-triggered unsigned Android build
 tests/releases/   draft asset recovery and publish cleanup tests
 src/script-run/   Node script wrapper (copied template)
