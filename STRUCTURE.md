@@ -15,7 +15,7 @@ docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
 docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
 docs/mockups/gallery/  shared SVG artwork and gallery sources
-docs/mockups/{catch,console,moon,ranks,settings,shop}/  study sources and review pages
+docs/mockups/{catch,console,moon,ranks,reactor,settings,shop}/  study sources and review pages
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
 src/android/      Gradle setup, catalog and wrapper
@@ -86,6 +86,7 @@ src/script-run/   Node script wrapper (copied template)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
+- Reactor Repair: [proposed S2c plan](docs/plans/math-hyperdrive-reactor-repair.md)
 - Local pilots and progression: [S2 plan](docs/plans/astro-math-s2.md)
 - Work items: `dk list` (see [AGENTS.md](AGENTS.md))
 - Commands and fast gate: [CLAUDE.md](CLAUDE.md)
