@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.session
 
 import com.dirtyredz.astromath.cockpit.Phase
+import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
@@ -86,6 +87,41 @@ class GameViewModelTest {
     }
 
     private fun GameViewModel.shown(agoMs: Long = 0) = flight.viewPresented(flight.viewToken, agoMs)
+
+    @Test fun catchExitDiscardsAndFinalPauseSavesOnceThenReplaysAtEarnedRank() {
+        store.profile = store.profile.copy(savedPatrols = 5)
+        store.device = store.device.copy(reduced = true)
+        val vm = session()
+        vm.visibility(true)
+        vm.startCatch()
+        vm.pause()
+        vm.hub()
+        assertTrue(store.attempts.isEmpty())
+        vm.startCatch()
+        val game = vm.game as CatchController
+        store.unavailable = true
+        repeat(6) {
+            val question = game.engine.run.current
+            game.select(question.choices.indexOf(question.answer))
+            game.submit()
+            time += CatchEngine.HOLD
+            if (it == 5) vm.pause() else game.advanceFrame()
+        }
+        assertEquals(Screen.FAILED, vm.screen)
+        assertEquals(Station.CATCH, store.attempts.single().launch.station)
+        store.unavailable = false
+        vm.retry()
+        assertSame(store.attempts.first(), store.attempts.last())
+        assertEquals(Screen.RESULTS, vm.screen)
+        vm.start()
+        val replay = vm.game as CatchController
+        assertNotSame(game, replay)
+        assertEquals(2, replay.player.rank.level)
+        vm.pause()
+        vm.hub()
+        vm.start()
+        assertEquals(24_900L, vm.flight.deadline)
+    }
 
     @Test fun settingsOnlyOpensFromLockerAndBackPreservesPilotAndPreferences() {
         val vm = session()

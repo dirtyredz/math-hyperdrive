@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dirtyredz.astromath.audio.GameAudio
 import com.dirtyredz.astromath.cockpit.PatrolController
+import com.dirtyredz.astromath.catching.CatchController
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
 import com.dirtyredz.astromath.shop.*
@@ -39,8 +40,9 @@ class GameViewModel(
         private set
     var loadingPlayer by mutableStateOf<Player?>(null)
         private set
-    internal lateinit var flight: PatrolController
+    internal lateinit var game: ActiveGame
         private set
+    internal val flight get() = game as PatrolController
 
     init {
         load(null, Screen.HUB, store::load)
@@ -57,7 +59,7 @@ class GameViewModel(
                 screen = Screen.LOAD_FAILED
             } else {
                 current = loaded
-                if (destination == Screen.FLIGHT) beginPatrol() else screen = destination
+                if (destination == Screen.FLIGHT) begin(Station.PATROL) else screen = destination
             }
         }
     }
@@ -77,10 +79,10 @@ class GameViewModel(
     }
 
     fun visibility(active: Boolean) {
-        if (!active && screen == Screen.FLIGHT) flight.pause()
+        if (!active && screen == Screen.FLIGHT) game.pause()
         foreground = active
         audio.enabled = active && !settings.muted
-        if (active && screen == Screen.FLIGHT) flight.resume()
+        if (active && screen == Screen.FLIGHT) game.resume()
     }
 
     var preview by mutableStateOf(Sidekick.TEMPO)
@@ -167,21 +169,32 @@ class GameViewModel(
     }
 
     fun start() {
-        if (screen != Screen.HUB && screen != Screen.RESULTS) return
-        beginPatrol()
+        when (screen) {
+            Screen.HUB -> begin(Station.PATROL)
+            Screen.RESULTS -> begin(result.receipt.launch.station)
+            else -> Unit
+        }
     }
 
-    private fun beginPatrol() {
-        flight = PatrolController(player, foreground, now, { settings.reduced }, audio::play) { receipt ->
+    fun startCatch() {
+        if (screen == Screen.HUB) begin(Station.CATCH)
+    }
+
+    private fun begin(station: Station) {
+        val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
             save()
+        }
+        game = when (station) {
+            Station.PATROL -> PatrolController(player, foreground, now, { settings.reduced }, audio::play, complete)
+            Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
         }
         screen = Screen.FLIGHT
     }
 
     fun pause() {
         if (screen != Screen.FLIGHT) return
-        flight.pause()
+        game.pause()
         // The last tick can finish the patrol and start saving synchronously.
         if (screen == Screen.FLIGHT) screen = Screen.PAUSE
     }
@@ -189,7 +202,7 @@ class GameViewModel(
     fun resume() {
         if (screen != Screen.PAUSE) return
         screen = Screen.FLIGHT
-        if (foreground) flight.resume()
+        if (foreground) game.resume()
     }
 
     private fun save() {
@@ -204,7 +217,7 @@ class GameViewModel(
             result = saved
             current = saved.session
             screen = Screen.RESULTS
-            flight.saveSucceeded()
+            game.saveSucceeded()
         }
     }
 
