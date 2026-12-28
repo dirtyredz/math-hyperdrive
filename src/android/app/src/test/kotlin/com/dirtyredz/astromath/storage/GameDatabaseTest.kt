@@ -328,6 +328,35 @@ class GameDatabaseTest {
         }
     }
 
+    @Test fun reactorSharesProgressButKeepsOneCreditAndItsOwnGradeBest() {
+        GameDatabase(context).use { db ->
+            val pilot = db.load()!!.active
+            fun save(station: Station, score: Int) =
+                db.complete(RunCommit(PatrolLaunch(db.load()!!.active, station = station), score))!!
+
+            save(Station.PATROL, 10)
+            save(Station.MOON, 60)
+            save(Station.CATCH, 20)
+            repeat(2) { save(Station.REPAIR, 30) }
+            val sixth = save(Station.REPAIR, 50)
+            assertEquals(36, sixth.after.completedQuestions)
+            assertTrue(sixth.promoted)
+            assertEquals(50, sixth.best)
+            assertEquals(10, sixth.session.best(pilot))
+            assertEquals(sixth, db.complete(sixth.receipt))
+            assertEquals(6, db.readableDatabase.countRows("receipt"))
+            assertEquals(200L, db.load()!!.shop.balance)
+            repeat(17) { save(Station.CATCH, 0) }
+            val promotion = save(Station.REPAIR, 0)
+            assertTrue(promotion.gradeChanged)
+            assertEquals(50, promotion.best)
+            assertEquals(10, save(Station.REPAIR, 10).best)
+            assertEquals(0L, db.save(Player("Ari", Picture.SHIP))!!.shop.balance)
+            assertEquals(0, save(Station.REPAIR, 0).best)
+            assertEquals(210L, db.select(pilot.id)!!.shop.balance)
+        }
+    }
+
     @Test fun moonCreditAndBestSurviveRetryPromotionAndPilotSwitch() {
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active

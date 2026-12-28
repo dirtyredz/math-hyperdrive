@@ -157,7 +157,7 @@ ${flightLink} · <a href="#s15">Cockpit</a> · <a href="#s14">Ranks</a>`
 writeFileSync(
   'index.html',
   header +
-    ' · <a href="shop/index.html">Companion shop</a> · <a href="moon/overview.html">Moon Hop</a></header>' +
+    ' · <a href="shop/index.html">Companion shop</a> · <a href="moon/overview.html">Moon Hop</a> · <a href="reactor/overview.html">Reactor Repair</a></header>' +
     `<p>Earlier motion studies · <a href="motion-jump.html">Play between waves</a> · <a href="motion-idle.html">Tap Tempo</a> · <a href="#s11">Review S2-P · Local pilots</a></p>
 <nav>${sheets.map(([t], i) => `<a href="#s${i + 1}">${i + 1}. ${t}</a>`).join('')}</nav>${gallery.join('')}</html>`,
 )

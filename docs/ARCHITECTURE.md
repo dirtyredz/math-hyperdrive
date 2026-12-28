@@ -2,10 +2,10 @@
 
 ## Offline Android client
 
-- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, all three games, pause, save and results.
+- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, all four games, pause, save and results.
   It owns GameAudio and enables playback only while foreground and unmuted.
   Settings and Pause share the device Sound and Motion preferences.
-- Play, Fly, the cargo hatch, the lunar airlock and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
+- Play, Fly, the cargo hatch, the lunar airlock, the engine room and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small
   sums and differences and expression steps for the other families.
@@ -21,12 +21,19 @@
 - GameViewModel starts the station frozen in PatrolLaunch on replay, using the
   refreshed pilot. ActiveGame shares pause, resume and save completion. MathApp
   routes the concrete controller to its screen.
-- StationController shares resumed time, cues and receipt delivery between Catch and Moon.
+- StationController shares resumed time, cues and receipt delivery across Catch, Moon and Reactor.
   Pause ticks to the event time and settles a resolved sixth before navigation changes.
   The lunar airlock opens MoonController. MoonRoute supplies aim and jump geometry.
   MoonEngine submits once at touchdown, bounces on misses and guides a revealed
   answer without another attempt. Motion OFF cuts committed jumps to landing.
   MoonScreen shares the correction card, pause panel and station results with Catch.
+- The engine room opens ReactorController (0.1.16).
+  EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
+  solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
+  ReactorLayout supplies drawing and touch bounds. ReactorEngine keeps draft history
+  across pause and retry. Only Submit calls RunEngine.answer. A false row passes null
+  and supplies its own correction heading. On reveal, the solution replaces the draft
+  on the board while the card still shows the submitted row.
 - The cargo hatch opens CatchController. CatchEngine keeps three staggered cycles
   on a resumed clock. A lane centre must lie inside the opening at the rim crossing.
   The engine accounts for elapsed time before moving the basket. Passing planets
@@ -86,7 +93,7 @@
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
-  for rules 1 and 2 of Sum Patrol and rules 2 of Planet Catch and Moon Hop. Each purchase row grants ownership. Equipment references
+  for rules 1 and 2 of Sum Patrol and rules 2 of Planet Catch, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. GameViewModel blocks
   navigation and repeated writes until the result arrives. The gallery, hub and cockpit

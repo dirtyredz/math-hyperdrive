@@ -21,6 +21,7 @@ import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.hub.ShipHub
 import com.dirtyredz.astromath.moon.*
+import com.dirtyredz.astromath.reactor.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.results.Results
 import com.dirtyredz.astromath.session.*
@@ -52,6 +53,7 @@ fun MathApp() {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
                     is CatchController -> CatchScreen(game, vm)
                     is MoonController -> MoonScreen(game, vm)
+                    is ReactorController -> ReactorScreen(game, vm)
                     else -> error("Unknown game")
                 }
                 Screen.RESULTS -> Results(vm)
@@ -67,6 +69,10 @@ fun MathApp() {
                         is MoonController -> {
                             MoonScreen(game, vm, paused = true)
                             StationPause("Moon Hop", vm)
+                        }
+                        is ReactorController -> {
+                            ReactorScreen(game, vm, paused = true)
+                            StationPause("Reactor Repair", vm)
                         }
                         else -> Pause(vm)
                     }

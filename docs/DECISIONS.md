@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-27 - Reactor Repair
+
+The [approved build depth](plans/math-hyperdrive-reactor-repair.md#chosen-scope)
+uses three arithmetic sockets and one answer socket for advanced expressions.
+Keeping definitions, units and bases fixed preserves the ranked question. Each
+set of chips admits one true row so the original worked example always applies.
+
 ## 2026-12-27 - Moon Hop
 
 The owner [approved one overhead problem](plans/math-hyperdrive-moon-hop.md#chosen-scope)
