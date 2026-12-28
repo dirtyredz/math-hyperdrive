@@ -2,10 +2,10 @@
 
 ## Offline Android client
 
-- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, flight, pause, save and results.
+- MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, both games, pause, save and results.
   It owns GameAudio and enables playback only while foreground and unmuted.
   Settings and Pause share the device Sound and Motion preferences.
-- Play, Fly and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
+- Play, Fly, the cargo hatch and replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small
   sums and differences and expression steps for the other families.
@@ -18,7 +18,16 @@
   only on resumed frames. Motion OFF needs frames only while a tap reaction is active.
   The hub shows one meter segment per saved patrol in the current rank. After completion
   the total replaces the meter. Results pairs the launch-grade score with the earned rank.
-- Play, Fly and replay each create a PatrolController with a frozen launch and a private CockpitEngine.
+- GameViewModel starts the station frozen in PatrolLaunch on replay, using the
+  refreshed pilot. ActiveGame shares pause, resume and save completion. MathApp
+  routes the concrete controller to its screen.
+- The cargo hatch opens CatchController. CatchEngine keeps three staggered cycles
+  on a resumed clock. A lane centre must lie inside the opening at the rim crossing.
+  The engine accounts for elapsed time before moving the basket. Passing planets
+  return without calling RunEngine. Motion OFF separates selection from submission.
+  CatchScreen draws from CatchField and shares the correction card with flight.
+  Once the sixth question resolves, a pause or background finishes the round and saves it.
+- Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
   CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
   resumed time, publishes frames and selects cues. A final tick at pause or background can
   reach DONE and hand one RunCommit to GameViewModel before navigation changes. The view
@@ -70,13 +79,14 @@
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
-  for rules 1 and 2 of Sum Patrol. Each purchase row grants ownership. Equipment references
+  for rules 1 and 2 of Sum Patrol and rules 2 of Planet Catch. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. GameViewModel blocks
   navigation and repeated writes until the result arrives. The gallery, hub and cockpit
   share SidekickArt.
 - PatrolStore joins pilots to rules-2 receipt counts and reads ranked bests for the active
-  earned grade alongside separate rules-1 history. Each ranked receipt earns six questions.
+  earned grade on Sum Patrol alongside separate rules-1 history. Catch Results uses
+  the receipt’s activity-specific launch-grade best. Each ranked receipt earns six questions.
   GameDatabase assembles PlayerSession inside the transaction.
   Ordinary loads can omit unavailable records and history but require counts and shop data.
   A profile edit or switch refreshes the roster and records before navigation resumes.

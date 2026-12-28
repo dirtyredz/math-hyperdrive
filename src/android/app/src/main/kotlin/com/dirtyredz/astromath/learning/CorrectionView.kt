@@ -4,7 +4,9 @@ import android.graphics.Paint
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.math.*
 
-fun Art.correction(view: FlightGeometry, p: RankedProblem, wrong: Int?, reveal: Boolean, progress: Float) {
+data class CardBounds(val cardTop: Float, val actionY: Float, val cardScale: Float)
+
+fun Art.correction(view: CardBounds, p: RankedProblem, wrong: Int?, reveal: Boolean, progress: Float, showPod: Boolean = reveal) {
     val sum = p.expression
     if (sum is Arithmetic && (sum.op == Op.ADD || sum.op == Op.SUB) &&
         sum.a > 0 && sum.b > 0 && maxOf(sum.a, sum.answer) <= 20) {
@@ -17,7 +19,7 @@ fun Art.correction(view: FlightGeometry, p: RankedProblem, wrong: Int?, reveal: 
             }
             label(message, 206f, 253f, 23f, GOLD, 322f)
             dots(sum, progress)
-            if (reveal) group(206f, 537f, .63f) { pod(p.answer) }
+            if (showPod) group(206f, 537f, .63f) { pod(p.answer) }
         }
     } else {
         workedSteps(view, p, wrong)
@@ -25,7 +27,7 @@ fun Art.correction(view: FlightGeometry, p: RankedProblem, wrong: Int?, reveal: 
     button(view.actionY, if (reveal) "Continue" else "Try again", primary = true)
 }
 
-private fun Art.workedSteps(view: FlightGeometry, p: RankedProblem, wrong: Int?) {
+private fun Art.workedSteps(view: CardBounds, p: RankedProblem, wrong: Int?) {
     val height = view.actionY - view.cardTop - 13f
     val heading = if (wrong == null) "Time’s up!" else "You chose $wrong"
     val scale = (height / 306f).coerceIn(.86f, 1f)

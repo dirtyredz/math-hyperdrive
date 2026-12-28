@@ -30,7 +30,7 @@ private fun Art.flightScene(f: CockpitEngine, reduced: Boolean, view: FlightGeom
         Phase.MISS -> shieldHit(f, view, reduced)
         Phase.RETRY, Phase.REVEAL -> {
             if (f.impact) shieldHit(f, view, reduced)
-            else correction(view, f.run.current, f.run.wrong, f.phase == Phase.REVEAL,
+            else correction(view.card, f.run.current, f.run.wrong, f.phase == Phase.REVEAL,
                 if (reduced) 1f else ((f.age - CockpitEngine.IMPACT_MS) / 630f).coerceAtMost(1f))
         }
         Phase.GAME_OVER -> {

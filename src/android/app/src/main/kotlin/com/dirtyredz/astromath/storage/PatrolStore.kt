@@ -8,6 +8,7 @@ import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.session.HistoricalBest
 import com.dirtyredz.astromath.session.PatrolLaunch
 import com.dirtyredz.astromath.session.RunCommit
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.shop.CREDIT_RULES
 
 internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
@@ -35,7 +36,7 @@ internal data class PatrolRecords(val scores: Map<String, Int>, val history: Lis
 internal fun SQLiteDatabase.patrolRecords(grade: Int): PatrolRecords {
     val scores = mutableMapOf<String, Int>()
     val history = mutableListOf<HistoricalBest>()
-    val key = arrayOf(PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION,
+    val key = arrayOf(Station.PATROL.activity, PatrolLaunch.MISSION,
         grade.toString(), PatrolLaunch.RULES.toString())
     rawQuery("""SELECT pilot,grade,points,rules FROM best WHERE activity=? AND mission=?
         AND (rules=1 OR (grade=? AND rules=?)) ORDER BY pilot,grade""", key).use {
@@ -49,8 +50,10 @@ internal fun SQLiteDatabase.patrolRecords(grade: Int): PatrolRecords {
 
 internal fun SQLiteDatabase.patrolEarnings(pilot: String): Long {
     return rawQuery("""SELECT coalesce(sum(points),0) FROM receipt
-        WHERE pilot=? AND activity=? AND mission=? AND rules IN (${CREDIT_RULES.joinToString()})""",
-        arrayOf(pilot, PatrolLaunch.ACTIVITY, PatrolLaunch.MISSION)
+        WHERE pilot=? AND mission=? AND (
+            (activity=? AND rules IN (${CREDIT_RULES.joinToString()})) OR
+            (activity=? AND rules=2))""",
+        arrayOf(pilot, PatrolLaunch.MISSION, Station.PATROL.activity, Station.CATCH.activity)
     ).use { it.moveToFirst(); it.getLong(0) }
 }
 

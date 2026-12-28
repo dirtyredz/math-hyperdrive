@@ -1,20 +1,26 @@
 # Features
 
-## Local pilots and earned play awaiting Android and device validation
+## Local pilots and earned play (Android and emulator checks passed, physical-device play outstanding)
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
+- Tap the cargo hatch for **Planet Catch**. Slide along the bottom strip to catch the
+  numbered planet that solves the ship’s question. Park between lanes to wait. Missed
+  planets return for free. With Motion OFF, choose a lane and tap **Catch** to submit.
+  First catches earn 10 points each. A wrong catch shows the working and offers a retry.
+  A second wrong catch highlights the answer. Finish six to save and see your Catch
+  best for that grade. Play again opens the same game at the earned rank.
 - Add pilots from Switch. Use the locker to rename a pilot, change their picture or
   customize appearance. Matching nicknames are allowed.
   In the locker, open **Settings & updates** to change Sound and Motion for all pilots,
   see the installed version and code, or check for a newer signed release. Tap Install
   to download it. If prompted, open Android settings, allow installs from this app,
   return and confirm the update. A failed download offers Retry.
-- All pilots start at Cadet I in Kindergarten. Six saved patrols (36 questions)
+- All pilots start at Cadet I in Kindergarten. Six saved rounds across either game (36 questions)
   earn a rank regardless of score. Four ranks span each grade through Grade 12.
   Review questions appear first and fourth. The other slots gradually introduce
   new material, including rates, equations, functions and logarithms.
-  The hub meter fills once per saved patrol. Promotion results show the score for the
+  The hub meter fills once per saved round. Promotion results show the score for the
   grade just played and the rank earned. Replay starts at the new level.
   Practice continues after all 52 ranks are complete at 1,872 questions.
 - Solve the equation on Aurora’s raised display. The left tower shows remaining shields.
@@ -35,7 +41,7 @@
   and offers Continue.
 - Lose the last shield and "Shields down!" appears for 1.5 seconds. The same patrol restarts
   at question one with three shields and zero points. Only a completed patrol saves a score.
-- View the saved result and personal best, replay in one tap or compare device bests
+- View the saved result and personal best, replay in one tap or compare Sum Patrol device bests
   for the same grade. Failed saves keep the pilot and score together for retry.
 - Scores saved before earned ranks stay in Device bests as a separate "Before ranks" list
   (pilot, grade, points). They never enter the ranked standings.
@@ -44,7 +50,7 @@
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
-- Each saved Sum Patrol score earns the same number of shop points. Open **Shop**
+- Each saved Sum Patrol or Planet Catch score earns the same number of shop points. Open **Shop**
   beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
   and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
   Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.
@@ -53,6 +59,6 @@
 - Tempo hovers and blinks in the hub. Tap for a hop and heart eyes. With Motion OFF
   only the eyes change. See the [motion studies](mockups/README.md#motion-studies--dk-a714e477).
 
-Planet Catch, Moon Hop, Reactor Repair, Comet Rush, board mode and connected features are planned.
+Moon Hop, Reactor Repair, Comet Rush, board mode and connected features are planned.
 
 _Living doc - refresh with /project-docs when it drifts._

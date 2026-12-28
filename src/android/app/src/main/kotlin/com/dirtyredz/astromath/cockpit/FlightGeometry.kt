@@ -2,6 +2,7 @@ package com.dirtyredz.astromath.cockpit
 
 import com.dirtyredz.astromath.game.RunEngine
 import kotlin.math.abs
+import com.dirtyredz.astromath.learning.CardBounds
 
 internal const val MUZZLE_X = 206f
 
@@ -39,6 +40,7 @@ class FlightGeometry(width: Float, height: Float) {
     val actionY = minOf(cardTop + 361f, field - 85f)
     val cardScale = (actionY - cardTop) / 361f
 
+    val card = CardBounds(cardTop, actionY, cardScale)
     internal val pauseButton = control(375f, 7f, 46f, 46f)
     internal val teachingButton = control(206f, actionY, 320f, 58f)
 

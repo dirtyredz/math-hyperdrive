@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.storage
 
+import com.dirtyredz.astromath.hub.Station
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.dirtyredz.astromath.cockpit.CockpitEngine
@@ -324,6 +325,44 @@ class GameDatabaseTest {
             assertEquals(tie, db.complete(tie.receipt))
             assertEquals(2, db.readableDatabase.countRows("receipt"))
             assertEquals(1, db.readableDatabase.countRows("best WHERE points=0"))
+        }
+    }
+
+    @Test fun mixedRoundsShareCreditButKeepLaunchGradeBestsPerStationAndPilot() {
+        GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            fun save(station: Station, score: Int) =
+                db.complete(RunCommit(PatrolLaunch(db.load()!!.active, station = station), score))!!
+
+            save(Station.PATROL, 20)
+            repeat(4) { save(Station.CATCH, 10) }
+            val sixth = save(Station.CATCH, 50)
+            assertEquals(30, sixth.before.completedQuestions)
+            assertEquals(36, sixth.after.completedQuestions)
+            assertEquals("Cadet II", sixth.after.rank.title)
+            assertTrue(sixth.promoted)
+            assertEquals(50, sixth.best)
+            assertEquals(20, sixth.session.best(guest))
+            assertEquals(110L, sixth.session.shop.balance)
+            assertEquals(sixth, db.complete(sixth.receipt))
+            assertEquals(6, db.readableDatabase.countRows("receipt"))
+
+            repeat(17) { save(Station.PATROL, 0) }
+            val promotion = save(Station.CATCH, 30)
+            assertTrue(promotion.gradeChanged)
+            assertEquals(50, promotion.best)
+            assertNull(promotion.session.best(guest))
+            assertEquals(10, save(Station.CATCH, 10).best)
+            val other = db.save(Player("Rio", Picture.MOON))!!
+            assertEquals(0L, other.shop.balance)
+            assertEquals(0, other.active.savedPatrols)
+            assertEquals(20, save(Station.CATCH, 20).best)
+            assertEquals(150L, db.select(guest.id)!!.shop.balance)
+        }
+        GameDatabase(context).use { db ->
+            val restored = db.load()!!
+            assertEquals(25, restored.active.savedPatrols)
+            assertEquals(150L, restored.shop.balance)
         }
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.astromath.cockpit.*
 import com.dirtyredz.astromath.hub.city
+import com.dirtyredz.astromath.game.RankCatalog
 
 @Composable
 fun PilotSheet(title: String, description: String = title, bodyHeight: Float = 570f,
@@ -107,6 +108,14 @@ fun Art.badge(picture: Picture, x: Float, y: Float, scale: Float = 1f) = group(x
             box(-17f, -17f, 34f, 34f, 17f, SOFT, ICE, 1.5f, STEEL)
             path("M-17 -3Q-41 18 0 6T17 -8", MINT, 3f)
         }
+    }
+}
+
+internal fun Art.rankMeter(y: Float, player: Player) {
+    repeat(RankCatalog.PATROLS_PER_RANK) { i ->
+        val filled = i < player.rankQuestions / RankCatalog.QUESTIONS_PER_PATROL
+        box(39f + 56 * i, y, 50f, 15f, 5f, if (filled) MINT else INK,
+            if (filled) MINT else STEEL, 2f, if (filled) BLUE else INK)
     }
 }
 

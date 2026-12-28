@@ -5,6 +5,7 @@ import com.dirtyredz.astromath.audio.Cue
 import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.math.ProblemGenerator
 import com.dirtyredz.astromath.players.Player
+import com.dirtyredz.astromath.session.ActiveGame
 import com.dirtyredz.astromath.session.PatrolLaunch
 import com.dirtyredz.astromath.session.RunCommit
 import com.dirtyredz.astromath.shop.Sidekick
@@ -16,7 +17,7 @@ internal class PatrolController(
     private val reduced: () -> Boolean,
     private val play: (Cue) -> Unit,
     private val onComplete: (RunCommit) -> Unit,
-) {
+) : ActiveGame {
     private val launch = PatrolLaunch(player)
     private val level = player.rank.level
     private val engine = CockpitEngine(
@@ -43,13 +44,13 @@ internal class PatrolController(
     val teaching get() = engine.teaching
     val description get() = engine.description(reduced())
 
-    fun resume() {
+    override fun resume() {
         if (resumed || phase == Phase.DONE) return
         engine.resume(now())
         resumed = true
     }
 
-    fun pause() {
+    override fun pause() {
         if (!resumed) return
         advanceFrame()
         if (phase == Phase.DONE) return
@@ -105,7 +106,7 @@ internal class PatrolController(
         }
     }
 
-    fun saveSucceeded() {
+    override fun saveSucceeded() {
         if (phase != Phase.DONE || saved) return
         saved = true
         play(Cue.COMPLETE)

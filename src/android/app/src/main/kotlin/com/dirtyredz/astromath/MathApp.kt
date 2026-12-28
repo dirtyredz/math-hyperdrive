@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.astromath.cockpit.*
+import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.hub.ShipHub
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.results.Results
@@ -46,12 +47,19 @@ fun MathApp() {
                 Screen.SHOP -> ShopScreen(vm)
                 Screen.LOCKER -> Locker(vm)
                 Screen.SETTINGS -> SettingsScreen(vm)
-                Screen.FLIGHT -> CockpitScreen(vm.flight, vm.foreground, vm.session.shop.equipped, vm::pause)
+                Screen.FLIGHT -> when (val game = vm.game) {
+                    is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
+                    is CatchController -> CatchScreen(game, vm)
+                    else -> error("Unknown game")
+                }
                 Screen.RESULTS -> Results(vm)
                 Screen.PILOTS, Screen.BESTS -> PlayerPicker(vm, vm.screen == Screen.BESTS)
                 Screen.ADD, Screen.EDIT -> PlayerEditor(vm)
                 Screen.CUSTOMIZE -> Customize(vm)
-                Screen.PAUSE -> Pause(vm)
+                Screen.PAUSE -> {
+                    val game = vm.game
+                    if (game is CatchController) CatchPause(game, vm) else Pause(vm)
+                }
                 else -> Pending(vm)
             }
         }
@@ -101,7 +109,7 @@ private fun Pending(vm: GameViewModel) {
         Screen.LOAD_FAILED -> "Couldn’t load pilot"
         else -> "Loading pilot"
     }
-    val detail = if (saving) "Sum Patrol  ·  ${vm.pending.score} points"
+    val detail = if (saving) "${vm.pending.launch.station.title}  ·  ${vm.pending.score} points"
         else if (failed) "Try loading your pilot again." else "Getting your ship ready…"
     PilotSheet(title, "$title. ${pilot?.identity.orEmpty()}. $detail") { y ->
         Illustration(place(0f, y, 412f, 620f), 620f) {
