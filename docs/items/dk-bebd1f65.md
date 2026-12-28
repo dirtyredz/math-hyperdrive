@@ -2,7 +2,7 @@
 id: dk-bebd1f65
 type: feature
 created: 2026-12-28
-status: wip
+status: verify
 since: 2026-12-28
 area:
 priority: P1
@@ -23,3 +23,9 @@ Acceptance:
 - The owner approves the mockup before any game code.
 
 Owner approved the second mockup (f21114e), 2026-12-28 12:34 PM CT, "Approve, build it".
+
+## Notes
+
+### 2026-12-28T18:03:47.070Z · open · agent
+
+Lead installed phone and board validation pending per Chosen scope. Candidate 9993541 passed ANU fastCheck and androidDebug, 0.1.22 (23).
