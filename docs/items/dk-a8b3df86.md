@@ -25,7 +25,9 @@ Non-blocking structure review notes on S2-P (2026-12-25):
 
 Pilot pictures and the mission label now live with their presentations. Score text is shared, legacy totals already use displayBest, and the VM best shortcut is gone. Station is used in production and the cadet shortcut was already removed.
 
-What's left: Typed records keys in PatrolStore, roster-aware names in pending and Customize screens, Sum Patrol pause controls, playback extraction (dk-24c26531) and mockup export placement. The cockpit no longer shows a pilot name.
+Flight studies are grouped in docs/mockups/gallery/flight/ with their playback checks in playback.mjs, and PatrolStore builds its best-score reads and writes from one typed record key.
+
+What's left: Roster-aware pilot names on the pending and Customize screens and PilotButton on the Sum Patrol pause screen (both change what is shown), and moving the generated mockup exports into a subfolder (a large move of tracked files and links).
 
 ## Notes
 
