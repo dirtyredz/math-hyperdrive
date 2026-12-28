@@ -20,6 +20,8 @@ Larger P2 structure findings from the 0.1.10 review lenses (candidate 31821f9). 
 - shop/SidekickArt.kt:5 and cockpit/FlightCanvas.kt:8 form a dependency cycle. Direction: move shared drawing primitives below both.
 - Kotlin source root now has 14 immediate children. Direction: consider grouping hangar and flight packages.
 
+Package regrouping dropped by the Chosen scope of docs/plans/2026-12-28-tidy-batch.md: churn without removing a dependency. The rest of this item is what verify covers.
+
 ## Notes
 
 ### 2026-12-28T16:53:50.009Z · open · agent

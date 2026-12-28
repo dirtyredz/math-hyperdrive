@@ -16,6 +16,8 @@ relates: []
 
 From the S1 structure review. SpaceArt.kt owns canvas adapter, primitives, scenery, effects, Tempo art and button visuals: split before the S2 games reuse it. Consider grouping cockpit/, learning/, results/ under game/ (tests and STRUCTURE.md mirror).
 
+Package regrouping dropped by the Chosen scope of docs/plans/2026-12-28-tidy-batch.md: churn without removing a dependency. The rest of this item is what verify covers.
+
 ## Notes
 
 ### 2026-12-28T16:53:48.743Z · open · agent
