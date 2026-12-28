@@ -3,9 +3,9 @@
 ## State
 
 - **v0.1.18** board mode, Reactor Repair and Comet Rush fixes: tag on `1e551d8`, release run
-  `52297202058` green, draft release up. Skippy signs with profile `astro-math`.
+  `52297202058` green. Signed and published (reported by Skippy).
 - Family HQ already released its tile (Board 0.1.57, `dk-a7da3602` there). Its installed-board
-  check waits for the signed 0.1.18.
+  check can now run against the signed 0.1.18.
 
 ## Queue
 
