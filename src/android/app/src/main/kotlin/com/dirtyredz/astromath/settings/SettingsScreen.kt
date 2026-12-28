@@ -62,7 +62,7 @@ fun SettingsScreen(vm: GameViewModel, board: Boolean) {
                 CadetSwitches(vm.settings, vm::configure)
             }
         }
-        val installed = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+        val installed = "Version ${BuildConfig.VERSION_NAME}"
         if (board) {
             Illustration(place(0f, y + 288, 412f, 64f).semantics { contentDescription = installed }, 64f) {
                 label(installed, 206f, 32f, 18f, MINT, 330f)
