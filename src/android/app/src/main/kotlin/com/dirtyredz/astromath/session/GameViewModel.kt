@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.session
 
+import com.dirtyredz.astromath.hub.Station
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -42,7 +43,6 @@ class GameViewModel(
         private set
     internal lateinit var game: ActiveGame
         private set
-    internal val flight get() = game as PatrolController
 
     init {
         load(null, Screen.HUB, store::load)
@@ -188,6 +188,7 @@ class GameViewModel(
         game = when (station) {
             Station.PATROL -> PatrolController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
+            else -> error("Station unavailable")
         }
         screen = Screen.FLIGHT
     }

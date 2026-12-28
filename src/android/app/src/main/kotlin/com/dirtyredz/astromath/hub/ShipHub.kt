@@ -1,6 +1,8 @@
 package com.dirtyredz.astromath.hub
 
 import android.graphics.Paint
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.dirtyredz.astromath.game.RankCatalog
@@ -18,8 +20,10 @@ fun ShipHub(vm: GameViewModel) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight.value * 412f / maxWidth.value
         val deck = height - 396
-        val center = (deck + 166) / 2
-        val scale = if (height < 800) .92f else 1.12f
+        val hatchHeight = minOf(94f, (deck - 166f) * .38f)
+        val hatchTop = deck - hatchHeight - if (height < 800f) 12f else 30f
+        val center = (hatchTop + 166f) / 2
+        val scale = minOf(1.12f, (hatchTop - 166f) / 158f)
         val progress = "${player.rankQuestions} / ${RankCatalog.QUESTIONS_PER_RANK} questions"
         val goal = "${player.remaining} to ${player.nextGoal}"
         val complete = "All ${RankCatalog.levels} ranks complete!"
@@ -49,11 +53,7 @@ fun ShipHub(vm: GameViewModel) {
                 } else {
                     label(progress, 39f, 113f, 16f, ICE, 152f, Paint.Align.LEFT)
                     label(goal, 373f, 113f, 16f, MINT, 174f, Paint.Align.RIGHT)
-                    repeat(RankCatalog.PATROLS_PER_RANK) { i ->
-                        val filled = i < player.rankQuestions / RankCatalog.QUESTIONS_PER_PATROL
-                        box(39f + 56 * i, 135f, 50f, 15f, 5f, if (filled) MINT else INK,
-                            if (filled) MINT else STEEL, 2f, if (filled) BLUE else INK)
-                    }
+                    rankMeter(135f, player)
                 }
                 path("M39 174H373", STEEL, 2f)
                 label("SUM PATROL", 206f, 198f, 24f, outline = true)
@@ -61,6 +61,20 @@ fun ShipHub(vm: GameViewModel) {
             }
         }
         SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
+        Illustration(place(52f, hatchTop, 308f, hatchHeight).semantics {
+            contentDescription = "Cargo hatch, Planet Catch"
+        }.clickable(role = Role.Button, onClick = vm::startCatch), 94f, 308f) {
+            box(0f, 0f, 308f, 94f, 22f, INK, STEEL, 5f)
+            box(7f, 7f, 294f, 80f, 16f, MINT, ICE, 2f, BLUE)
+            group(50f, 47f, .64f) {
+                val hatch = "M-40 34V-13L-19 -34H19L40 -13V34Z"
+                path(hatch, GLASS)
+                path(hatch, INK, 4f)
+                path("M-26 -8H26M-26 4H26M-26 16H26", MINT, 5f)
+            }
+            label("CARGO HATCH", 104f, 32f, 14f, INK, 184f, Paint.Align.LEFT)
+            label("Planet Catch ›", 104f, 59f, 22f, INK, 184f, Paint.Align.LEFT)
+        }
         ActivePilot(76f, player, vm.session.displayName(player), "Switch ›", player.gradeLabel) { vm.navigate(Screen.PILOTS) }
         PilotButton(deck + 249, "PLAY  ▶", 24f, 206f, primary = true, description = "Play Sum Patrol", action = vm::start)
         val balance = vm.session.shop.balance

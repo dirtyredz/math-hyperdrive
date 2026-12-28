@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.session
 
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.cockpit.Phase
 import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.players.*
@@ -9,6 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Assert.*
 import org.junit.Test
+
+internal val GameViewModel.flight get() = game as com.dirtyredz.astromath.cockpit.PatrolController
 
 class GameViewModelTest {
     private class Guest : PlayerStore {

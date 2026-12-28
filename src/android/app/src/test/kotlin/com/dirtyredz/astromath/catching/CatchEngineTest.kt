@@ -42,7 +42,7 @@ class CatchEngineTest {
         for (side in listOf(-1, 1)) {
             val game = game()
             game.begin(206f + side * CatchField.HALF_OPENING)
-            game.tick(6399)
+            game.tick(6199)
             assertNull(game.outcome)
             game.tick(CatchEngine.TURN * 5)
             assertEquals(1, game.selected)
@@ -50,6 +50,36 @@ class CatchEngineTest {
             assertEquals(if (game.run.current.choices[1] == game.run.current.answer)
                 Attempt.FIRST else Attempt.RETRY, game.outcome)
         }
+    }
+
+    @Test fun sameRimAndReturnOnBoardPhoneAndCompact() {
+        for (height in listOf(412f * 1920 / 1080, 915f, 412f * 800 / 360)) {
+            val field = CatchField(height)
+            assertEquals(field.rim, field.planetY(1f) + CatchField.RADIUS, .001f)
+            assertTrue(field.actionY + 58 < field.teachingRim - 2 * CatchField.RADIUS)
+            val game = game()
+            game.tick(1399)
+            assertFalse(game.firstReturn)
+            game.tick(1)
+            assertTrue(game.firstReturn)
+            game.begin(336f)
+            game.tick(CatchEngine.RETURN)
+            assertFalse(game.returning(2))
+            assertEquals(0f, game.progress(2), 0f)
+            assertNull(game.outcome)
+        }
+    }
+
+    @Test fun rateRetryKeepsBothLinesAndWorkedSteps() {
+        val questions = PatrolMix.forPatrol(0).map { RankedProblem(it, Rate(60, 3), listOf(19, 21, 20)) }
+        val game = CatchEngine(RunEngine(questions), true)
+        game.select(1)
+        game.submit()
+        assertEquals(21, game.run.wrong)
+        assertEquals(listOf("60 ÷ 3 = 20", "20 km in 1 h"), game.run.current.steps)
+        game.proceed()
+        assertEquals("60 km in 3 h\n? km in 1 h", game.run.current.display(false))
+        assertEquals(listOf(19, 21, 20), game.run.current.choices)
     }
 
     @Test fun parkingThroughTwoReturnsAndCancellingCostsNothing() {

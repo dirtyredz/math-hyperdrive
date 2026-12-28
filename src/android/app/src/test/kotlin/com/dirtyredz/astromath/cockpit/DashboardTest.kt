@@ -1,6 +1,8 @@
 package com.dirtyredz.astromath.cockpit
 
 import android.graphics.Bitmap
+import com.dirtyredz.astromath.catching.planet
+import com.dirtyredz.astromath.catching.shipPrompt
 import android.graphics.Canvas
 import android.graphics.Rect
 import com.dirtyredz.astromath.game.RunEngine
@@ -44,6 +46,23 @@ class DashboardTest {
         return result
     }
 
+    @Test fun catchShipFitsTwoLinesAndSignedPlanetLabelsStayInsideTheirGlobe() {
+        val q = RankedProblem(PatrolMix.forPatrol(263)[4], Quadratic(4, -9, -5), listOf(90, 72, -8))
+        for (display in listOf(q.display(false), q.display(true), "999 km in 99 h\n999 km in 1 h")) {
+            draw { shipPrompt(display, false) }
+            val upper = bounds(ICE, bottom = 169)
+            val lower = bounds(ICE, top = 169)
+            val well = Rect(98, 137, 314, 201)
+            assertTrue(well.contains(upper) && well.contains(lower))
+            assertTrue(upper.bottom < lower.top)
+        }
+        for (lane in 0..2) {
+            draw { group(206f, 100f) { planet(lane, -99, false) } }
+            val number = bounds(ICE, 167, 245, 79, 120)
+            assertTrue(number.width() > 50)
+        }
+    }
+
     @Test fun gradeFiveAndTwoLineQuestionsStayInsideTheRaisedDisplay() {
         val questions = ProblemGenerator(Random(42)).rankedPatrol(120)
         for (view in views) {
@@ -79,7 +98,7 @@ class DashboardTest {
             val lower = bounds(AURORA, 90, 322, top, top + 90)
             assertTrue(upper.bottom < lower.top)
             assertTrue(lower.bottom < view.deckY + 122 * view.deckScale)
-            draw { correction(view, q, 90, solved, 1f) }
+            draw { correction(view.card, q, 90, solved, 1f) }
             val rows = bounds(MINT, 40, 90, 65, view.actionY.toInt())
             assertTrue(rows.top > view.cardTop && rows.bottom < view.actionY - 12)
         }
@@ -156,7 +175,7 @@ class DashboardTest {
     @Test fun teachingAndActionFitBetweenStatusAndDeck() {
         val q = ProblemGenerator(Random(17)).rankedPatrol(120).first()
         for (view in views) for (reveal in listOf(false, true)) {
-            draw { correction(view, q, null, reveal, 1f) }
+            draw { correction(view.card, q, null, reveal, 1f) }
             assertTrue(view.cardTop > 62f)
             assertTrue(view.cardTop + 345f * view.cardScale < view.actionY)
             assertTrue(view.actionY + 58 < view.field - 20)

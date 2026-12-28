@@ -9,11 +9,16 @@ import com.dirtyredz.astromath.game.RunEngine
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.Screen
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.session.displayBest
 
 @Composable
 fun Results(vm: GameViewModel) {
     val result = vm.result
+    if (result.receipt.launch.station == Station.CATCH) {
+        CatchResults(vm)
+        return
+    }
     val player = result.before
     val earned = result.after
     val score = "${result.receipt.score} / ${RunEngine.MAX_SCORE}"

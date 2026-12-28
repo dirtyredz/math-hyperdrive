@@ -1,13 +1,9 @@
 package com.dirtyredz.astromath.session
 
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.shop.shopCredit
 import java.util.UUID
-
-enum class Station(val activity: String, val title: String) {
-    PATROL("sum-patrol", "Sum Patrol"),
-    CATCH("planet-catch", "Planet Catch")
-}
 
 data class PatrolLaunch(
     val player: Player,

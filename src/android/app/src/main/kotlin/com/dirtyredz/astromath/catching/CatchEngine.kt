@@ -7,6 +7,8 @@ import kotlin.math.abs
 internal class CatchField(val height: Float) {
     val rim = height - 260f
     val strip = height - 95f
+    val actionY = minOf(520f, height - 268f)
+    val teachingRim = maxOf(rim, actionY + 158f)
     fun planetY(progress: Float) = 315f + (rim - RADIUS - 315f) * progress
 
     companion object {
@@ -42,11 +44,13 @@ internal class CatchEngine(val run: RunEngine, reduced: Boolean) {
     val solved get() = outcome == Attempt.FIRST || outcome == Attempt.CORRECTED
 
     // The start of the return interval is the exact bottom-to-rim crossing.
-    private fun phase(lane: Int) = (elapsed + TURN - (when (lane) {
-        0 -> 4000L
-        1 -> 6400L
-        else -> 1600L
-    })) % TURN
+    private fun phase(lane: Int): Long {
+        val firstCrossing = 1400L + ((lane + 1) % 3) * (TURN / 3)
+        return (elapsed + TURN - firstCrossing) % TURN
+    }
+
+    val firstReturn get() = dropping && !still && run.index == 0 && !run.canRetry &&
+        elapsed < TURN / 3 && returning(2)
 
     fun returning(lane: Int) = phase(lane) < RETURN
     fun progress(lane: Int) = (phase(lane) - RETURN).coerceAtLeast(0L).toFloat() / (TURN - RETURN)

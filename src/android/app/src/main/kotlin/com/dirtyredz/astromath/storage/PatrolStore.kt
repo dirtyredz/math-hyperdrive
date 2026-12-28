@@ -8,7 +8,7 @@ import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.session.HistoricalBest
 import com.dirtyredz.astromath.session.PatrolLaunch
 import com.dirtyredz.astromath.session.RunCommit
-import com.dirtyredz.astromath.session.Station
+import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.shop.CREDIT_RULES
 
 internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
