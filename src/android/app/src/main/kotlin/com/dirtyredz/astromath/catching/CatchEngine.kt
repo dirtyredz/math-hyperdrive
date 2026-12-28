@@ -11,20 +11,27 @@ internal class CatchField(val height: Float) {
     val strip = height - 95f
     val actionY = minOf(520f, height - 268f)
     val teachingRim = maxOf(rim, actionY + 158f)
-    fun planetY(progress: Float) = 315f + (rim - RADIUS - 315f) * progress
+    val laneTop = 218f
+    val laneHeight = rim - laneTop
+
+    fun planetY(question: Int, lane: Int, progress: Float): Float {
+        val start = 263f + (question + lane) % 3 * 6f
+        return start + (rim - RADIUS - start) * progress
+    }
 
     companion object {
         const val RADIUS = 44f
         const val HALF_OPENING = 55f
         const val PARK = 141f
-        fun laneX(lane: Int) = 76f + lane * 130f
+        fun laneX(question: Int, lane: Int) = 76f + lane * 130f + ((question + lane) % 3 - 1) * 4f
     }
 }
 
 internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : StationEngine {
     companion object {
-        const val TURN = 7200L
-        const val RETURN = 900L
+        const val DROP = 6300L
+        const val CRASH = 450L
+        const val MISS = "Missed the catch!"
         const val HOLD = 1200L
     }
 
@@ -41,41 +48,31 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
     private var elapsed = 0L
     private var held = 0L
     private var dragging = false
-    val teaching get() = outcome == Attempt.RETRY || outcome == Attempt.REVEAL
+    val crashing get() = outcome != null && selected == null && held < CRASH && !still && !done
+    val crashProgress get() = held.toFloat() / CRASH
+    val teaching get() = !crashing && (outcome == Attempt.RETRY || outcome == Attempt.REVEAL)
     val dropping get() = !done && outcome == null
     val solved get() = outcome == Attempt.FIRST || outcome == Attempt.CORRECTED
 
-    // The start of the return interval is the exact bottom-to-rim crossing.
-    private fun phase(lane: Int): Long {
-        val firstCrossing = 1400L + ((lane + 1) % 3) * (TURN / 3)
-        return (elapsed + TURN - firstCrossing) % TURN
-    }
-
-    val firstReturn get() = dropping && !still && run.index == 0 && !run.canRetry &&
-        elapsed < TURN / 3 && returning(2)
-
-    fun returning(lane: Int) = phase(lane) < RETURN
-    fun progress(lane: Int) = (phase(lane) - RETURN).coerceAtLeast(0L).toFloat() / (TURN - RETURN)
+    val progress get() = elapsed.toFloat() / DROP
+    fun laneX(lane: Int) = CatchField.laneX(run.index, lane)
 
     override fun tick(ms: Long) {
         if (done || ms <= 0) return
+        if (crashing) {
+            held += ms
+            return
+        }
         if (solved) {
             held += ms
             if (held >= HOLD) advance()
             return
         }
         if (!dropping || still) return
-        // Openings are narrower than lane spacing, so at most one lane can intersect.
-        for (lane in 0..2) {
-            if (abs(CatchField.laneX(lane) - basket) > CatchField.HALF_OPENING) continue
-            val until = TURN - phase(lane)
-            if (ms >= until) {
-                elapsed += until
-                resolve(lane)
-                return
-            }
+        elapsed += minOf(ms, DROP - elapsed)
+        if (elapsed == DROP) {
+            resolve((0..2).firstOrNull { abs(laneX(it) - basket) <= CatchField.HALF_OPENING })
         }
-        elapsed += ms
     }
 
     fun begin(x: Float) {
@@ -96,6 +93,7 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
 
     override fun motionOff(value: Boolean) {
         if (still == value) return
+        if (crashing) held = CRASH
         still = value
         if (dropping) resetDrop()
     }
@@ -103,20 +101,21 @@ internal class CatchEngine(override val run: RunEngine, reduced: Boolean) : Stat
     fun select(lane: Int) {
         if (!still || !dropping || lane !in 0..2) return
         selected = lane
-        basket = CatchField.laneX(lane)
+        basket = laneX(lane)
     }
 
     fun submit() {
         if (still && dropping) selected?.let(::resolve)
     }
 
-    private fun resolve(lane: Int) {
+    private fun resolve(lane: Int?) {
         release()
         selected = lane
-        outcome = run.answer(run.current.choices[lane])
+        outcome = run.answer(lane?.let { run.current.choices[it] })
     }
 
     fun proceed() {
+        if (!teaching) return
         when (outcome) {
             Attempt.RETRY -> resetDrop()
             Attempt.REVEAL -> if (!done) advance()

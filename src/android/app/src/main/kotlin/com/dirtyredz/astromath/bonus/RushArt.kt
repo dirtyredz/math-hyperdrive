@@ -89,7 +89,7 @@ private fun Art.lines(text: String, y: Float, size: Float) {
     }
 }
 
-private fun Art.intro(layout: RushLayout, ring: Ring) {
+private fun Art.intro(layout: RushLayout, ring: Ring, still: Boolean) {
     val top = layout.rail - 284
     group(118f, (top - 112) * .74f, minOf(1.5f, (top - 112) / 160)) { comet() }
     group(206f, top - 86) {
@@ -106,7 +106,7 @@ private fun Art.intro(layout: RushLayout, ring: Ring) {
     } else lines(ring.prompt, top + 65, 28f)
     label("Fly through the matching ring.", 206f, top + 138, 20f, ICE, 346f)
     label("Collect 8 rings to finish.", 206f, top + 181, 18f, MINT)
-    label("Missed rings come back!", 206f, top + 214, 17f, SOFT)
+    label(if (still) "Take your time." else "Tap Fly through before the rings pass!", 206f, top + 214, 17f, SOFT, 340f)
 }
 
 private fun Art.header(game: RushEngine, level: Int) {
@@ -130,7 +130,7 @@ private fun Art.feedback(layout: RushLayout, game: RushEngine) {
     val wrong = game.phase == Wave.WRONG
     panel(top, 190f, if (wrong) GOLD else MINT)
     if (wrong) {
-        label("You flew through ${game.chosen?.ringLabel()}", 206f, top + 33, 23f, GOLD, 332f)
+        label(game.failureHeading, 206f, top + 33, 23f, GOLD, 332f)
         if (game.ring.dots > 0) dots(game.ring.dots, top + 80, true)
         lines(game.ring.working, top + if (game.ring.dots > 0) 157 else 111, 22f)
     } else {
@@ -147,8 +147,7 @@ private fun Art.rail(layout: RushLayout, game: RushEngine) {
     val hint = when {
         game.locked -> "Flying through ${game.chosen?.ringLabel()}"
         game.still -> "Motion OFF · Tap to steer"
-        game.phase == Wave.RETURN -> "Skipped? Here they come again!"
-        else -> "Slide or tap to steer"
+        else -> "Steer, then tap Fly through in time!"
     }
     label(hint, 206f, top + 23, 18f, MINT, 352f)
     game.ring.choices.forEachIndexed { i, n ->
@@ -162,7 +161,7 @@ private fun Art.rail(layout: RushLayout, game: RushEngine) {
 
 internal fun Art.rushScene(layout: RushLayout, game: RushEngine, level: Int) {
     tunnel(layout, game.motion)
-    if (game.phase == Wave.INTRO) return intro(layout, game.ring)
+    if (game.phase == Wave.INTRO) return intro(layout, game.ring, game.still)
     val showingCard = game.phase == Wave.MATCH || game.phase == Wave.WRONG
     val flying = game.phase == Wave.CROSS
     val depth = game.depth
@@ -170,12 +169,6 @@ internal fun Art.rushScene(layout: RushLayout, game: RushEngine, level: Int) {
     group(120f + 22 * sin(game.motion / 900f), layout.cometY, layout.cometScale, angle = 15f) { comet() }
     if (game.phase == Wave.MATCH && !game.still) {
         dot(206f, layout.horizon, 30 + 510 * game.progress, MINT, 7f)
-    }
-    if (game.phase == Wave.RETURN) {
-        group(26f, y - 68, .55f) {
-            path("M15 74Q-36 11 25 -17", GOLD, 5f)
-            path("M11 -27L40 -23L21 0Z", GOLD)
-        }
     }
     game.ring.choices.forEachIndexed { lane, n ->
         val x = 206 + (lane - 1) * (98 + depth * 34)

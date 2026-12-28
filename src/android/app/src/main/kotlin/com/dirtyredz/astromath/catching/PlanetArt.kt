@@ -19,6 +19,30 @@ private fun Art.rings(front: Boolean) = group(0f, 0f, angle = -32f) {
     c.drawArc(-53f, -19f, 53f, 19f, start, 180f, false, brush(ICE, 2f))
 }
 
+internal fun Art.impact(lane: Int, progress: Float) {
+    val color = when (lane) {
+        0 -> ORANGE
+        1 -> 0xffab6aff.toInt()
+        else -> BLUE
+    }
+    val fade = 1 - progress
+    glow(0f, -12f, 70f * fade, GOLD)
+    group(0f, -12f, fade) {
+        path("M-55 6L-23 -9L-39 -45L-10 -23L0 -72L12 -23L42 -47L24 -9L55 6Z", GOLD)
+        path("M-30 5L-9 -8L0 -40L9 -8L30 5Z", ICE)
+    }
+    mirror(0f) {
+        repeat(4) { i ->
+            val x = (12 + i * 13) * (.3f + progress)
+            val y = -10 - (110 - i * 23) * progress + 80 * progress * progress
+            group(x, y, fade, i * 45f + progress * 210) {
+                path("M-10 -5L2 -12L11 3L-5 9Z", color)
+                path("M-10 -5L2 -12L11 3", ICE, 3f)
+            }
+        }
+    }
+}
+
 internal fun Art.planet(lane: Int, value: Int, falling: Boolean) {
     if (falling) path("M-21 -41V-69M0 -41V-92M21 -41V-69", 0x9963fff6.toInt(), 4f)
     glow(0f, 0f, 66f, MINT)

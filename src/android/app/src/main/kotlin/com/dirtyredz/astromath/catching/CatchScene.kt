@@ -1,5 +1,6 @@
 package com.dirtyredz.astromath.catching
 
+import androidx.core.graphics.withClip
 import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.game.Attempt
 import com.dirtyredz.astromath.game.RankCatalog
@@ -32,8 +33,8 @@ private fun Art.terrain() {
 
 private fun Art.ship(companion: Sidekick) = group(206f, 164f) {
     mirror(0f) {
-        path("M119 23L131 98L157 32Z", 0x4251ffed)
-        path("M127 25L136 68L148 25Z", MINT)
+        path("M119 23L131 52L157 32Z", 0x4251ffed)
+        path("M127 25L136 46L148 25Z", MINT)
         box(114f, -4f, 44f, 44f, 12f, GOLD, INK, 4f, ORANGE)
         path("M126 30H146", ICE, 5f)
         val wing = "M0 -19L101 -28L151 -62L174 -56L167 -27L195 3L182 21L0 26Z"
@@ -102,31 +103,23 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, player: Player
     when {
         game.teaching -> {
             val bounds = CardBounds(230f, field.actionY, (field.actionY - 243f) / 268f)
-            correction(bounds, question, run.wrong, reveal, 1f, showPod = false)
+            correction(bounds, question, run.wrong, reveal, 1f, showPod = false,
+                rowHeading = if (run.wrong == null) CatchEngine.MISS else null)
         }
         game.solved -> {
             panel(260f, 102f, MINT)
             label("Great catch!", 206f, 298f, 29f, MINT)
             label(if (game.outcome == Attempt.FIRST) "+10 points" else "Corrected!", 206f, 336f, 22f, GOLD)
         }
-        game.firstReturn -> {
-            val top = minOf(282f, rim - 204f)
-            panel(top, 97f)
-            label("Here it comes again!", 206f, top + 34, 23f)
-            label("Same question  ·  No points lost", 206f, top + 68, 16f, MINT)
-        }
         game.still -> {
-            box(124f, 269f, 164f, 42f, 17f, INK)
-            label("Motion OFF", 206f, 290f, 20f, MINT)
             box(90f, field.height - 129, 232f, 32f, 15f, INK)
-            label("Tap a lane to choose", 206f, field.height - 113, 16f)
+            label("Motion OFF · Tap a lane", 206f, field.height - 113, 16f)
         }
     }
-    var returning = false
     question.choices.forEachIndexed { lane, value ->
-        val x = CatchField.laneX(lane)
+        val x = game.laneX(lane)
         when {
-            game.firstReturn && !game.returning(lane) -> Unit
+            game.crashing -> group(x, rim) { impact(lane, game.crashProgress) }
             !game.dropping -> {
                 if (game.selected == lane || (reveal && value == question.answer)) {
                     if (game.solved && rim > 535f) {
@@ -146,18 +139,13 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, player: Player
             }
             game.still -> {
                 val active = lane == game.selected
-                box(x - 56, 324f, 112f, rim - 304, 20f,
+                box(x - 56, field.laneTop, 112f, field.laneHeight, 20f,
                     if (active) 0xaa106578.toInt() else 0xbb101845.toInt(), if (active) MINT else STEEL)
-                group(x, 391f) { planet(lane, value, false) }
+                group(x, field.planetY(run.index, lane, 0f)) { planet(lane, value, false) }
             }
-            game.returning(lane) -> {
-                returning = true
-                group(x, rim - 24) {
-                    path("M0 61V-95M-15 -80L0 -95L15 -80", MINT, 5f)
-                    planet(lane, value, false)
-                }
+            else -> c.withClip(0f, field.laneTop, 412f, rim) {
+                group(x, field.planetY(run.index, lane, game.progress)) { planet(lane, value, true) }
             }
-            else -> group(x, field.planetY(game.progress(lane))) { planet(lane, value, true) }
         }
     }
     group(game.basket, rim, minOf(1f, (field.height - rim) / 142f)) { basket(player.cadet) }
@@ -165,11 +153,10 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, player: Player
         box(16f, 0f, 380f, 75f, 23f, GLASS, STEEL, 3f, INK)
         val hint = when {
             game.solved -> "Planet caught!"
-            game.firstReturn -> "Get ready"
-            returning -> "Here it comes again!  ·  No points lost"
+            game.crashing -> CatchEngine.MISS
             else -> "Slide to catch"
         }
-        label(hint, 206f, 24f, 19f, if (returning) MINT else ICE, 352f)
+        label(hint, 206f, 24f, 19f, if (game.crashing) GOLD else ICE, 352f)
         path("M57 51H355", STEEL, 6f)
         box(game.basket - 30, 43f, 60f, 16f, 8f, MINT, ICE, 2f, BLUE)
     }

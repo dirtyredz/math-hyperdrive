@@ -54,7 +54,10 @@ internal class RushController(
                 complete()
             }
             Wave.MATCH -> play(Cue.BOLT)
-            Wave.WRONG -> play(Cue.KNOCK)
+            Wave.WRONG -> {
+                if (engine.lane == null) gesture++
+                play(Cue.KNOCK)
+            }
             Wave.APPROACH -> if (before == Wave.INTRO) play(Cue.START)
             else -> Unit
         }

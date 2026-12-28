@@ -41,10 +41,10 @@ class CatchEngineTest {
     @Test fun bothRimEdgesCatchOnlyOnceEvenAcrossALongStall() {
         for (side in listOf(-1, 1)) {
             val game = game()
-            game.begin(206f + side * CatchField.HALF_OPENING)
-            game.tick(6199)
+            game.begin(game.laneX(1) + side * CatchField.HALF_OPENING)
+            game.tick(6299)
             assertNull(game.outcome)
-            game.tick(CatchEngine.TURN * 5)
+            game.tick(CatchEngine.DROP * 5)
             assertEquals(1, game.selected)
             assertEquals(0, game.run.index)
             assertEquals(if (game.run.current.choices[1] == game.run.current.answer)
@@ -52,22 +52,30 @@ class CatchEngineTest {
         }
     }
 
-    @Test fun sameRimAndReturnOnBoardPhoneAndCompact() {
-        for (height in listOf(412f * 1920 / 1080, 915f, 412f * 800 / 360)) {
-            val field = CatchField(height)
-            assertEquals(field.rim, field.planetY(1f) + CatchField.RADIUS, .001f)
-            assertTrue(field.actionY + 58 < field.teachingRim - 2 * CatchField.RADIUS)
-            val game = game()
-            game.tick(1399)
-            assertFalse(game.firstReturn)
-            game.tick(1)
-            assertTrue(game.firstReturn)
-            game.begin(336f)
-            game.tick(CatchEngine.RETURN)
-            assertFalse(game.returning(2))
-            assertEquals(0f, game.progress(2), 0f)
-            assertNull(game.outcome)
+    @Test fun highRowHasSeparateOpeningsAndOneCrossingOnBoardPhoneAndCompact() {
+        val game = game()
+        repeat(6) {
+            val xs = (0..2).map(game::laneX)
+            val offsets = xs.mapIndexed { lane, x -> x - (76 + lane * 130) }
+            assertTrue(offsets.all { it in -4f..4f })
+            assertEquals(3, offsets.distinct().size)
+            assertTrue(xs.zipWithNext().all { (a, b) -> b - a > 2 * CatchField.HALF_OPENING })
+            assertTrue(xs.none { kotlin.math.abs(it - CatchField.PARK) <= CatchField.HALF_OPENING })
+            for (height in listOf(412f * 1920 / 1080, 915f, 412f * 569 / 320)) {
+                val field = CatchField(height)
+                val ys = (0..2).map { field.planetY(game.run.index, it, 0f) }
+                assertTrue(ys.all { it > 215 + CatchField.RADIUS && it <= 275f })
+                assertTrue(ys.max() - ys.min() in 8f..20f)
+                for (lane in 0..2) {
+                    assertEquals(field.rim, field.planetY(game.run.index, lane, 1f) + CatchField.RADIUS, .001f)
+                }
+                assertTrue(field.actionY + 58 < field.teachingRim - 2 * CatchField.RADIUS)
+            }
+            game.begin(xs[game.run.current.choices.indexOf(game.run.current.answer)])
+            game.tick(6300)
+            game.tick(CatchEngine.HOLD)
         }
+        assertEquals(60, game.run.score)
     }
 
     @Test fun rateRetryKeepsBothLinesAndWorkedSteps() {
@@ -82,23 +90,50 @@ class CatchEngineTest {
         assertEquals(listOf(19, 21, 20), game.run.current.choices)
     }
 
-    @Test fun parkingThroughTwoReturnsAndCancellingCostsNothing() {
+    @Test fun parkingCrashesOnceThenWaitsForRetryAndRevealsOnSecondMiss() {
         val game = game()
-        val answer = game.run.current
-        val lane = answer.choices.indexOf(answer.answer)
-        game.begin(CatchField.laneX(lane))
+        val question = game.run.current
+        game.begin(game.laneX(0))
         game.cancel()
         game.drag(206f)
-        repeat(2) {
-            game.tick(CatchEngine.TURN)
+        for (expected in listOf(Attempt.RETRY, Attempt.REVEAL)) {
+            game.tick(6299)
             assertNull(game.outcome)
-            assertFalse(game.run.canRetry)
+            game.tick(1)
+            assertEquals(expected, game.outcome)
+            assertNull(game.run.wrong)
+            assertTrue(game.crashing)
+            game.proceed()
+            game.begin(206f)
+            game.tick(449)
+            assertFalse(game.teaching)
+            game.tick(1)
+            game.tick(90000)
+            assertTrue(game.teaching)
+            assertSame(question, game.run.current)
+            assertEquals(expected, game.outcome)
+            game.proceed()
         }
-        game.begin(CatchField.laneX(lane))
-        game.release()
-        game.tick(CatchEngine.TURN)
-        assertEquals(Attempt.FIRST, game.outcome)
-        assertEquals(10, game.run.score)
+        assertEquals(1, game.run.index)
+        assertEquals(0, game.run.score)
+    }
+
+    @Test fun correctedCrashAndFiveFirstCatchesEarnFifty() {
+        val game = game()
+        game.tick(90000)
+        assertEquals(Attempt.RETRY, game.outcome)
+        game.tick(CatchEngine.CRASH)
+        game.proceed()
+        repeat(6) { index ->
+            val question = game.run.current
+            game.begin(game.laneX(question.choices.indexOf(question.answer)))
+            game.tick(CatchEngine.DROP)
+            assertEquals(if (index == 0) Attempt.CORRECTED else Attempt.FIRST, game.outcome)
+            game.tick(CatchEngine.HOLD)
+        }
+        assertTrue(game.done)
+        assertEquals(1, game.run.assisted)
+        assertEquals(50, game.run.score)
     }
 
     @Test fun selectionAndMotionChangesPreserveRetriesAndRevealAdvancesOnce() {
@@ -119,8 +154,8 @@ class CatchEngineTest {
             assertEquals(Attempt.RETRY, game.outcome)
             game.proceed()
             assertSame(q, game.run.current)
-            game.begin(CatchField.laneX(if (index == 0) correct else wrong))
-            game.tick(CatchEngine.TURN)
+            game.begin(game.laneX(if (index == 0) correct else wrong))
+            game.tick(CatchEngine.DROP)
             if (index == 0) {
                 assertEquals(Attempt.CORRECTED, game.outcome)
                 game.tick(CatchEngine.HOLD)
@@ -142,11 +177,11 @@ class CatchEngineTest {
         time += 900
         controller.pause()
         val game = controller.engine
-        val position = game.progress(2)
+        val position = game.progress
         time += 60_000
         controller.resume()
         controller.drag(336f)
-        assertEquals(position, game.progress(2), 0f)
+        assertEquals(position, game.progress, 0f)
         assertEquals(141f, game.basket, 0f)
         controller.pause()
         off = true

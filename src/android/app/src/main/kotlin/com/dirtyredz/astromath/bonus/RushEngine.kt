@@ -1,7 +1,7 @@
 package com.dirtyredz.astromath.bonus
 
 internal enum class Wave(val duration: Long = 0) {
-    INTRO, APPROACH(3200), RETURN(950), CROSS(600), MATCH(980), WRONG, DONE
+    INTRO, APPROACH(4400), CROSS(600), MATCH(980), WRONG, DONE
 }
 
 internal class RushEngine(course: RingCourse, reduced: Boolean) {
@@ -14,8 +14,7 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
         private set
     var lane: Int? = null
         private set
-    var locked = false
-        private set
+    val locked get() = phase == Wave.CROSS
     var elapsed = 0L
         private set
     var motion = 0L
@@ -23,12 +22,11 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
     private var startDepth = 0f
     val ring get() = rings[if (phase == Wave.MATCH || phase == Wave.DONE) matches - 1 else matches]
     val chosen get() = lane?.let { ring.choices[it] }
-    val steering get() = !locked && (phase == Wave.APPROACH || phase == Wave.RETURN)
+    val failureHeading get() = chosen?.let { "You flew through ${it.ringLabel()}" } ?: "Missed the rings!"
+    val steering get() = phase == Wave.APPROACH
     val animated get() = phase == Wave.MATCH || (!still && phase.duration > 0)
     val progress get() = elapsed.toFloat() / phase.duration.coerceAtLeast(1)
     val depth get() = when {
-        still -> .7f
-        phase == Wave.RETURN -> 1 - progress
         phase == Wave.CROSS -> startDepth + (1 - startDepth) * progress
         phase == Wave.APPROACH -> progress
         else -> 1f
@@ -49,9 +47,8 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
 
     fun fly() {
         if (!steering || lane == null) return
-        locked = true
         if (still) cross()
-        else if (phase == Wave.APPROACH) {
+        else {
             startDepth = depth
             enter(Wave.CROSS)
         }
@@ -65,7 +62,6 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
     }
 
     private fun reset() {
-        locked = false
         lane = null
         enter(Wave.APPROACH)
     }
@@ -76,9 +72,7 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
 
     fun motionOff(value: Boolean) {
         still = value
-        if (still && (phase == Wave.CROSS || phase == Wave.RETURN)) {
-            if (locked) cross() else enter(Wave.APPROACH)
-        }
+        if (still && locked) cross()
     }
 
     fun tick(ms: Long) {
@@ -87,10 +81,9 @@ internal class RushEngine(course: RingCourse, reduced: Boolean) {
         if (!still) motion += ms
         if (elapsed < phase.duration) return
         when (phase) {
-            Wave.APPROACH -> enter(Wave.RETURN)
-            Wave.RETURN -> {
-                startDepth = 0f
-                enter(if (locked) Wave.CROSS else Wave.APPROACH)
+            Wave.APPROACH -> {
+                lane = null
+                enter(Wave.WRONG)
             }
             Wave.CROSS -> cross()
             Wave.MATCH -> if (matches == rings.size) enter(Wave.DONE) else reset()

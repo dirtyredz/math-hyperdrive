@@ -88,8 +88,9 @@ internal fun RushScreen(controller: RushController, vm: GameViewModel, paused: B
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val layout = remember(maxWidth, maxHeight) { RushLayout(maxWidth.value, maxHeight.value) }
         val detail = when (phase) {
-            Wave.INTRO -> "Fly through the matching ring. Collect eight rings."
-            Wave.WRONG -> "You flew through $choice. ${game.ring.working}"
+            Wave.INTRO -> if (game.still) "Fly through the matching ring. Collect eight rings."
+                else "Tap Fly through before the rings pass. Collect eight rings."
+            Wave.WRONG -> "${game.failureHeading} ${game.ring.working}"
             Wave.MATCH -> "Ring collected!"
             else -> game.ring.choices.joinToString()
         }
