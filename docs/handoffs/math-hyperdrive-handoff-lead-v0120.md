@@ -4,7 +4,7 @@
 
 - **v0.1.20** (tag on `103ad73`): no early "All clear!" in the cockpit accessibility text, chain timing and
   impact each have one owner, Settings shows the version name only. Release run `52330803505` green;
-  Skippy has the tag and run ID for signing (profile `astro-math`).
+  Signed and published 10:00 AM CT (profile `astro-math`, reported by Skippy).
 - Validator compare PASS (`.tmp/validate-0120/report.md`), sign-off PASS (`.tmp/cleanup-batch/signoff2.md`).
   Structure lenses were not run (Skippy asked for sign-off only).
 - The app is still not on the wall board.
