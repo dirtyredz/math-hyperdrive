@@ -8,7 +8,7 @@ Lead decision, 2026-12-28, after plan-trimmer. Build only this; the sections bel
 |---|---|---|
 | B1: miss kind, duration and draw-step limits owned by `Miss.kt`, used by all five consumers; remove expiry `fired = 1` and the `viewPresented` motion default; fix only the test calls that stop compiling, plus a two-line status assertion for both kinds if cheap in `DashboardTest` | kept | dk-8230794b |
 | One short `DECISIONS.md` entry (points at dk-ca789e24) and one supersession line in each of the two cockpit plans | kept | stale docs in dk-8230794b |
-| B2: remove `Player.historicalGrade` and its projected column; grade tests read `pilot.grade`; keep the full `Player` equality that guards cursor positions | kept | dk-6e27e035 |
+| B2: remove the unused grade field on `Player` and its projected column; grade tests read `pilot.grade`; keep the full `Player` equality that guards cursor positions | kept | dk-6e27e035 |
 | B3: `git mv` the 2026-12-27 lead handoff into `docs/handoffs/`, contents unchanged | kept | dk-933477b6 |
 | B4 receipt retention | cut (deferred) | This batch adds no store and no writes. A cap would break the exact-retry guarantee and no growth impact has been shown. dk-6e27e035 stays open with a "What's left:" line. |
 | New practice-retry, stale-timeout and grade-case tests; installed upgrade validation | cut | Existing tests cover the unchanged behaviour. |
@@ -85,7 +85,7 @@ No new production files. `CockpitEngineTest.kt` is already 724 lines, so extend 
 ### B2 — essential — Remove the historical-grade projection
 
 1. Convert the affected migration and profile tests to read `pilot.grade` by pilot ID.
-2. Remove `Player.historicalGrade` and the selected `grade` column in `pilotsWithProgress`. Shift the four cadet fields to cursor positions 3–6 and saved patrols to 7.
+2. Remove the unused grade field on `Player` and the selected `grade` column in `pilotsWithProgress`. Shift the four cadet fields to cursor positions 3–6 and saved patrols to 7.
 3. Preserve SQLite v4, all upgrade paths, imported grades, the `-1` sentinel on new pilots and the grade-excluding profile update in `GameDatabase.kt:103–108`. No existing row needs rewriting. `PlayerEditor.kt:82` and guest construction at `GameDatabase.kt:69` already use the remaining constructor arguments.
 4. Extend the existing ladder test to establish the delayed practice-retry contract described below.
 

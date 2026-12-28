@@ -15,7 +15,6 @@ data class Player(
     val cadet: Cadet = Cadet(),
     val id: String = UUID.randomUUID().toString(),
     val savedPatrols: Int = 0,
-    val historicalGrade: Int? = null,
 ) {
     val completedQuestions = savedPatrols * RankCatalog.QUESTIONS_PER_PATROL
     val rank = RankCatalog.earned(completedQuestions)

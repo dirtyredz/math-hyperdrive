@@ -13,7 +13,7 @@ import com.dirtyredz.astromath.shop.CREDIT_RULES
 
 internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
     val pilots = mutableListOf<Player>()
-    rawQuery("""SELECT id,nickname,picture,grade,style,hair,skin,eyes,coalesce(saved,0)
+    rawQuery("""SELECT id,nickname,picture,style,hair,skin,eyes,coalesce(saved,0)
         FROM pilot LEFT JOIN (
             SELECT pilot,count(*) AS saved FROM receipt WHERE rules=? GROUP BY pilot
         ) AS progress ON pilot.id=progress.pilot ORDER BY pilot.rowid""", arrayOf(PatrolLaunch.RULES.toString())).use {
@@ -22,9 +22,8 @@ internal fun SQLiteDatabase.pilotsWithProgress(): List<Player> {
                 id = it.getString(0),
                 nickname = it.getString(1),
                 picture = Picture.valueOf(it.getString(2)),
-                historicalGrade = it.getInt(3).takeIf { grade -> grade >= 0 },
-                cadet = Cadet(it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7)),
-                savedPatrols = it.getInt(8),
+                cadet = Cadet(it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6)),
+                savedPatrols = it.getInt(7),
             ))
         }
     }
