@@ -117,4 +117,9 @@ the three integer choices beside the requested value. Use the same edits and Sub
 
 ## Validation
 
-None for planning and mockups. Installed play belongs to the future build.
+- Claim: Reactor Repair is completable offline and credits the same ranked progress and shop points as the other stations.
+- Metric: circuits, attempts, saved rounds, shop balance, station bests and rank after each exit.
+- Method: agent-driven on Folkvangr (-gpu host) with the installed candidate APK, a new pilot and no seeded saves or database edits. Edit, Undo and Reset before submitting. Miss once and recover. Miss twice and Continue. Change Motion mid-circuit. Leave one unfinished round from Pause. Finish a round in Motion OFF. Pause on a sixth success and background on a sixth reveal, then return to the hub. Restart offline and mix Reactor Repair, Moon Hop, Planet Catch and Sum Patrol to 36 saved questions. Replay after promotion. If ordinary play cannot reach an advanced level, unit tests cover the one-socket layout and the report says so.
+- Runs: one sequence per candidate SHA.
+- Target: six circuits per completed round, no attempt from edits or Continue, 10 points per first hit only, no early-exit credit, each resolved sixth saved once, Reactor Repair best separate from Device bests, Cadet II at exactly 36 questions, progress kept after restart.
+- Baseline: v0.1.15 has no Reactor Repair. Physical phone and mounted portrait play remain separate family checks.
