@@ -9,6 +9,7 @@ From [S2](astro-math-s2.md). The original acceptance checks span several slices.
 | 2 | "ensure it works for vertical devices like the board and phones not wide like desktops for which the game was originally made." - owner, same brief | All S2 | Complete actual rounds one-handed on the phone and standing at the mounted 22-inch board without rotating, stretching or obscuring answers. | kept |
 | 10 | "Graphics look good but we're missing the mark on some of the originalty. Able to choose different style games and playing from inside a ship" - owner, 2026-12-25 ~1:45 PM CT, relayed by the supervisor | S2-L, S2-B, S2a–d | A family member enters the ship, chooses and plays each of five distinct games, returns to the hub and pilots the shooter through a first-person cockpit. The owner reviews the experience on both devices. | kept |
 | 21 | "This menu is confusing I don't know if it's on or off I'm also not hearing any sound or sound" - owner, S1 playtest 2026-12-25, relayed by Skippy | All S2 | Change Sound and Motion in the locker and pause menu during real play. Confirm clear ON/OFF states and corresponding behaviour. | kept |
+| A | "mockups approved; build depth = three sockets for arithmetic (sign, second number, answer), answer-only socket for advanced expressions" - owner approval, Needs You mh-reactor-repair-review-1227, 2026-12-27 9:10 PM CT, as relayed by Skippy | S2c | The installed build shows three sockets on arithmetic and one answer socket on every advanced expression. | kept |
 
 Keep the [shared arcade and earned-rank asks](math-hyperdrive-planet-catch.md#owner-asks-verbatim)
 from Planet Catch, including gradual review through Grade 12. Asteroid timing applies to flight.
@@ -18,15 +19,16 @@ The pilot moves numbers and operators to build an equation. The engine room, par
 
 ## Chosen scope
 
-**Proposed, awaiting owner approval.** Review the [phone storyboard](../mockups/reactor/overview.png),
+**Owner approved** (Needs You mh-reactor-repair-review-1227, 2026-12-27 9:10 PM CT, relayed by
+Skippy): mockups and build depth, for 0.1.16. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/reactor/overview.png),
 [22-inch portrait board](../mockups/reactor/board-play.png) and [compact phone](../mockups/reactor/compact-play.png).
 Tap **Reactor Repair** under the ship’s two hatches. Play offline at any earned rank.
 Keep Play and Switch → Fly on Sum Patrol, with the rank meter, Shop, Locker and Device bests intact.
 Close six circuits to light the ship’s reactor. Each repair lights one segment above the equation.
 
-### Open owner call
+### Build depth (decided)
 
-**How much should the pilot build?** Recommend three sockets for arithmetic and
+**How much the pilot builds:** three sockets for arithmetic and
 [one answer socket](../mockups/reactor/phone-high.png) for every other expression.
 Moving the units, function definition or exponent base could change the question.
 Keeping them fixed lets a pilot read both lines and solve the exact ranked problem.
