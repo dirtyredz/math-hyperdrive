@@ -7,6 +7,6 @@ enum class Station(val title: String, private val key: String? = null) {
     REPAIR("Reactor Repair", "reactor-repair"),
     RUSH("Comet Rush");
 
-    val playable get() = key != null
+    val ranked get() = key != null
     val activity get() = checkNotNull(key)
 }

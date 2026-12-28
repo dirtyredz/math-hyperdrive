@@ -1,6 +1,7 @@
 package com.dirtyredz.astromath.session
 
 import com.dirtyredz.astromath.hub.Station
+import com.dirtyredz.astromath.bonus.RushController
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -173,7 +174,7 @@ class GameViewModel(
     fun start() {
         when (screen) {
             Screen.HUB -> begin(Station.PATROL)
-            Screen.RESULTS -> begin(result.receipt.launch.station)
+            Screen.RESULTS -> begin(if (game is RushController) Station.RUSH else result.receipt.launch.station)
             else -> Unit
         }
     }
@@ -190,6 +191,10 @@ class GameViewModel(
         if (screen == Screen.HUB) begin(Station.REPAIR)
     }
 
+    fun startRush() {
+        if (screen == Screen.HUB) begin(Station.RUSH)
+    }
+
     private fun begin(station: Station) {
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
@@ -200,7 +205,7 @@ class GameViewModel(
             Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.REPAIR -> ReactorController(player, foreground, now, { settings.reduced }, audio::play, complete)
-            Station.RUSH -> error("Station unavailable")
+            Station.RUSH -> RushController(player, session.bonusStars, foreground, now, { settings.reduced }, audio::play, ::save)
         }
         screen = Screen.FLIGHT
     }
@@ -220,6 +225,20 @@ class GameViewModel(
 
     private fun save() {
         screen = Screen.SAVING
+        val rush = game as? RushController
+        if (rush != null) {
+            viewModelScope.launch {
+                val total = withContext(io) { store.saveBonus(rush.receipt) }
+                if (total == null) {
+                    screen = Screen.FAILED
+                } else {
+                    current = session.copy(bonusStars = total)
+                    screen = Screen.RESULTS
+                    rush.saveSucceeded()
+                }
+            }
+            return
+        }
         val receipt = pending
         viewModelScope.launch {
             val saved = withContext(io) { store.complete(receipt) }
