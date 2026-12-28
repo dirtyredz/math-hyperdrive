@@ -20,6 +20,7 @@ docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
 docs/mockups/catch-restyle/  approved recovery and tunnel study, scene.mjs and sprites.mjs Android exporter
+docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cargo Catch · Wrong pod</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:auto;max-width:1540px;padding:clamp(16px,3vw,48px);background:#09111e;color:#edf4ff;font:16px/1.45 "Segoe UI",sans-serif}
+  header,section,aside {display:flex;gap:20px;align-items:center}
+  header {justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+  h1,h2,p,figure {margin:0}
+  h1 {font-size:clamp(28px,3.4vw,48px);letter-spacing:-.04em}
+  h2 {font-size:20px;margin-bottom:14px}
+  p {color:#b4c6dd;max-width:68ch}
+  b {color:#ffac7c;font-size:12px;text-transform:uppercase;letter-spacing:.14em}
+  button {border:1px solid #5d7997;background:#192a40;border-radius:8px;color:white;font:inherit;padding:8px 16px;cursor:pointer}
+  button:hover {background:#304764}
+  section {align-items:stretch;gap:26px}
+  article {min-width:0;border-top:2px solid #526881;padding-top:14px;flex:2}
+  article+article {flex:5;border-color:#ff9664}
+  .strip {display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  #option {grid-template-columns:repeat(5,1fr)}
+  canvas {display:block;width:100%;border-radius:12px;outline:1px solid #34445b}
+  figcaption {padding-top:10px;font-size:14px;font-weight:600}
+  small,span {display:block;font:13px/1.55 "Segoe UI",sans-serif;color:#abbfd7}
+  .changed {color:#ffac7c}
+  aside {margin-top:24px;border-radius:16px;background:#111f32;padding:20px;gap:26px}
+  aside figure {width:156px;flex:none}
+  aside p {margin-bottom:14px}
+  @media(max-width:1050px){
+    section {display:block} article:first-child {max-width:370px;margin-bottom:24px}
+  }
+  @media(max-width:720px){
+    #option {grid-template-columns:repeat(2,1fr)}
+    aside {padding:12px;flex-wrap:wrap}
+    aside figure {width:180px}
+  }
+</style>
+<header>
+  <div><b>Cargo Catch &nbsp; / &nbsp; Motion on &nbsp; / &nbsp; Second miss</b>
+    <h1>Give the wrong pod a moment</h1>
+    <p>The player caught 8. Let them see which pod broke before the lesson opens.</p>
+  </div>
+  <button onclick="document.querySelector('aside').scrollIntoView()">Watch preview ↓</button>
+</header>
+<section>
+  <article><h2>Today · Instant</h2><div class="strip" id="current"></div></article>
+  <article><h2>A · Split the pod &nbsp; <b>Recommended</b></h2><div class="strip" id="option"></div></article>
+</section>
+<aside>
+  <figure><canvas width="360" height="800" aria-label="Animated wrong catch"></canvas><figcaption></figcaption></figure>
+  <div>
+    <b>Real time &nbsp; / &nbsp; 1.20 s after contact</b>
+    <h2>Land, mark, break</h2>
+    <p>The X sits above the parachute so 8 stays readable for half a second. Only that shell breaks. The net stays put as the pieces fall away.</p>
+    <p>Both sequences end on the same teaching card. This second miss shows Continue and the highlighted answer pod. A first miss keeps Try again and adds no answer cue during the reaction. Motion OFF stays instant.</p>
+    <button id="toggle">Pause</button> <button id="replay">Replay</button>
+  </div>
+</aside>
+<script>
+  /* scene */
+  const frames = /* frames */;
+  function describe(caption, [name, time, title, timing]) {
+    const changed = time >= 0 && time < 1200;
+    caption.innerHTML = title + "<span>" + timing + "</span><small class='" +
+      (changed ? "changed'>Changed" : "'>Unchanged") + "</small>";
+  }
+  function still(target, frame) {
+    const figure = document.createElement("figure");
+    figure.innerHTML = '<canvas width="720" height="1600"></canvas><figcaption></figcaption>';
+    draw(figure.firstChild,frame[1]);
+    describe(figure.lastChild,frame);
+    document.getElementById(target).append(figure);
+  }
+  still("current",frames[0]);
+  still("current",["card",1200,"Teaching card","0 ms · Immediate"]);
+  frames.forEach(frame => still("option",frame));
+  const preview = document.querySelector("aside canvas");
+  const toggle = document.querySelector("#toggle");
+  let elapsed = 0, start = performance.now(), request, last;
+  function play(now) {
+    elapsed = now-start;
+    const time = elapsed%3500-480;
+    const frame = frames[time<0?0:time<180?1:time<680?2:time<1200?3:4];
+    if (last !== frame) describe(preview.nextSibling,frame);
+    if (last !== frame || time < 1200) draw(preview,time);
+    last = frame;
+    request = requestAnimationFrame(play);
+  }
+  function resume() {
+    cancelAnimationFrame(request);
+    toggle.textContent = "Pause";
+    start = performance.now()-elapsed;
+    play(performance.now());
+  }
+  toggle.onclick = () => {
+    if (toggle.textContent === "Play") return resume();
+    cancelAnimationFrame(request);
+    toggle.textContent = "Play";
+  };
+  document.querySelector("#replay").onclick = () => { elapsed = 0; resume() };
+  resume();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) toggle.click();
+</script>
+</html>
