@@ -12,8 +12,8 @@ Lead, 2026-12-28, after plan-trimmer. Where this differs from the body below, th
 | StationPanels.kt shared panel helper | keep | two users |
 | RushSprites.kt split | optional, only if RushArt.kt grows | |
 | Title | "Cargo Catch" unless Skippy relays an owner no; storage key planet-catch stays | Skippy default |
-| Tests | existing only: DashboardTest, RushLayoutTest, ShipHubTest, packaging floor | |
-| Docs | FEATURES, DECISIONS, STRUCTURE, one line each in ARCHITECTURE and mockups README | |
+| Tests | existing only: DashboardTest, RushLayoutTest, ShipHubTest, packaging floor, plus one net-on-screen assertion in CatchEngineTest (amended at sign-off) | |
+| Docs | FEATURES, DECISIONS, STRUCTURE, one rendering line in ARCHITECTURE plus its Planet to Cargo Catch rename, one line in mockups README | |
 | Cut | APK size report, developer installed review | validator covers it |
 
 ## Validation
