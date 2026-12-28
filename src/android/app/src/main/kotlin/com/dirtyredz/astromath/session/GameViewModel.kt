@@ -2,6 +2,7 @@ package com.dirtyredz.astromath.session
 
 import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.bonus.RushController
+import com.dirtyredz.astromath.bonus.Wave
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -148,7 +149,11 @@ class GameViewModel(
                 ShopStep.SAVING -> Unit
                 else -> shopStep = ShopStep.PREVIEW
             }
-            Screen.FLIGHT -> pause()
+            Screen.FLIGHT -> {
+                val previewing = (game as? RushController)?.engine?.phase == Wave.INTRO
+                pause()
+                if (previewing) hub()
+            }
             Screen.PAUSE -> resume()
             Screen.ADD -> navigate(Screen.PILOTS)
             Screen.SETTINGS, Screen.EDIT, Screen.CUSTOMIZE -> navigate(Screen.LOCKER)
