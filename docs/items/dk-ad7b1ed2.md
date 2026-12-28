@@ -2,7 +2,7 @@
 id: dk-ad7b1ed2
 type: task
 created: 2026-12-27
-status: wip
+status: verify
 since: 2026-12-28
 area:
 priority: P3
@@ -21,4 +21,6 @@ Seen by the validator on 2c98ae2 (v0.1.16), compared with docs/mockups/reactor/.
 
 Updated the resumed Motion OFF heading, board core size and chamber wiring. Added heading and layout tests.
 
-What's left: Run ANU fastCheck and androidDebug on work/dk-ad7b1ed2/sfix. The ANU tools were unavailable during implementation.
+Evidence (2026-12-28): ANU fastCheck j-my72ki6906a9cea6 and androidDebug j-my72svx8b490cffd passed on 1389f0d; Folkvangr validator (-gpu host) report .tmp/validate-0118/report.md. Both Reactor gaps passed.
+
+What's left: family play check in 0.1.18.
