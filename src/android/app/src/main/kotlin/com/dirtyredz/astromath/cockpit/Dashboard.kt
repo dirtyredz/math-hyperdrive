@@ -7,10 +7,6 @@ import com.dirtyredz.astromath.cockpit.jump.Jump
 import com.dirtyredz.astromath.game.RankCatalog
 import com.dirtyredz.astromath.math.RankedProblem
 
-internal val CockpitEngine.impact get() =
-    (phase == Phase.RETRY || phase == Phase.REVEAL || phase == Phase.GAME_OVER) &&
-        age < CockpitEngine.IMPACT_MS
-
 private val waves = Array(RankCatalog.QUESTIONS_PER_PATROL) { "${it + 1} / ${RankCatalog.QUESTIONS_PER_PATROL}" }
 
 internal fun CockpitEngine.wave() = waves[run.index]

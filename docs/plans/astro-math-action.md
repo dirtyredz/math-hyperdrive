@@ -152,6 +152,8 @@ The first review shows the complete five-game vision and both portrait layouts. 
 
 Keep the [MVP plan's engineering and release contracts](astro-math-mvp.md) for Android setup, local persistence, signed distribution, Family HQ, shared service, account recovery, privacy and competition. This document defines the product, gameplay, mockups and implementation order.
 
+> The S1 cockpit review, controls and untimed arithmetic instructions below are historical, superseded by the [cockpit plan](astro-math-cockpit.md) and [rank timing](astro-math-ranks.md).
+
 ## Sequence
 
 ### Before S1 — design review — essential

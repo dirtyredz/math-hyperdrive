@@ -103,6 +103,7 @@ internal fun CockpitEngine.description(reduced: Boolean): String {
         teaching -> "$missMessage. ${question.steps.joinToString(". ")}"
         jump(reduced).incoming -> "Next question. ${checkNotNull(run.next).prompt}."
         success == null -> "Next question."
+        phase != Phase.JUMP && chain() != Chain.CLEAR -> "Sum Patrol"
         else -> "All clear! ${question.display(true)}"
     }
 }

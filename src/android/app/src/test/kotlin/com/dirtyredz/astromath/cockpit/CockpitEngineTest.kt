@@ -391,6 +391,42 @@ class CockpitEngineTest {
         assertEquals("25.0 s", status())
     }
 
+    @Test fun clearDescriptionWaitsForTheBursts() {
+        for (corrected in listOf(false, true)) with(patrol(reduced = true)) {
+            repeat(6) { index ->
+                if (corrected && (index == 0 || index == 5)) {
+                    step(elapsed + deadline, reduced = true)
+                    step(elapsed + 500)
+                    proceed(true)
+                }
+                down(1, 1)
+                up(1)
+                val clearAt = elapsed + if (phase == Phase.CORRECTED) 600L else 434L
+                assertEquals("Sum Patrol", description(false))
+                step(clearAt - 1)
+                assertEquals("Sum Patrol", description(false))
+                step(clearAt)
+                assertEquals("All clear! 3 + 4 = 7", description(false))
+                if (index < 5) {
+                    assertEquals(Phase.JUMP, phase)
+                    step(elapsed + 1100)
+                } else {
+                    assertEquals(Chain.CLEAR, chain())
+                }
+            }
+        }
+    }
+
+    @Test fun continueAfterRevealDoesNotAnnounceAClear() = with(engine) {
+        repeat(2) {
+            step(elapsed + deadline, reduced = true)
+            step(elapsed + 500)
+            proceed(it == 0)
+        }
+        assertEquals(Phase.JUMP, phase)
+        assertEquals("Next question.", description(false))
+    }
+
     @Test fun perfectPatrol() = with(engine) {
         repeat(6) {
             down(1, 1)
