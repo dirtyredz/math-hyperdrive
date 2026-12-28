@@ -130,9 +130,17 @@
   whether it is still queued or already in its transaction.
   A process death before the write completes still loses it.
 
+## Board sessions
+
+MainActivity owns an opt-in BoardSession, the awake flag and one elapsed-time deadline.
+User interaction and nickname edits reset it. Resume rechecks it after sleep. Recreation
+restores a live timestamp or starts fresh. BoardChrome reserves a footer outside every route.
+The footer, Android Back and idle expiry call finish(). Normal pause settlement and the
+app-wide write queue preserve completed results across reopen. Partial runs earn nothing.
+
 ## In-app updates
 
-Only Locker opens Settings. Back returns to Locker. SettingsScreen owns the check and
+Only Locker opens Settings. On phones Back returns to Locker. The phone-only part of SettingsScreen owns the check and
 download coroutines while on screen. Checking requires a tap. Install downloads a
 newer release. Leaving Settings cancels pending work.
 

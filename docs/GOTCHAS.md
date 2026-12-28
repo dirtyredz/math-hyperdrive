@@ -1,5 +1,10 @@
 # Gotchas
 
+- Board launches use the suffixed package for the Boolean extra and the unsuffixed
+  activity class. See [Family HQ](family-hq-handoff.md). Software keyboards can bypass
+  onUserInteraction, so count nickname edits explicitly. Keep game clocks separate from
+  idle time and disable nested Back handlers such as the picture picker's on the board.
+
 - **Math Blaster is off limits** -> this is an original game -> take no name, character, art, music,
   level or look from it.
 - SQLite v4 imports `cadet` preferences even if patrol.db never existed. Ignore the old

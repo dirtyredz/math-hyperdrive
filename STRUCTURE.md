@@ -25,6 +25,7 @@ src/android/      Gradle setup, catalog and wrapper
     src/main/     manifest and resources
       kotlin/com/dirtyredz/astromath/
         MainActivity.kt, MathApp.kt   lifecycle and navigation
+        board/BoardSession.kt, BoardChrome.kt  idle deadline and reserved Family HQ footer
         MathApplication.kt           the one app-wide store
         hub/, players/, results/      ship and sidekick motion, pilot picker/editor, locker and debrief
         hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
@@ -70,6 +71,7 @@ src/android/      Gradle setup, catalog and wrapper
         storage/ShopStore.kt         balance, purchases and equipped sidekick
         audio/                       synthesized effects
     src/test/     JVM tests mirroring main Kotlin packages, including native SQLite under Robolectric
+                  board/ covers session timing and the activity launch flag
 scripts/owner/    owner-run PowerShell steps
 scripts/ci-runner/ Windows runner setup and capacity hook
 .github/workflows/ tag-triggered unsigned Android build
@@ -91,6 +93,7 @@ src/script-run/   Node script wrapper (copied template)
 ## Where to find things
 
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
+- Board integration: [Family HQ handoff](docs/family-hq-handoff.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
 - Planet Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
