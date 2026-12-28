@@ -12,15 +12,15 @@ class CockpitEngineTest {
     }), level, reduced).apply { resume(0) }
 
     // Tests that are not about drawing show every AIM view as soon as it exists.
-    private fun CockpitEngine.shown() = viewPresented(viewToken, Long.MAX_VALUE)
+    private fun CockpitEngine.shown(reduced: Boolean) = viewPresented(viewToken, Long.MAX_VALUE, reduced)
     private fun CockpitEngine.presented(now: Long) {
         tick(now)
-        viewPresented(viewToken, now)
+        viewPresented(viewToken, now, reduced = false)
     }
     private fun CockpitEngine.step(now: Long, reduced: Boolean = false) {
-        shown()
+        shown(reduced)
         tick(now, reduced)
-        shown()
+        shown(reduced)
     }
 
     private fun CockpitEngine.finishRush() {
@@ -53,14 +53,14 @@ class CockpitEngineTest {
     // Presented at 3000, reported at 3600.
     private fun lateReport() = patrol(reduced = true).apply {
         listOf(100L, 2_900L, 3_400L, 3_600L).forEach { tick(it) }
-        viewPresented(viewToken, 3_000)
+        viewPresented(viewToken, 3_000, reduced = true)
     }
 
     @Test fun lateReportChargesFromThePresentedFrame() = with(lateReport()) {
         assertEquals(600L, age)
         assertEquals("24.4 s", status())
         assertEquals(3_600L, elapsed)
-        viewPresented(viewToken, 3_000)
+        viewPresented(viewToken, 3_000, reduced = true)
         assertEquals(600L, age)
         tick(27_999)
         assertEquals(Phase.AIM, phase)
@@ -138,7 +138,7 @@ class CockpitEngineTest {
         tick(52)
         tick(200)
         assertEquals(0L, age)
-        viewPresented(viewToken, 144)
+        viewPresented(viewToken, 144, reduced = false)
         assertEquals(56L, age)
         tick(533)
         down(1, 1)
@@ -155,10 +155,10 @@ class CockpitEngineTest {
         pause()
         resume(5_000)
         tick(5_100)
-        viewPresented(stale, 50)
+        viewPresented(stale, 50, reduced = false)
         assertEquals(0L, age)
         // Finished before the resume: charge from the resume only.
-        viewPresented(viewToken, 50)
+        viewPresented(viewToken, 50, reduced = false)
         assertEquals(100L, age)
         tick(5_389)
         assertEquals(Phase.ARRIVAL, phase)

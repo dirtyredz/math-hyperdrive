@@ -8,11 +8,12 @@ import org.junit.Test
 class FlightGeometryTest {
     @Test fun allThreeCloseFromTheirAimPositionsToDistinctShieldContacts() {
         for (view in listOf(FlightGeometry(412f, 915f), FlightGeometry(1080f, 1920f))) {
-            for (timeout in listOf(false, true)) {
+            for (kind in MissKind.entries) {
+                val timeout = kind == MissKind.TIMEOUT
                 val approach = if (timeout) 1f else .2f
                 val duration = if (timeout) 600L else 1600L
                 val contacts = (0..2).map { i ->
-                    fun at(ms: Long) = view.closing(i, approach, false, Miss(ms, false, timeout).travel)
+                    fun at(ms: Long) = view.closing(i, approach, false, Miss(ms, false, kind).travel)
                     val start = view.project(i, approach, false)
                     assertEquals(start, at(0))
                     val halfway = at(duration / 2)

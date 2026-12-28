@@ -49,12 +49,18 @@ class GameDatabaseTest {
     private fun SQLiteDatabase.countRows(table: String) =
         rawQuery("SELECT count(*) FROM $table", null).use { it.moveToFirst(); it.getInt(0) }
 
+    private fun GameDatabase.storedGrade(pilot: Player) =
+        readableDatabase.rawQuery("SELECT grade FROM pilot WHERE id=?", arrayOf(pilot.id)).use {
+            check(it.moveToFirst())
+            it.getInt(0)
+        }
+
     @Test fun preferencesAloneSeedGuestExactlyOnce() {
         legacyPreferences()
         val edited = GameDatabase(context).use { db ->
             val guest = db.load()!!.pilots.single()
             assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
-            assertEquals(5, guest.historicalGrade)
+            assertEquals(5, db.storedGrade(guest))
             assertEquals("Cadet I", guest.rank.title)
             assertEquals(DeviceSettings(true, true), db.settings())
             db.save(guest.copy(cadet = Cadet()))!!.active
@@ -71,7 +77,7 @@ class GameDatabaseTest {
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active
             assertEquals(Cadet(2, 3, 0, 5), guest.cadet)
-            assertEquals(5, guest.historicalGrade)
+            assertEquals(5, db.storedGrade(guest))
             assertEquals("Cadet I", guest.rank.title)
             assertEquals(4, db.readableDatabase.version)
             val history = listOf(0, 72, 48, 30, 50, 60).mapIndexed { grade, points ->
@@ -142,21 +148,21 @@ class GameDatabaseTest {
         GameDatabase(context).use { db ->
             val loaded = db.load()!!
             assertEquals(4, db.readableDatabase.version)
-            assertEquals(listOf(5, 3), loaded.pilots.map { it.historicalGrade })
+            assertEquals(listOf(5, 3), loaded.pilots.map { db.storedGrade(it) })
             assertTrue(loaded.pilots.all { it.completedQuestions == 0 && it.rank.title == "Cadet I" })
-            assertEquals(Player("Guest", Picture.MOON, Cadet(1, 2, 3, 4), "moon", historicalGrade = 3), loaded.active)
+            assertEquals(Player("Guest", Picture.MOON, Cadet(1, 2, 3, 4), "moon"), loaded.active)
             assertTrue(loaded.records.isEmpty())
             assertEquals(48L, loaded.shop.balance)
             assertEquals(2, loaded.history.size)
             assertTrue(loaded.history.all { it.points == 48 })
             assertEquals(DeviceSettings(true, true), db.settings())
             db.complete(RunCommit(PatrolLaunch(loaded.active), 40))
-            db.save(loaded.active.copy(nickname = "Rio", historicalGrade = 0))
+            db.save(loaded.active.copy(nickname = "Rio"))
         }
         GameDatabase(context).use { db ->
             val restored = db.load()!!
             assertEquals("Rio", restored.active.nickname)
-            assertEquals(3, restored.active.historicalGrade)
+            assertEquals(3, db.storedGrade(restored.active))
             assertEquals(listOf(0, 6), restored.pilots.map { it.completedQuestions })
             assertEquals(88L, restored.shop.balance)
             assertEquals(40, restored.best(restored.active))
@@ -200,7 +206,7 @@ class GameDatabaseTest {
             assertEquals("Maya #1", db.load()!!.displayName(first))
             assertEquals(first.copy(savedPatrols = 1), db.select(first.id)!!.active)
             assertEquals("Maya #2", db.load()!!.displayName(second))
-            db.save(first.copy(nickname = "Rio", picture = Picture.ORBIT, savedPatrols = 99, historicalGrade = 4))
+            db.save(first.copy(nickname = "Rio", picture = Picture.ORBIT, savedPatrols = 99))
         }
         GameDatabase(context).use { db ->
             val session = db.load()!!
@@ -208,7 +214,7 @@ class GameDatabaseTest {
             assertEquals(first.id, session.active.id)
             assertEquals("Rio · Orbit", session.active.identity)
             assertEquals(1, session.active.savedPatrols)
-            assertNull(session.active.historicalGrade)
+            assertEquals(-1, db.storedGrade(session.active))
             assertEquals(second.copy(savedPatrols = 1), db.select(second.id)!!.active)
             assertEquals(DeviceSettings(true, true), db.settings())
             assertEquals(mapOf(first.id to 50, second.id to 30), db.load()!!.records)

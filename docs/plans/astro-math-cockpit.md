@@ -1,3 +1,5 @@
+> [Three-asteroid impact](../DECISIONS.md#2026-12-27---three-asteroid-impact) supersedes the serial approach, single-rock hit and immediate animated timeout below. All three approach together on a wrong shot or expiry.
+
 ## V4 amended before measuring (overrides V4 below)
 
 V4 amended (Skippy, 2026-12-26): missed bolt stays visible >= 0.8 s with Motion ON, passes behind the asteroid (drawn under it), and triggers no hit effect. Why: an offset bolt cannot clear the rock's path, and ending it early breaks the 0.8 s floor (dk-ac61970e).

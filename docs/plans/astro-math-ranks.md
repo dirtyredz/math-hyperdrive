@@ -1,5 +1,7 @@
 # Math Hyperdrive — earned ranks, K–12 and asteroid difficulty (dk-f987fad0)
 
+> [Three-asteroid impact](../DECISIONS.md#2026-12-27---three-asteroid-impact) supersedes the serial approach, single-rock hit and immediate animated timeout below. All three approach together on a wrong shot or expiry.
+
 ## Owner asks (verbatim)
 
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |

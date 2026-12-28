@@ -100,7 +100,7 @@ private fun Art.missedShot(bolt: Bolt) {
 
 internal fun Art.shieldHit(f: CockpitEngine, view: FlightGeometry, reduced: Boolean) {
     val impact = f.impact
-    val miss = Miss(f.age, reduced, timeout = f.run.wrong == null)
+    val miss = Miss(f.age, reduced, f.missKind)
     val travel = if (impact) 1f else miss.travel
     // A miss passes behind the rocks, so the bolt is drawn before any of them.
     if (!impact) miss.bolt(view, f.fired, f.approach)?.let { missedShot(it) }
