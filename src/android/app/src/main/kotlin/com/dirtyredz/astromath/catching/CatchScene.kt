@@ -80,7 +80,7 @@ internal fun Art.catchScene(field: CatchField, game: CatchEngine, level: Int, ar
                 group(x, y, scale) { art.cargo(this, value, active) }
             }
             game.selected == lane && game.impact != null -> group(netX, rim, scale) {
-                art.wrongPod(this, value, game, netX)
+                art.wrongPod(this, value, game, x, netX)
             }
             game.selected == lane || (reveal && value == question.answer) -> {
                 val seat = if (game.selected == lane) netX else x

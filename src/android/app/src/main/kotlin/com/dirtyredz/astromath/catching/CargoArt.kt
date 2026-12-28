@@ -24,6 +24,9 @@ private const val NET_HALF = 139f
 // Where the net and its pod are drawn; the catch itself still uses the unshifted basket.
 internal fun netSeat(x: Float, scale: Float) = x.coerceIn(NET_HALF * scale, 412f - NET_HALF * scale)
 
+// A wrong pod eases from its drop lane [from] into the net; t = 0 matches the last drop frame.
+internal fun landingX(from: Float, seat: Float, t: Float) = seat + (from - seat) * (1 - t) * (1 - t)
+
 internal class CargoArt(private val sprites: StationSprites) {
     private val backing = sprites.load(R.drawable.catch_backing)
     private val housing = sprites.load(R.drawable.catch_housing)
@@ -72,12 +75,13 @@ internal class CargoArt(private val sprites: StationSprites) {
         label(value.toString().replace('-', '−'), 0f, -2f, 77f, ICE, 88f)
     }
 
-    fun wrongPod(art: Art, value: Int, game: CatchEngine, seat: Float) = with(art) {
+    fun wrongPod(art: Art, value: Int, game: CatchEngine, from: Float, seat: Float) = with(art) {
         when (game.impact) {
             CatchImpact.LAND -> {
                 val t = game.landProgress
                 val y = -23f - 38f * (1 - t) * (1 - t) + 6f * sin(PI * t).toFloat()
-                group(0f, y) { cargo(this, value, false) }
+                val x = (landingX(from, seat, t) - seat) / CARGO_SCALE
+                group(x, y) { cargo(this, value, false) }
             }
             CatchImpact.MARK -> {
                 group(0f, -23f) { numberedPod(this, value, 0xffff5264.toInt()) }

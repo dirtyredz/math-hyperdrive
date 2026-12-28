@@ -87,6 +87,15 @@ class CatchEngineTest {
         assertEquals(206f, netSeat(206f, CARGO_SCALE), 0f)
     }
 
+    @Test fun wrongPodLandsFromItsDropLaneIntoTheNetWithoutASideJump() {
+        for (question in 0..2) for (lane in 0..2) for (side in listOf(-1, 1)) {
+            val from = CatchField.laneX(question, lane)
+            val seat = netSeat((from + side * CatchField.HALF_OPENING).coerceIn(60f, 352f), CARGO_SCALE)
+            assertEquals(from, landingX(from, seat, 0f), .001f)
+            assertEquals(seat, landingX(from, seat, 1f), .001f)
+        }
+    }
+
     @Test fun rateRetryKeepsBothLinesAndWorkedSteps() {
         val questions = PatrolMix.forPatrol(0).map { RankedProblem(it, Rate(60, 3), listOf(19, 21, 20)) }
         val game = CatchEngine(RunEngine(questions), true)
