@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Removes the old `astro-math-ci` runner label and ANU's G:\astro-math-validate folder. Run from Valhalla.
+  Removes the old `astro-math-ci` runner label. Run from Valhalla.
 .DESCRIPTION
   Dry run unless -Apply. Touches nothing else: the runner, its service and G:\astro-math-runner stay.
-  Needs `gh` signed in and `ssh anu`.
+  Needs `gh` signed in.
 #>
 [CmdletBinding()]
 param([switch]$DryRun, [switch]$Apply)
@@ -12,7 +12,8 @@ trap { Write-Host $_.Exception.Message; Write-Host 'FAILED'; exit 1 }
 
 $repo = 'dirtyredz/math-hyperdrive'
 $label = 'astro-math-ci'
-$folder = 'G:\astro-math-validate'
+# Never removed: G:\astro-math-validate holds evidence reports that dk-f998ca1c kept on purpose.
+$kept = 'G:\astro-math-validate'
 $dry = $DryRun -or !$Apply
 $log = Join-Path $PSScriptRoot '.tmp\remove-old-names.log'
 New-Item -ItemType Directory -Force (Split-Path -Parent $log) | Out-Null
@@ -30,10 +31,5 @@ else {
     Write-Log "removed label $label from runner $id"
 }
 
-$remote = "if (!(Test-Path '$folder')) { 'folder already gone' } elseif (`$$dry) { 'would delete $folder' } " +
-    "else { Remove-Item -LiteralPath '$folder' -Recurse -Force -ErrorAction Stop; 'deleted $folder' }"
-$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("`$ProgressPreference='SilentlyContinue'; $remote"))
-$result = ssh -o BatchMode=yes anu "powershell -NoProfile -EncodedCommand $encoded"
-if ($LASTEXITCODE) { throw 'ANU step failed' }
-Write-Log ($result -join "`n")
+Write-Log "kept $kept (evidence, dk-f998ca1c)"
 Write-Log 'OK'

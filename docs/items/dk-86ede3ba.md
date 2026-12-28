@@ -19,4 +19,4 @@ Left after the rename (dk-81950d0c). On ANU: the runner anu-astro-math (service 
 
 Checked on ANU 2026-12-28: the runner service is running as above with both labels; G:\astro-math-ci is already gone; G:\astro-math-validate remains (evidence reports kept by dk-f998ca1c). Releases through v0.1.23 ran on math-hyperdrive-ci.
 
-What's left: Run scripts/ci-runner/remove-old-names.ps1 -Apply (removes the astro-math-ci label and G:\astro-math-validate; -DryRun passed). Moving G:\astro-math-runner and renaming the runner and service still needs an elevated re-registration and a green tag run.
+What's left: Run scripts/ci-runner/remove-old-names.ps1 -Apply (removes only the astro-math-ci label; -DryRun passed). G:\astro-math-validate is kept (dk-f998ca1c evidence). Moving G:\astro-math-runner and renaming the runner and service still needs an elevated re-registration and a green tag run.
