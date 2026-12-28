@@ -4,7 +4,9 @@
 
 - **v0.1.19** (tag on `adaba3d`): proportional Planet Catch and Moon Hop buttons, Comet Rush lanes
   report `selected`. Release run `52315436323` green; the draft holds the unsigned APK. Skippy has
-  the tag and run ID for signing (profile `astro-math`). **Not yet signed or published** when written.
+  the tag and run ID for signing (profile `astro-math`). **Signed and published** 8:41 AM CT (reported by Skippy).
+- The owner is not putting the app on the wall board yet (still reviewing on their phone), so every
+  wall-board check waits (reported by Skippy).
 - Validator compare PASS (`.tmp/validate-0119/report-main.md`, `report-drag.md`), sign-off round 2
   PASS (`.tmp/review-v019-signoff2.out.md`).
 
