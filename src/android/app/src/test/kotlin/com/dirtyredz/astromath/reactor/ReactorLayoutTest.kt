@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReactorLayoutTest {
+    @Test fun boardCoreMatchesTheMockupAndFitsBetweenHeaderAndDeck() {
+        val view = ReactorLayout(1080f, 1920f)
+        assertEquals(136f * (249 - 78) / 208, 158 * view.coreScale, 2f)
+        assertTrue(228 * view.coreScale <= view.deck - view.pause.y - view.pause.h)
+    }
+
     @Test fun portraitTargetsFitAndStaySeparateAcrossBothDepths() {
         for ((width, height) in listOf(320f to 569f, 360f to 800f, 412f to 915f, 1080f to 1920f)) {
             val view = ReactorLayout(width, height)

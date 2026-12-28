@@ -31,7 +31,8 @@
   RushEngine waits for Fly, loops skipped waves and keeps each missed trio through retries.
   Motion OFF settles a locked choice on resume. Pause and background advance to the event
   timestamp and settle the eighth match before changing screens. RushScreen shares
-  RushLayout with RushArt and uses StationPause. Replay generates a fresh course.
+  RushLayout with RushArt and uses StationPause. RushController exposes the selected lane
+  as Compose state so accessibility follows steering even with Motion OFF. Replay generates a fresh course.
 - BonusStore keeps the latest flight ID and cumulative stars in one row per pilot.
   The transaction adds eight to the stored total; the caller passes no total. Banking
   the latest flight again adds nothing. Earlier flight IDs are not kept, so storage does
@@ -41,7 +42,8 @@
 - The engine room opens ReactorController (0.1.16).
   EquationPuzzle retains the ranked choices and rejects extra parts that allow a second
   solution or invalid arithmetic. Advanced expressions keep the prompt fixed.
-  ReactorLayout supplies drawing and touch bounds. ReactorEngine keeps draft history
+  ReactorLayout shares chip bounds between drawing and input. Short screens with room above the
+  minimum touch size use tighter chip rows during play and reserve more space for teaching. ReactorEngine keeps draft history
   across pause and retry. Only Submit calls RunEngine.answer. A false row passes null
   and supplies its own correction heading. On reveal, the solution replaces the draft
   on the board while the card still shows the submitted row.

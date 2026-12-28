@@ -31,6 +31,16 @@ private fun BoxWithConstraintsScope.Action(
     }
 }
 
+internal fun SemanticsPropertyReceiver.laneChoice(controller: RushController, index: Int, number: Int, token: Long) {
+    contentDescription = "Choose ${number.ringLabel()}"
+    selected = index == controller.selectedLane
+    role = Role.Button
+    onClick {
+        controller.steer(index, token)
+        true
+    }
+}
+
 @Composable
 private fun BoxWithConstraintsScope.Rail(controller: RushController, layout: RushLayout) {
     val token = controller.gesture
@@ -51,13 +61,7 @@ private fun BoxWithConstraintsScope.Rail(controller: RushController, layout: Rus
     })
     game.ring.choices.forEachIndexed { i, n ->
         Box(place(layout.center(i) - 58, layout.rail, 116f, layout.touch).semantics {
-            contentDescription = "Choose ${n.ringLabel()}"
-            selected = i == game.lane
-            role = Role.Button
-            onClick {
-                controller.steer(i, token)
-                true
-            }
+            laneChoice(controller, i, n, token)
         })
     }
 }
