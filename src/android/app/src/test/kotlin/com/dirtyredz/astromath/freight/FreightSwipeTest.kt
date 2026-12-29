@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import com.dirtyredz.astromath.ComposeHost
 import com.dirtyredz.astromath.Routes
+import com.dirtyredz.astromath.players.Picture
+import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.session.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +39,28 @@ class FreightSwipeTest {
         for (cell in listOf(head, Cell(1, 5), Cell(2, 4), Cell(2, 7))) assertNull("$cell", tap(cell, head))
         assertNull(tap(Cell(-1, 3), Cell(0, 3)))
         assertNull(tap(Cell(5, 3), Cell(4, 3)))
+    }
+
+    @Test fun queuedTapsAreJudgedFromWhereTheEngineThenStands() {
+        val game = FreightController(Player("Test", Picture.SHIP), true, { 0L }, { false }, {}, {}, {})
+        val g = game.engine
+        val start = g.board.start
+        val next = start.adjacent(Direction.UP)
+        val input = FreightInput(game, g.token)
+        fun arrive() = repeat(60) { input.advance(50f) }
+
+        input.steerTo(next)
+        input.steerTo(start.adjacent(Direction.LEFT))
+        input.steer(Direction.DOWN)
+        assertEquals(listOf(Direction.UP), input.lead)
+        arrive()
+        assertEquals("unreachable tap skipped, swipe kept", start, g.train.head)
+
+        input.steerTo(next)
+        input.steerTo(start)
+        arrive()
+        assertEquals("tap, then tap back", start, g.train.head)
+        assertFalse(g.steering)
     }
 
     private inner class Stage {
