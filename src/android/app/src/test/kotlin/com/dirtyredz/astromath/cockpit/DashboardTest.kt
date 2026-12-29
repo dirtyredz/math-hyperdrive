@@ -2,12 +2,8 @@ package com.dirtyredz.astromath.cockpit
 
 import com.dirtyredz.astromath.drawing.*
 import android.graphics.Bitmap
-import com.dirtyredz.astromath.catching.CargoArt
-import com.dirtyredz.astromath.catching.CARGO_SCALE
-import org.robolectric.RuntimeEnvironment
 import com.dirtyredz.astromath.moon.ledge
 import com.dirtyredz.astromath.moon.moonPrompt
-import com.dirtyredz.astromath.catching.cargoPrompt
 import android.graphics.Canvas
 import android.graphics.Rect
 import com.dirtyredz.astromath.game.RunEngine
@@ -61,25 +57,6 @@ class DashboardTest {
             draw { group(206f, 100f) { ledge(lane, -99) } }
             val number = bounds(ICE, 158, 254, 122, 165)
             assertTrue(number.width() > 50)
-        }
-    }
-
-    @Test fun cargoWellSeparatesBothLinesAndPodWindowContainsSignedLabels() {
-        val q = RankedProblem(PatrolMix.forPatrol(263)[4], Quadratic(4, -9, -5), listOf(90, 72, -8))
-        for (display in listOf(q.display(false), q.display(true), "999 km in 99 h\n999 km in 1 h")) {
-            draw { cargoPrompt(display, false) }
-            val upper = bounds(ICE, bottom = 151)
-            val lower = bounds(ICE, top = 151)
-            val well = Rect(92, 113, 320, 192)
-            assertTrue(well.contains(upper) && well.contains(lower))
-            assertTrue(upper.bottom < lower.top)
-        }
-        val cargo = CargoArt(StationSprites(RuntimeEnvironment.getApplication().resources))
-        for (value in listOf(-99, 128, 7)) {
-            draw { group(206f, 100f, CARGO_SCALE) { cargo.cargo(this, value, false) } }
-            val number = bounds(ICE)
-            assertTrue(Rect(177, 77, 235, 125).contains(number))
-            assertTrue(number.width() > (if (value == 7) 14 else 40))
         }
     }
 

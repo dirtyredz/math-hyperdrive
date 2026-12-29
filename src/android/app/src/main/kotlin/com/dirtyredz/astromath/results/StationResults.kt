@@ -23,17 +23,16 @@ internal fun StationResults(vm: GameViewModel) {
     val message = when (station) {
         Station.MOON -> "6 cells collected!"
         Station.REPAIR -> "Reactor online!"
-        else -> "Cargo secured!"
+        Station.FREIGHT -> "6 deliveries complete!"
+        else -> error("Unexpected station: $station")
     }
     val player = result.before
     val earned = result.after
     val pilot = "${vm.session.displayName(player)}  ·  ${player.gradeLabel}"
     val score = scoreText(result.receipt.score)
     val first = result.receipt.score / RunEngine.HIT_POINTS
-    val help = if (station != Station.CATCH) "corrected" else "assisted"
-    val hits = if (station != Station.CATCH) {
-        if (first == 1) "1 first try" else "$first first tries"
-    } else if (first == 1) "1 first catch" else "$first first catches"
+    val help = if (station == Station.FREIGHT) "assisted" else "corrected"
+    val hits = if (first == 1) "1 first try" else "$first first tries"
     val detail = "$hits  ·  ${RankCatalog.QUESTIONS_PER_PATROL - first} $help"
     val best = "$title best   ${result.best}"
     val shop = result.session.shop
@@ -65,7 +64,7 @@ internal fun StationResults(vm: GameViewModel) {
             }
             group(0f, top) {
                 panel(0f, 402f, MINT)
-                label(message, 206f, 40f, 30f, GOLD)
+                label(message, 206f, 40f, 30f, GOLD, 332f)
                 label(pilot, 206f, 79f, 18f, SOFT, 332f)
                 label(score, 206f, 136f, 46f)
                 label(detail, 206f, 181f, 17f, max = 332f)

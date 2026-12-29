@@ -26,9 +26,11 @@ internal abstract class StationController<E : StationEngine>(
     private val reduced: () -> Boolean,
     private val play: (Cue) -> Unit,
     private val complete: (RunCommit) -> Unit,
+    run: RunEngine = RunEngine(ProblemGenerator().rankedPatrol(player.savedPatrols)),
 ) : ActiveGame {
     private val launch = PatrolLaunch(player, station = station)
-    val engine = create(RunEngine(ProblemGenerator().rankedPatrol(player.savedPatrols)), reduced())
+    val engine = create(run, reduced())
+    protected val receipt by lazy { RunCommit(launch, engine.run.score) }
     private var last: Long? = null
     private var saved = false
     var frame by mutableLongStateOf(0L)
@@ -52,6 +54,12 @@ internal abstract class StationController<E : StationEngine>(
         last = null
     }
 
+    protected fun freezePresentation() {
+        last = null
+        engine.settle()
+        frame++
+    }
+
     fun advanceFrame() = update {}
 
     protected fun update(leaving: Boolean = false, input: E.() -> Unit) {
@@ -68,7 +76,7 @@ internal abstract class StationController<E : StationEngine>(
         frame++
         if (engine.done) {
             last = null
-            complete(RunCommit(launch, engine.run.score))
+            complete(receipt)
         } else if (before != engine.outcome && engine.outcome != null) {
             play(if (engine.outcome == Attempt.FIRST || engine.outcome == Attempt.CORRECTED) Cue.BOLT else Cue.KNOCK)
         }

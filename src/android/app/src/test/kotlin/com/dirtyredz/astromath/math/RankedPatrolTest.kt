@@ -6,6 +6,40 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RankedPatrolTest {
+    @Test fun freightKeepsSlotsFactsAndFallbackCapacityIncludingZero() {
+        val constant = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+        }
+        for (source in listOf(constant, Random(7), Random(31), Random(120))) {
+            val generator = ProblemGenerator(source)
+            for (saved in 0..324) {
+                val patrol = generator.rankedPatrol(saved, nonnegative = true)
+                assertEquals(PatrolMix.forPatrol(saved), patrol.map { it.slot })
+                assertEquals(6, patrol.distinctBy { it.prompt }.size)
+                for (p in patrol) {
+                    assertTrue(p.answer >= 0)
+                    checkExpression(p.slot.band, p.expression)
+                }
+                when (saved) {
+                    74 -> {
+                        val sum = patrol[3].expression as Arithmetic
+                        assertEquals(sum.a, sum.b)
+                        assertEquals(Arithmetic(sum.a, Op.MUL, 2), patrol.last().expression)
+                    }
+                    80 -> {
+                        val product = patrol[1].expression as Arithmetic
+                        assertEquals(Arithmetic(product.answer, Op.DIV, product.b), patrol.last().expression)
+                    }
+                    238 -> {
+                        val affine = patrol.filter { it.slot.band == 40 }
+                        assertEquals(4, affine.size)
+                        assertTrue(affine.any { it.answer == 0 })
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun firstMultiplicationAndDivisionBuildOnEarlierFacts() {
         val generator = ProblemGenerator(Random(9))
         repeat(100) {

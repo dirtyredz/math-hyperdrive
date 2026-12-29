@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight Snake · Motion study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090f17;color:#eff7ff;font:17px/1.5 system-ui}
+main{max-width:1140px;margin:auto;padding:4vw 5vw 8vw}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(42px,6vw,82px);letter-spacing:-.055em;line-height:1.1;margin:.18em 0 .4em}
+h2{margin:2em 0 .8em;letter-spacing:-.035em;font-size:32px;border-top:1px solid #334458;padding-top:1em}
+small{font:bold 14px monospace;color:#ffb15a;letter-spacing:.14em}
+p,figcaption{color:#b8cada;max-width:60ch;margin:.5em 0 1em}
+header,.boards,.rules{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+header{grid-template-columns:1.6fr 1fr}
+img{display:block;width:100%;border-radius:14px;outline:1px solid #42586b}
+#preview{max-width:min(36vh,100%);margin:auto}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:start}
+.boards,.rules{align-items:start}
+strong{color:white;display:block;margin:.8em 0 .25em}
+@media(max-width:700px){header,section,.boards,.rules{grid-template-columns:1fr;gap:16px}main{max-width:440px}}
+</style>
+<body>
+<main>
+<header>
+<div>
+<small>MATH HYPERDRIVE / STATION STUDY</small>
+<h1>Freight Snake</h1>
+<p>Think of tracing a landing path in Flight Control and threading a line through a tight gap in Flow Free. Aim for the satisfaction of swinging a long train around a shelf and watching its last car just clear the corner.</p>
+<p>Drive over crates to make the answer. Bring them home to the striped dock. Each delivery adds a car behind the engine.</p>
+<p>Watch the dock reject the first miss, then see the driver try again.</p>
+</div>
+<img src="./preview.webp" id="preview" alt="Animated freight run">
+</header>
+<h2>Driving with one hand</h2>
+<div class="rules">
+<div><strong>Draw and stop</strong>Drag from the engine along the aisles. It follows each turn, one square at a time. Lift to brake. Start again from the engine or swipe on the low steering pad with either thumb. Lift and swipe again for a longer run.</div>
+<div><strong>Back up</strong>Trace the last step backwards to rewind, even through the car behind you. Back off a pickup to put it back. A shelf or any other part of your train blocks the turn. The bumper lights up and you keep your load.</div>
+<div><strong>Unload</strong>Stop in the dock and tap Deliver below the map. A wrong load tumbles off. The engine backs out before a retry on the first miss or a lesson on the second, even on the last question.</div>
+<div><strong>Motion OFF</strong>Tap adjacent squares or the pad arrows to step. The dock shows the rejected load in a still frame. Tap Next to see the train back outside, then retry or see the lesson. No rolling, flashing or timed input.</div>
+</div>
+<h2>One run on the phone</h2>
+<section id="run">
+<figure>
+  <img src="./phone-open.png" alt="Start at the engine">
+  <figcaption><strong>Start at the engine</strong>Find a way to make 6 + 7. Head left for 10 or go right for two 5s.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-draw.png" alt="Turn past the shelf">
+  <figcaption><strong>Turn past the shelf</strong>The 10 is aboard. The bright ring shows the finger leading the engine toward 3.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-long.png" alt="Leave room for the tail">
+  <figcaption><strong>Leave room for the tail</strong>Five deliveries later, the cars fill the aisle below. Go up for 3 instead.</figcaption>
+</figure>
+</section>
+<h2>What happens with too much cargo</h2>
+<section id="spill">
+<figure>
+  <img src="./phone-dock.png" alt="Check the load">
+  <figcaption><strong>Check the load</strong>First miss. The dock checks all 15 units together.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-tip.png" alt="Too much">
+  <figcaption><strong>Too much</strong>First miss. The whole load tumbles off the belt.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-back.png" alt="Back out">
+  <figcaption><strong>Back out</strong>First miss. The engine rolls back down the arrival path for another try.</figcaption>
+</figure>
+</section>
+<h2>After the train backs out</h2>
+<section id="result">
+<figure>
+  <img src="./phone-teach.png" alt="Make ten first">
+  <figcaption><strong>Make ten first</strong>Second miss. Split 7 into 4 and 3. Use 4 to fill the first row and count the remaining 3.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-ready.png" alt="Take the short way">
+  <figcaption><strong>Take the short way</strong>This time the driver goes straight up after 3. Lift in the dock to enable Deliver.</figcaption>
+</figure>
+<figure>
+  <img src="./phone-win.png" alt="Couple a new car">
+  <figcaption><strong>Couple a new car</strong>The dock locks in 13 and adds a carriage. A clean first trip earns ten points, as shown here.</figcaption>
+</figure>
+</section>
+<h2>On the wall board</h2>
+<section class="boards" id="board">
+<figure>
+  <img src="./board-long.png" alt="Steer from below">
+  <figcaption><strong>Steer from below</strong>Short swipes steer through the upper aisles. The Family HQ exit stays separate.</figcaption>
+</figure>
+<figure>
+  <img src="./board-tip.png" alt="See the spill from across the room">
+  <figcaption><strong>See the spill from across the room</strong>First miss. The whole load tumbles while the train stays at the gate.</figcaption>
+</figure>
+</section>
+<p>Six questions, ten points for a first try, and the same saved best scores under <code>planet-catch</code>. A retry can earn a carriage but no extra points. Later levels could add negative crates and gates that multiply the load.</p>
+</main>
+</body>
+</html>

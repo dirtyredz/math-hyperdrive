@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import com.dirtyredz.astromath.freight.FreightController
 import com.dirtyredz.astromath.drawing.ICE
 import com.dirtyredz.astromath.drawing.MINT
 import com.dirtyredz.astromath.drawing.SOFT
@@ -50,13 +51,23 @@ class ShipHubTest {
         render(900, 1600, 69.7f)
     }
 
-    private val view by lazy {
-        val vm = GameViewModel(GameViewModelTest.Guest(), { 0L }, Dispatchers.Unconfined,
+    private val vm by lazy {
+        GameViewModel(GameViewModelTest.Guest(), { 0L }, Dispatchers.Unconfined,
             CoroutineScope(Dispatchers.Unconfined))
+    }
+    private val view by lazy {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent { ShipHub(vm) }
         shadowOf(activity.mainLooper).idle()
         (activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
+    }
+
+    @Test fun cargoHatchStartsFreight() {
+        render(824, 1830, 102f)
+        val hatch = (view as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
+            .single { it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf("Cargo hatch, Freight Snake") }
+        assertTrue(hatch.config[SemanticsActions.OnClick].action!!.invoke())
+        assertTrue(vm.game is FreightController)
     }
 
     private fun render(width: Int, height: Int, expectedHeight: Float): List<Rect> {
@@ -68,7 +79,7 @@ class ShipHubTest {
         val nodes = (view as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
         val scale = width / 412f
         val compact = expectedHeight < 92f
-        return listOf("Cargo hatch, Cargo Catch", "Lunar airlock, Moon Hop").mapIndexed { index, name ->
+        return listOf("Cargo hatch, Freight Snake", "Lunar airlock, Moon Hop").mapIndexed { index, name ->
             val node = nodes.single { it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf(name) }
             assertNotNull(node.config.getOrNull(SemanticsActions.OnClick))
             val bounds = node.boundsInRoot

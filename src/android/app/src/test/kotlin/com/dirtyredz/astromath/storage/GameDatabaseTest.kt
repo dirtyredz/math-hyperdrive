@@ -381,7 +381,7 @@ class GameDatabaseTest {
 
             save(Station.PATROL, 10)
             save(Station.MOON, 60)
-            save(Station.CATCH, 20)
+            save(Station.FREIGHT, 20)
             repeat(2) { save(Station.REPAIR, 30) }
             val sixth = save(Station.REPAIR, 50)
             assertEquals(36, sixth.after.completedQuestions)
@@ -391,7 +391,7 @@ class GameDatabaseTest {
             assertEquals(sixth, db.complete(sixth.receipt))
             assertEquals(6, db.readableDatabase.countRows("receipt"))
             assertEquals(200L, db.load()!!.shop.balance)
-            repeat(17) { save(Station.CATCH, 0) }
+            repeat(17) { save(Station.FREIGHT, 0) }
             val promotion = save(Station.REPAIR, 0)
             assertTrue(promotion.gradeChanged)
             assertEquals(50, promotion.best)
@@ -409,7 +409,7 @@ class GameDatabaseTest {
                 db.complete(RunCommit(PatrolLaunch(db.load()!!.active, station = station), score))!!
 
             save(Station.PATROL, 20)
-            save(Station.CATCH, 60)
+            save(Station.FREIGHT, 60)
             repeat(3) { save(Station.MOON, 10) }
             val sixth = save(Station.MOON, 50)
             assertTrue(sixth.promoted)
@@ -419,7 +419,7 @@ class GameDatabaseTest {
             assertEquals(160L, sixth.session.shop.balance)
             assertEquals(sixth, db.complete(sixth.receipt))
             assertEquals(6, db.readableDatabase.countRows("receipt"))
-            repeat(17) { save(Station.CATCH, 0) }
+            repeat(17) { save(Station.FREIGHT, 0) }
             val promotion = save(Station.MOON, 30)
             assertTrue(promotion.gradeChanged)
             assertEquals(50, promotion.best)
@@ -431,6 +431,29 @@ class GameDatabaseTest {
         }
     }
 
+    @Test fun freightKeepsHistoricalBestAndCreditsAnInterruptedDeliveryOnlyOnce() {
+        GameDatabase(context).use { db ->
+            val guest = db.load()!!.active
+            val key = arrayOf<Any>(guest.id, guest.rank.grade)
+            db.writableDatabase.execSQL("INSERT INTO best VALUES (?,?,'planet-catch','six',2,60)", key)
+            db.writableDatabase.execSQL("INSERT INTO receipt VALUES ('old',?,?,'planet-catch','six',2,60,1,60)", key)
+        }
+        GameDatabase(context).use { db ->
+            val previous = db.load()!!
+            assertEquals(1, previous.active.savedPatrols)
+            assertEquals(60L, previous.shop.balance)
+            val receipt = RunCommit(PatrolLaunch(previous.active, station = Station.FREIGHT), 50)
+            val saved = db.complete(receipt)!!
+            assertEquals(60, saved.best)
+            assertFalse(saved.improved)
+            assertEquals(saved, db.complete(receipt))
+            val current = db.load()!!
+            assertEquals(2, current.active.savedPatrols)
+            assertEquals(110L, current.shop.balance)
+            assertNull(current.best(current.active))
+        }
+    }
+
     @Test fun mixedRoundsShareCreditButKeepLaunchGradeBestsPerStationAndPilot() {
         GameDatabase(context).use { db ->
             val guest = db.load()!!.active
@@ -438,8 +461,8 @@ class GameDatabaseTest {
                 db.complete(RunCommit(PatrolLaunch(db.load()!!.active, station = station), score))!!
 
             save(Station.PATROL, 20)
-            repeat(4) { save(Station.CATCH, 10) }
-            val sixth = save(Station.CATCH, 50)
+            repeat(4) { save(Station.FREIGHT, 10) }
+            val sixth = save(Station.FREIGHT, 50)
             assertEquals(30, sixth.before.completedQuestions)
             assertEquals(36, sixth.after.completedQuestions)
             assertEquals("Cadet II", sixth.after.rank.title)
@@ -451,15 +474,15 @@ class GameDatabaseTest {
             assertEquals(6, db.readableDatabase.countRows("receipt"))
 
             repeat(17) { save(Station.PATROL, 0) }
-            val promotion = save(Station.CATCH, 30)
+            val promotion = save(Station.FREIGHT, 30)
             assertTrue(promotion.gradeChanged)
             assertEquals(50, promotion.best)
             assertNull(promotion.session.best(guest))
-            assertEquals(10, save(Station.CATCH, 10).best)
+            assertEquals(10, save(Station.FREIGHT, 10).best)
             val other = db.save(Player("Rio", Picture.MOON))!!
             assertEquals(0L, other.shop.balance)
             assertEquals(0, other.active.savedPatrols)
-            assertEquals(20, save(Station.CATCH, 20).best)
+            assertEquals(20, save(Station.FREIGHT, 20).best)
             assertEquals(150L, db.select(guest.id)!!.shop.balance)
         }
         GameDatabase(context).use { db ->
