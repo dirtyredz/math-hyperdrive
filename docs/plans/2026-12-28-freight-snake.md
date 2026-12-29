@@ -227,7 +227,7 @@ No build or test was executed during this read-only planning pass.
 - Method: Independent `validator` agent following `agents/validator.md`, on Folkvangr with a fresh job AVD and `-gpu host`. Compare pre-change SHA `9cebde4d6d9c65138414a1f5ff0dff9f5ccd3778` with the candidate. Use installed APKs and ordinary UI-generated questions and saves. No database edits, injected questions, producer screenshots or engine probes as acceptance evidence.
 - Runs: One deterministic pass per device and interruption case per SHA. Three recordings per SHA for measured animation durations.
 - Target: Zero premature transitions, all required visible states in order, complete interruption recovery, exactly one saved receipt and progression increment, unchanged historical best and correct shop credit. Compare animation durations to the approved 900/1,000/1,200 ms rejection phases within recording and display-frame tolerance, excluding paused time.
-- Baseline: pending
+- Baseline: 9cebde4d6d9c65138414a1f5ff0dff9f5ccd3778, median 60 points, min-max 60-60, report .tmp/snake/validate/report.md (validator PASS on 82efa54)
 
 The orchestrator records baseline evidence before developer dispatch. Record the existing Catch interruption symptom and historical save behaviour. Mark Freight-only cases absent on the baseline.
 
