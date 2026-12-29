@@ -113,7 +113,7 @@ src/script-run/   Node script wrapper (copied template)
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
 - Board integration: [Family HQ handoff](docs/family-hq-handoff.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
-- Freight Snake: [approved study](docs/mockups/freight-snake/), [0.1.25 replacement plan](docs/plans/2026-12-28-freight-snake.md#chosen-scope), [0.1.26 dock door delivery](docs/plans/2026-12-28-freight-door.md)
+- Freight Snake: [approved study](docs/mockups/freight-snake/), [0.1.25 replacement plan](docs/plans/2026-12-28-freight-snake.md#chosen-scope), [0.1.26 dock door delivery](docs/plans/2026-12-28-freight-door.md), 0.1.27 swipe-anywhere steering (dk-a4f80b90)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), [meltdown redesign](docs/plans/2026-12-28-reactor-meltdown.md) in 0.1.22, installed check pending
 - Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
