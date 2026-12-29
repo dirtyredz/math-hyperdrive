@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-28 - Freight Snake
+
+The owner approved the [warehouse study](mockups/freight-snake/) at 6c5e8dc.
+The [replacement plan](plans/2026-12-28-freight-snake.md#chosen-scope) keeps
+`planet-catch` for historical scores and credit. The dock finishes rejecting the
+whole load before teaching. An interrupted sixth can save quietly so Results
+waits for the player to complete the delivery.
+
 ## 2026-12-28 - Wrong cargo pod
 
 The owner chose [option A](mockups/wrong-catch/index.html) so the player can see which

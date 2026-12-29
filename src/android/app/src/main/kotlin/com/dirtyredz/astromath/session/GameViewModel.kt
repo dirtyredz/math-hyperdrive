@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.dirtyredz.astromath.audio.GameAudio
 import com.dirtyredz.astromath.cockpit.PatrolController
 import com.dirtyredz.astromath.catching.CatchController
+import com.dirtyredz.astromath.freight.FreightController
 import com.dirtyredz.astromath.moon.MoonController
 import com.dirtyredz.astromath.reactor.ReactorController
 import com.dirtyredz.astromath.players.*
@@ -120,6 +121,10 @@ class GameViewModel(
             else -> emptySet()
         }
         if (destination !in allowed) return
+        if (screen == Screen.PAUSE && (game as? FreightController)?.engine?.finalResolved == true) {
+            load(null, Screen.HUB, store::load)
+            return
+        }
         if (destination == Screen.SHOP) shopFlow.enter(session.shop)
         screen = destination
     }
@@ -159,7 +164,8 @@ class GameViewModel(
     fun start() {
         when (screen) {
             Screen.HUB -> begin(Station.PATROL)
-            Screen.RESULTS -> begin(if (game is RushController) Station.RUSH else result.receipt.launch.station)
+            Screen.RESULTS -> if (game is RushController) begin(Station.RUSH)
+                else begin(result.receipt.launch.station, freight = game is FreightController)
             else -> Unit
         }
     }
@@ -180,14 +186,27 @@ class GameViewModel(
         if (screen == Screen.HUB) begin(Station.RUSH)
     }
 
-    private fun begin(station: Station) {
+    internal fun startFreight() {
+        if (screen == Screen.HUB) begin(Station.CATCH, freight = true)
+    }
+
+    private fun protect(receipt: RunCommit) {
+        viewModelScope.launch {
+            val saved = finished { store.complete(receipt) }
+            if (saved != null) current = saved.session
+        }
+    }
+
+    private fun begin(station: Station, freight: Boolean = false) {
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
             save()
         }
         game = when (station) {
             Station.PATROL -> PatrolController(player, foreground, now, { settings.reduced }, audio::play, complete)
-            Station.CATCH -> CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
+            Station.CATCH -> if (freight) {
+                FreightController(player, foreground, now, { settings.reduced }, audio::play, complete, ::protect)
+            } else CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.REPAIR -> ReactorController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.RUSH -> RushController(player, foreground, now, { settings.reduced }, audio::play, ::save)

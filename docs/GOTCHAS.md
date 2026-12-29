@@ -30,6 +30,10 @@
 - **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
   transaction, and a new screen can load before the write lands -> never close the app's store,
   and send every load and write through GameViewModel's `stored` so they run in request order.
+- Freight accepts zero answers to keep four band-40 slots possible. Reversing into
+  the first car undoes the actual pickup. A second miss resolves the ranked score
+  but leaves the delivery unfinished. Keep the lesson and practice through pause.
+  Acknowledge each new presentation token after drawing, including on resume.
 - Reactor ticks before input, so expiry wins a tie with Submit.
   Explosion is never done. Only six repairs can settle a ranked receipt.
 - A second miss resolves the question before Continue. Catch, Moon and Reactor must settle

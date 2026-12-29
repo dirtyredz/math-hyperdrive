@@ -21,7 +21,7 @@ docs/mockups/gallery/flight/  approach, flight and motion studies with their pla
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
 docs/mockups/catch-restyle/  approved recovery and tunnel study, scene.mjs and sprites.mjs Android exporter
 docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
-docs/mockups/freight-snake/  proposed cargo train, script-free review page, scene.js and PNG and WebP exporter
+docs/mockups/freight-snake/  approved cargo train, script-free review page, scene.js and PNG and WebP exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
@@ -49,6 +49,8 @@ src/android/      Gradle setup, catalog and wrapper
         catching/CatchEngine.kt      single drop, empty-net and wrong-pod timing, rim geometry, lane selection and resolutions
         catching/CatchController.kt  basket and lane input
         catching/CatchScreen.kt, CatchScene.kt, CargoArt.kt  touch, pause, pods and recovery net
+        freight/FreightBoard.kt, TrainRoute.kt  constructive warehouse and reversible pickups
+        freight/FreightEngine.kt, FreightController.kt  delivery, practice and interrupted score protection (pre-UI)
         moon/MoonEngine.kt, MoonRoute.kt  landings, assistance, aim and arc geometry
         moon/MoonController.kt, MoonScreen.kt  gestures, tap confirmation and resumed frames
         moon/MoonScene.kt, MoonArt.kt  lunar surface, pilot, rocks and feedback

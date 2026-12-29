@@ -31,6 +31,12 @@
   MoonEngine submits once at touchdown, bounces on misses and guides a revealed
   answer without another attempt. Motion OFF cuts committed jumps to landing.
   MoonScreen shares the correction card, pause panel and station results with Catch.
+- Freight Snake is staged for the cargo hatch. Only session tests launch it so far.
+  Its ranked generator filters for nonnegative answers within each slot. Both warehouse
+  aisles share a final pickup. The longer aisle splits the other pickup across two crates.
+  FreightController freezes the presentation on pause. A resolved sixth queues a quiet
+  write through GameViewModel. The normal save resends that receipt after the last
+  locked load. Leaving Pause for the hub reloads the session behind the queued write.
 - The hyperdrive opens RushController. RingCourse freezes eight trios at the launch level.
   RushEngine allows 4,400 ms to confirm Fly. Expiry clears steering and shows the
   working without a chosen number. Try again restarts the same trio from the far pose.
