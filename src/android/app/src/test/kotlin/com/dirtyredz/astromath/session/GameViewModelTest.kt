@@ -1,8 +1,6 @@
 package com.dirtyredz.astromath.session
 
-import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.cockpit.Phase
-import com.dirtyredz.astromath.catching.*
 import com.dirtyredz.astromath.moon.*
 import com.dirtyredz.astromath.players.*
 import com.dirtyredz.astromath.storage.PlayerStore
@@ -88,41 +86,6 @@ class GameViewModelTest {
 
     private fun GameViewModel.shown(agoMs: Long = 0) = flight.viewPresented(flight.viewToken, agoMs)
 
-    @Test fun catchExitDiscardsAndFinalPauseSavesOnceThenReplaysAtEarnedRank() {
-        store.profile = store.profile.copy(savedPatrols = 5)
-        store.device = store.device.copy(reduced = true)
-        val vm = session()
-        vm.visibility(true)
-        vm.startCatch()
-        vm.pause()
-        vm.hub()
-        assertTrue(store.attempts.isEmpty())
-        vm.startCatch()
-        val game = vm.game as CatchController
-        store.unavailable = true
-        repeat(6) {
-            val question = game.engine.run.current
-            game.select(question.choices.indexOf(question.answer))
-            game.submit()
-            time += CatchEngine.HOLD
-            if (it == 5) vm.pause() else game.advanceFrame()
-        }
-        assertEquals(Screen.FAILED, vm.screen)
-        assertEquals(Station.CATCH, store.attempts.single().launch.station)
-        store.unavailable = false
-        vm.retry()
-        assertSame(store.attempts.first(), store.attempts.last())
-        assertEquals(Screen.RESULTS, vm.screen)
-        vm.start()
-        val replay = vm.game as CatchController
-        assertNotSame(game, replay)
-        assertEquals(2, replay.player.rank.level)
-        vm.pause()
-        vm.hub()
-        vm.start()
-        assertEquals(24_900L, vm.flight.deadline)
-    }
-
     @Test fun moonExitAndReplayKeepExactlyOneResolvedSixthEvenDuringBounce() {
         for (misses in 0..2) for (background in listOf(false, true)) {
             store.attempts.clear()
@@ -172,47 +135,6 @@ class GameViewModelTest {
             assertEquals(Screen.RESULTS, vm.screen)
             vm.start()
             assertEquals(2, (vm.game as MoonController).player.rank.level)
-        }
-    }
-
-    @Test fun resolvedSixthCatchIsSavedOnceWhateverThePlayerDoesNext() {
-        store.device = store.device.copy(reduced = true)
-        for (revealed in listOf(false, true)) {
-            for (background in listOf(false, true)) {
-                store.attempts.clear()
-                val vm = session()
-                vm.visibility(true)
-                vm.startCatch()
-                val game = vm.game as CatchController
-                repeat(6) { index ->
-                    val question = game.engine.run.current
-                    val correct = question.choices.indexOf(question.answer)
-                    if (index == 5 && revealed) {
-                        game.select((correct + 1) % 3)
-                        game.submit()
-                        game.proceed()
-                        game.select((correct + 1) % 3)
-                    } else {
-                        game.select(correct)
-                    }
-                    game.submit()
-                    if (index < 5) {
-                        time += CatchEngine.HOLD
-                        game.advanceFrame()
-                    }
-                }
-                if (background) {
-                    vm.visibility(false)
-                    vm.visibility(true)
-                } else {
-                    vm.pause()
-                }
-                vm.hub()
-                val case = "revealed=$revealed background=$background"
-                assertEquals(case, 1, store.attempts.size)
-                assertEquals(case, if (revealed) 50 else 60, store.attempts.single().score)
-                assertEquals(case, Screen.HUB, vm.screen)
-            }
         }
     }
 

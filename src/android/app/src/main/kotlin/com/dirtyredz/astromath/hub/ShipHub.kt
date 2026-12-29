@@ -68,8 +68,8 @@ fun ShipHub(vm: GameViewModel) {
         }
         SidekickLayer(vm.session.shop.equipped, height, center, scale, vm.foreground, vm.settings.reduced)
         StationButton(place(19f, hatchTop, 181f, hatchHeight).semantics {
-            contentDescription = "Cargo hatch, ${Station.CATCH.title}"
-        }.clickable(role = Role.Button, onClick = vm::startCatch), hatchHeight, "CARGO HATCH", "${Station.CATCH.title} ›") {
+            contentDescription = "Cargo hatch, ${Station.FREIGHT.title}"
+        }.clickable(role = Role.Button, onClick = vm::startFreight), hatchHeight, "CARGO HATCH", "${Station.FREIGHT.title} ›") {
             path("M-21 17V-6L-9 -17H9L21 -6V17Z", INK)
             path("M-21 17V-6L-9 -17H9L21 -6V17Z", MINT, 2f)
             path("M-11 -5h22M-11 3h22M-11 11h22", MINT, 3f)
@@ -123,7 +123,7 @@ private fun StationButton(
             val scale = height / 102f
             group(90f, 25f * scale, scale, body = icon)
             label(caption, 90f, 57f * scale, 13f, SOFT)
-            label(title, 90f, 81f * scale, 19f)
+            label(title, 90f, 81f * scale, 19f, ICE, 124f)
         }
     }
 }

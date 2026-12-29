@@ -17,7 +17,7 @@ internal class FreightController(
     complete: (RunCommit) -> Unit,
     private val protect: (RunCommit) -> Unit,
 ) : StationController<FreightEngine>(
-    Station.CATCH, { run, still -> FreightEngine(run, still) },
+    Station.FREIGHT, { run, still -> FreightEngine(run, still) },
     player, foreground, now, reduced, cue, complete,
     RunEngine(ProblemGenerator().rankedPatrol(player.savedPatrols, nonnegative = true)),
 ) {

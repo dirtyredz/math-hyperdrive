@@ -13,12 +13,3 @@ internal fun Art.stationPanel(x: Float, y: Float, w: Float, h: Float, accent: In
 internal fun Art.pauseBars(x: Float, y: Float) = group(x, y) {
     mirror(0f) { box(4f, -11f, 6f, 22f, 1f, ICE) }
 }
-
-internal fun Art.stationLamp(x: Float, y: Float, width: Float, color: Int) = group(x, y) {
-    box(-width / 2 - 2, -3f, width + 4, 6f, 2f, recess)
-    group(0f, 0f) {
-        c.scale(width / 9f, 1f)
-        glow(0f, 0f, 10f, (color and 0xffffff) or 0x99000000.toInt())
-    }
-    box(-width / 2, -1.5f, width, 3f, 1f, color)
-}

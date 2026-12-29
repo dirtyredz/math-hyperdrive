@@ -21,7 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.astromath.board.BoardChrome
 import com.dirtyredz.astromath.bonus.*
 import com.dirtyredz.astromath.cockpit.*
-import com.dirtyredz.astromath.catching.*
+import com.dirtyredz.astromath.freight.*
 import com.dirtyredz.astromath.hub.ShipHub
 import com.dirtyredz.astromath.hub.Station
 import com.dirtyredz.astromath.moon.*
@@ -67,7 +67,7 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
                 Screen.SETTINGS -> SettingsScreen(vm, board)
                 Screen.FLIGHT -> when (val game = vm.game) {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
-                    is CatchController -> CatchScreen(game, vm)
+                    is FreightController -> FreightScreen(game, vm, board)
                     is MoonController -> MoonScreen(game, vm)
                     is RushController -> RushScreen(game, vm)
                     is ReactorController -> ReactorScreen(game, vm)
@@ -79,9 +79,9 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
                 Screen.CUSTOMIZE -> Customize(vm)
                 Screen.PAUSE -> {
                     when (val game = vm.game) {
-                        is CatchController -> {
-                            CatchScreen(game, vm, paused = true)
-                            StationPause(Station.CATCH.title, vm)
+                        is FreightController -> {
+                            FreightScreen(game, vm, board, paused = true)
+                            StationPause(Station.FREIGHT.title, vm)
                         }
                         is MoonController -> {
                             MoonScreen(game, vm, paused = true)

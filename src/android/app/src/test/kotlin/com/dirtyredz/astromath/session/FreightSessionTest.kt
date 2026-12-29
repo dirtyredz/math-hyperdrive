@@ -106,7 +106,11 @@ class FreightSessionTest {
             assertEquals(1, store.guest.attempts.size)
             assertTrue(vm.result.promoted)
             vm.start()
-            assertEquals(6, (vm.game as FreightController).player.savedPatrols)
+            val replay = vm.game as FreightController
+            assertNotSame(game, replay)
+            assertEquals(6, replay.player.savedPatrols)
+            assertEquals(2, replay.player.rank.level)
+            assertEquals(0, replay.engine.cars)
         }
     }
 

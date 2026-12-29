@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dirtyredz.astromath.audio.GameAudio
 import com.dirtyredz.astromath.cockpit.PatrolController
-import com.dirtyredz.astromath.catching.CatchController
 import com.dirtyredz.astromath.freight.FreightController
 import com.dirtyredz.astromath.moon.MoonController
 import com.dirtyredz.astromath.reactor.ReactorController
@@ -165,13 +164,9 @@ class GameViewModel(
         when (screen) {
             Screen.HUB -> begin(Station.PATROL)
             Screen.RESULTS -> if (game is RushController) begin(Station.RUSH)
-                else begin(result.receipt.launch.station, freight = game is FreightController)
+                else begin(result.receipt.launch.station)
             else -> Unit
         }
-    }
-
-    fun startCatch() {
-        if (screen == Screen.HUB) begin(Station.CATCH)
     }
 
     fun startMoon() {
@@ -187,7 +182,7 @@ class GameViewModel(
     }
 
     internal fun startFreight() {
-        if (screen == Screen.HUB) begin(Station.CATCH, freight = true)
+        if (screen == Screen.HUB) begin(Station.FREIGHT)
     }
 
     private fun protect(receipt: RunCommit) {
@@ -197,16 +192,14 @@ class GameViewModel(
         }
     }
 
-    private fun begin(station: Station, freight: Boolean = false) {
+    private fun begin(station: Station) {
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
             save()
         }
         game = when (station) {
             Station.PATROL -> PatrolController(player, foreground, now, { settings.reduced }, audio::play, complete)
-            Station.CATCH -> if (freight) {
-                FreightController(player, foreground, now, { settings.reduced }, audio::play, complete, ::protect)
-            } else CatchController(player, foreground, now, { settings.reduced }, audio::play, complete)
+            Station.FREIGHT -> FreightController(player, foreground, now, { settings.reduced }, audio::play, complete, ::protect)
             Station.MOON -> MoonController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.REPAIR -> ReactorController(player, foreground, now, { settings.reduced }, audio::play, complete)
             Station.RUSH -> RushController(player, foreground, now, { settings.reduced }, audio::play, ::save)
