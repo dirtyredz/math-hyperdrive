@@ -6,6 +6,8 @@ import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import com.dirtyredz.astromath.ComposeHost
 import com.dirtyredz.astromath.math.spoken
 import com.dirtyredz.astromath.session.GameViewModel
@@ -34,7 +36,10 @@ class FreightSemanticsTest {
         vm.startFreight()
         val controller = vm.game as FreightController
         val g = controller.engine
-        compose.show { FreightScreen(controller, vm, board = false, paused = vm.screen == Screen.PAUSE) }
+        compose.show {
+            FreightScreen(controller, vm, board = false, stage = DpSize(360.dp, 800.dp),
+                paused = vm.screen == Screen.PAUSE)
+        }
         val view = compose.view
         val provider = checkNotNull(view.accessibilityNodeProvider)
         val canvas = Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888))

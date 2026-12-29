@@ -4,9 +4,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import kotlin.math.floor
 
-// All painters and hit tests use a 720-unit wide surface inside the safe area.
+// All painters and hit tests use a surface WIDTH units wide inside the safe area.
 internal class FreightLayout(widthDp: Float, heightDp: Float, val board: Boolean, still: Boolean) {
-    val unit = widthDp / 720f
+    val unit = widthDp / WIDTH
     val height = heightDp / unit
     private val minimum = 48f / unit
     private val touch = minOf(58f / unit, 132f)
@@ -59,5 +59,9 @@ internal class FreightLayout(widthDp: Float, heightDp: Float, val board: Boolean
         val x = p.x + d.dx * side
         val y = p.y + d.dy * side
         return Rect(x - side / 2, y - side / 2, x + side / 2, y + side / 2)
+    }
+
+    companion object {
+        const val WIDTH = 720f
     }
 }
