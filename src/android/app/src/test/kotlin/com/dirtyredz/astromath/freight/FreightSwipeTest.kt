@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import com.dirtyredz.astromath.ComposeHost
 import com.dirtyredz.astromath.Routes
+import com.dirtyredz.astromath.players.Picture
+import com.dirtyredz.astromath.players.Player
 import com.dirtyredz.astromath.session.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -38,22 +41,57 @@ class FreightSwipeTest {
         assertNull(tap(Cell(5, 3), Cell(4, 3)))
     }
 
-    @Test fun swipesAndTapsSteerAndPauseStillTaps() {
+    @Test fun queuedTapsAreJudgedFromWhereTheEngineThenStands() {
+        val game = FreightController(Player("Test", Picture.SHIP), true, { 0L }, { false }, {}, {}, {})
+        val g = game.engine
+        val start = g.board.start
+        val next = start.adjacent(Direction.UP)
+        val input = FreightInput(game, g.token)
+        fun arrive() = repeat(60) { input.advance(50f) }
+
+        input.steerTo(next)
+        input.steerTo(start.adjacent(Direction.LEFT))
+        input.steer(Direction.DOWN)
+        assertEquals(listOf(Direction.UP), input.lead)
+        arrive()
+        assertEquals("unreachable tap skipped, swipe kept", start, g.train.head)
+
+        input.steerTo(next)
+        input.steerTo(start)
+        arrive()
+        assertEquals("tap, then tap back", start, g.train.head)
+        assertFalse(g.steering)
+    }
+
+    private inner class Stage {
         val vm = GameViewModel(GameViewModelTest.Guest(), { 0L }, Dispatchers.Unconfined,
             CoroutineScope(Dispatchers.Unconfined))
-        vm.visibility(true)
-        vm.startFreight()
-        val g = (vm.game as FreightController).engine
-        compose.show { Routes(Modifier.fillMaxSize(), vm, board = false, onTextInput = {}) }
-        val view = compose.view
-        val canvas = Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888))
-        fun frames(count: Int) = repeat(count) { compose.nodes { view.draw(canvas) } }
-        frames(2)
+        val controller: FreightController
+        val g: FreightEngine
+
+        init {
+            vm.visibility(true)
+            vm.startFreight()
+            controller = vm.game as FreightController
+            g = controller.engine
+            compose.show { Routes(Modifier.fillMaxSize(), vm, board = false, onTextInput = {}) }
+        }
+
+        private val view = compose.view
+        private val canvas = Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888))
         // The 450 dp wide play area is centred, leaving 75 dp on each side.
         val layout = FreightLayout(450f, 800f, false, false)
+
+        init {
+            frames(2)
+        }
+
+        fun frames(count: Int) = repeat(count) { compose.nodes { view.draw(canvas) } }
         fun px(x: Float, y: Float) = x * view.width / 600 to y * view.height / 800
         fun inside(x: Float, y: Float) = px(75 + x * layout.unit, y * layout.unit)
-        fun touch(from: Pair<Float, Float>, dy: Float) {
+        fun square(cell: Cell) = layout.point(cell).let { inside(it.x, it.y) }
+
+        fun send(from: Pair<Float, Float>, dy: Float = 0f) {
             val down = SystemClock.uptimeMillis()
             fun send(action: Int, y: Float) {
                 val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, from.first, y, 0)
@@ -63,8 +101,34 @@ class FreightSwipeTest {
             send(MotionEvent.ACTION_DOWN, from.second)
             send(MotionEvent.ACTION_MOVE, from.second + dy)
             send(MotionEvent.ACTION_UP, from.second + dy)
+        }
+
+        fun touch(from: Pair<Float, Float>, dy: Float) {
+            send(from, dy)
             frames(30)
         }
+    }
+
+    @Test fun aSecondTapOnTheSameSquareDoesNotStepPastIt() {
+        with(Stage()) {
+            val token = g.token
+            controller.begin(token)
+            g.board.path().dropLast(2).forEach { controller.move(it, token) }
+            controller.release(token)
+            frames(2)
+            val below = g.board.dock.adjacent(Direction.DOWN)
+            assertEquals(below.adjacent(Direction.DOWN), g.train.head)
+
+            send(square(below))
+            send(square(below))
+            frames(60)
+
+            assertEquals(below, g.train.head)
+            assertNull(g.submitted)
+        }
+    }
+
+    @Test fun swipesAndTapsSteerAndPauseStillTaps() = with(Stage()) {
         val start = g.board.start
         val next = start.adjacent(Direction.UP)
 
@@ -78,7 +142,7 @@ class FreightSwipeTest {
         touch(inside(layout.pad.center.x, layout.pad.center.y), -100f)
         assertEquals("pad", next, g.train.head)
 
-        fun tapSquare(square: Cell) = layout.point(square).let { touch(inside(it.x, it.y), 0f) }
+        fun tapSquare(cell: Cell) = touch(square(cell), 0f)
 
         tapSquare(next)
         assertEquals("tap next square", next, g.train.head)
