@@ -62,7 +62,7 @@ class FreightSemanticsTest {
         fun summary() = info("Freight Snake").contentDescription.toString()
         assertTrue(summary().contains("Dock column 3 row 1"))
         assertTrue(summary().contains("Shelves") && summary().contains("Crates"))
-        assertFalse(info("Deliver").isEnabled)
+        assertFalse("Deliver" in nodes)
         val bounds = Direction.entries.map { d ->
             val button = info("Move ${d.name.lowercase()}")
             Rect().apply { button.getBoundsInScreen(this) }
@@ -83,10 +83,9 @@ class FreightSemanticsTest {
         nodes = refresh()
         repeat(2) { attempt ->
             val path = g.board.path(wrong = true)
-            path.drop(if (attempt == 0) 2 else 0).forEach { controller.move(it, g.token) }
+            path.drop(if (attempt == 0) 2 else 0).dropLast(1).forEach { controller.move(it, g.token) }
             nodes = refresh()
-            assertTrue(info("Deliver").isEnabled)
-            click("Deliver")
+            click("Move up, dock")
             assertTrue(summary().contains("TOO MUCH"))
             assertTrue(nodes.keys.none { it.startsWith("Move") || it.startsWith("Adjacent") || it == "Deliver" })
             click("Next")
@@ -94,7 +93,7 @@ class FreightSemanticsTest {
             click("Next")
             if (attempt == 0) {
                 assertTrue(summary().contains(g.run.current.display(false)))
-                assertFalse(info("Deliver").isEnabled)
+                assertFalse("Deliver" in nodes)
             }
         }
         assertTrue(summary().contains("Your load"))
@@ -108,5 +107,8 @@ class FreightSemanticsTest {
         nodes = refresh()
         click("Move up")
         assertEquals(Cell(2, 5), g.train.head)
+        g.board.path().drop(1).forEach { click("Move ${it.name.lowercase()}") }
+        assertEquals(FreightPhase.CHECK, g.phase)
+        assertTrue(checkNotNull(g.submitted).correct)
     }
 }

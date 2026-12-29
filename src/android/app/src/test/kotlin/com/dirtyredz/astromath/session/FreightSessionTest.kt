@@ -78,6 +78,29 @@ class FreightSessionTest {
         }
     }
 
+    @Test fun pauseAndHomeFreezeEntryUntilTheLastLoadIsInsideAndLocked() {
+        for (home in listOf(false, true)) with(Round()) {
+            game.submitRoute()
+            repeat(9) { frame() }
+            if (home) vm.visibility(false) else vm.pause()
+            time += 60_000
+            game.advanceFrame()
+            assertEquals(if (home) Screen.FLIGHT else Screen.PAUSE, vm.screen)
+            assertEquals(60, store.writes.single().score)
+            if (home) vm.visibility(true) else vm.resume()
+            game.advanceFrame()
+            assertEquals(450L, engine.elapsed)
+            assertEquals(FreightPhase.CHECK, engine.phase)
+            finishPhase()
+            assertEquals(FreightPhase.LOCKED, engine.phase)
+            assertEquals(Screen.FLIGHT, vm.screen)
+            finishPhase()
+            assertEquals(Screen.RESULTS, vm.screen)
+            assertSame(store.writes.first(), store.writes.last())
+            assertEquals(1, store.guest.attempts.size)
+        }
+    }
+
     @Test fun pauseAndHomeProtectSixthWithoutCuttingShortAnyRejectionPhase() {
         for (home in listOf(false, true)) for (skip in 0..2) with(Round()) {
             miss()

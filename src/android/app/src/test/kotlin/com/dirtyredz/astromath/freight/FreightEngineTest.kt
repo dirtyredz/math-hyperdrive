@@ -15,8 +15,8 @@ class FreightEngineTest {
 
     private fun FreightEngine.submit(wrong: Boolean = false, side: Boolean = false) {
         board.path(side, wrong).forEach { move(it) }
-        assertTrue(canDeliver)
-        deliver()
+        assertEquals(board.dock, train.head)
+        assertNotNull(submitted)
     }
 
     private fun FreightEngine.play(ms: Int) {
@@ -43,7 +43,6 @@ class FreightEngineTest {
         assertEquals(listOf(10, 3, 2), submitted?.crates?.sortedDescending())
         assertTrue(checkNotNull(submitted).tooMuch)
         val load = submitted
-        deliver()
         move(Direction.DOWN)
         tick(60_000)
         assertEquals(0L, elapsed)
@@ -80,7 +79,6 @@ class FreightEngineTest {
 
     @Test fun motionChangesKeepRejectedLoadAndOutsideStillBeforeCorrection() = with(engine()) {
         repeat(6) { move(Direction.UP) }
-        deliver()
         assertEquals(3, submitted?.total)
         assertFalse(checkNotNull(submitted).tooMuch)
         play(900)
@@ -138,6 +136,17 @@ class FreightEngineTest {
         settle()
         tick(60_000)
         assertEquals(6, run.index)
+    }
+
+    @Test fun arrivalResolvesTheScoreButShowsTheAwardOnlyAfterEntry() = with(engine()) {
+        submit()
+        assertEquals(10, run.score)
+        assertEquals(0, displayScore)
+        play(899)
+        assertEquals(0, displayScore)
+        tick(1)
+        assertEquals(10, displayScore)
+        assertEquals(FreightPhase.LOCKED, phase)
     }
 
     @Test fun zeroCargoCountsAndCorrectStillAdvancesWithoutNext() = with(engine(true, 0)) {

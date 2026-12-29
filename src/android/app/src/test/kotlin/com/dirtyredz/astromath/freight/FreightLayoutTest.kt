@@ -71,6 +71,25 @@ class FreightLayoutTest {
         assertNull(swipe(Offset(3f, -7f), 16f))
     }
 
+    @Test fun heldDragSubmitsOnArrivalAndDiscardsTheRestOfTheTrace() {
+        val game = FreightController(Player("Test", Picture.SHIP), true, { 0L }, { false }, {}, {}, {})
+        val g = game.engine
+        val drag = FreightInput(game, g.token)
+        drag.start()
+        val path = g.board.path()
+        path.forEach { assertTrue(drag.append(it)) }
+        assertTrue(drag.append(Direction.DOWN))
+        repeat(path.size * 7) { drag.advance(50f) }
+        assertEquals(g.board.dock, g.train.head)
+        assertEquals(FreightPhase.CHECK, g.phase)
+        assertTrue(checkNotNull(g.submitted).correct)
+        assertFalse(g.steering)
+        assertFalse(drag.moving)
+        assertFalse(drag.append(Direction.DOWN))
+        drag.lift()
+        assertEquals(10, g.run.score)
+    }
+
     @Test fun liftFinishesOnlyCurrentCellAndBumperAndPauseInvalidateQueue() {
         val game = FreightController(Player("Test", Picture.SHIP), true, { 0L }, { false }, {}, {}, {})
         val g = game.engine

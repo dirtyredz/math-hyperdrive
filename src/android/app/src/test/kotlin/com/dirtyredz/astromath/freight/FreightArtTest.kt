@@ -46,7 +46,6 @@ class FreightArtTest {
 
     private fun FreightEngine.submit(wrong: Boolean) {
         board.path(wrong = wrong).forEach { move(it) }
-        deliver()
     }
 
     private fun FreightEngine.play(ms: Int) {
@@ -61,12 +60,23 @@ class FreightArtTest {
             g.submit(true)
             draw(g)
             assertEquals("10 + 3 + 2 = 15", g.loadLine())
-            for (x in listOf(153, 295, 437)) assertFalse(bounds(cream, x - 38, 808, 76, 74).isEmpty)
-            g.play(900)
+            fun digits(x: Int, y: Int) = bounds(cream, x - 38, y - 25, 76, 50)
+            for (i in 0..2) assertFalse(digits(360, 531 + 118 * i).isEmpty)
+            g.play(450)
+            draw(g)
+            assertFalse(digits(360, 461).isEmpty)
+            assertTrue(digits(360, 531).isEmpty)
+            g.play(400)
+            draw(g)
+            assertFalse(digits(360, 531).isEmpty)
+            g.play(50)
             g.play(780)
             draw(g)
-            for (x in listOf(282, 424, 566)) assertFalse(bounds(cream, x - 44, 945, 88, 90).isEmpty)
-            assertTrue(bounds(cream, 90, 805, 400, 77).isEmpty)
+            for (i in 0..2) {
+                val dx = ((150 + i * 12) * .78f).toInt()
+                assertFalse(digits(if (i == 1) 360 + dx else 360 - dx, 982 + 118 * i).isEmpty)
+            }
+            assertTrue(digits(360, 531).isEmpty)
             g.play(220)
             g.play(800)
             draw(g)
@@ -83,6 +93,28 @@ class FreightArtTest {
         }
         assertEquals(aqua, bitmap.getPixel(110, 1120))
         assertTrue(bounds(cream, 0, 0, 720, 1600).isEmpty)
+    }
+
+    @Test fun correctCratesCrossTheDoorAndDisappearBeforeLock() {
+        val g = game()
+        g.submit(false)
+        fun digits(y: Int) = bounds(cream, 322, y - 30, 76, 60)
+        draw(g)
+        assertFalse(digits(531).isEmpty)
+        assertFalse(digits(649).isEmpty)
+        g.play(300)
+        draw(g)
+        assertFalse(digits(408).isEmpty)
+        assertTrue(digits(649).isEmpty)
+        g.play(300)
+        draw(g)
+        assertFalse(digits(402).isEmpty)
+        g.play(250)
+        draw(g)
+        assertTrue(bounds(cream, 305, 335, 110, 375).isEmpty)
+        assertEquals(FreightPhase.CHECK, g.phase)
+        g.play(50)
+        assertEquals(FreightPhase.LOCKED, g.phase)
     }
 
     @Test fun twoLinePromptsAndLargeNumbersStayInsideTheirPanels() {
@@ -124,11 +156,9 @@ class FreightArtTest {
             assertEquals(g.board.dock, g.train.head)
             assertTrue(g.train.crates.isEmpty())
             draw(g)
-            val line = bounds(aqua, 0, 1252, 720, 45)
+            val line = bounds(reject, 0, 1252, 720, 45)
             assertTrue(line.width() > 400 && line.left > 10 && line.right < 710)
-            g.deliver()
-            draw(g)
-            repeat(7) { i -> assertFalse(bounds(cream, 83 + i * 64, 830, 61, 55).isEmpty) }
+            repeat(7) { i -> assertFalse(bounds(cream, 322, 503 + i * 90, 76, 56).isEmpty) }
             g.play(900)
             g.play(1000)
             g.play(1200)
@@ -164,7 +194,6 @@ class FreightArtTest {
             }
         }
         g.board.path().drop(7).forEach { g.move(it) }
-        g.deliver()
         g.play(900)
         draw(g, board)
         assertEquals(6, g.cars)

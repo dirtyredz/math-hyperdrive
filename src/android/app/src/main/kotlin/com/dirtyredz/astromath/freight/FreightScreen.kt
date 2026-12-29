@@ -21,7 +21,7 @@ internal fun FreightEngine.destination(d: Direction): String {
         cell in board.shelves -> "shelf"
         cell.column !in 0..4 || cell.row !in 0..6 -> "wall"
         !train.canMove(d) -> "car"
-        cell == board.dock -> "dock"
+        cell == board.dock -> "dock, unload automatically"
         crate != null -> "pick up $crate"
         else -> "open"
     }
@@ -29,7 +29,7 @@ internal fun FreightEngine.destination(d: Direction): String {
 }
 
 internal fun FreightEngine.description(): String = buildString {
-    append("Freight Snake. Question ${run.index + 1} of 6. ${prompt()}. ${run.score} points. ")
+    append("Freight Snake. Question ${run.index + 1} of 6. ${prompt()}. $displayScore points. ")
     append("$cars cars. Load ${train.load}. ")
     if (phase == FreightPhase.LESSON) append(explanation())
     else if (phase != FreightPhase.DRIVING) {
@@ -44,21 +44,20 @@ internal fun FreightEngine.description(): String = buildString {
 }
 
 @Composable
-private fun FreightLayout.Control(rect: Rect, title: String, enabled: Boolean = true,
-                                  touch: Boolean = true, action: () -> Unit) {
+private fun FreightLayout.Control(rect: Rect, title: String, touch: Boolean = true, action: () -> Unit) {
     val bounds = Modifier.offset((rect.left * unit).dp, (rect.top * unit).dp)
         .size((rect.width * unit).dp, (rect.height * unit).dp)
     val target = bounds.semantics {
         contentDescription = title
-        if (!touch || !enabled) {
+        if (!touch) {
             role = Role.Button
-            if (!enabled) disabled() else onClick {
+            onClick {
                 action()
                 true
             }
         }
     }
-    Box(if (touch && enabled) target.clickable(role = Role.Button, onClick = action) else target)
+    Box(if (touch) target.clickable(role = Role.Button, onClick = action) else target)
 }
 
 @Composable
@@ -74,7 +73,6 @@ private fun FreightLayout.Actions(controller: FreightController, token: Long, pa
         }
         g.needsNext -> Control(action, "Next") { controller.next(token) }
         g.phase == FreightPhase.DRIVING -> {
-            Control(action, "Deliver", g.canDeliver) { controller.deliver(token) }
             if (g.steering) return
             val head = g.train.head
             for ((d, rect) in arrows) {

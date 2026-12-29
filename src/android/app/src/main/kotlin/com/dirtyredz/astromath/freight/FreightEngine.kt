@@ -46,7 +46,6 @@ internal class FreightEngine(
     var steering = false
         private set
 
-    val canDeliver get() = phase == FreightPhase.DRIVING && !steering && train.head == board.dock
     val needsNext get() = still && (phase == FreightPhase.SPILL || phase == FreightPhase.BACK_OUT)
     val timed get() = phase.duration > 0 && !needsNext
     val reverseSteps get() = when (phase) {
@@ -64,15 +63,16 @@ internal class FreightEngine(
     }
 
     fun move(direction: Direction) {
-        if (phase == FreightPhase.DRIVING && !train.move(direction)) release()
+        if (phase != FreightPhase.DRIVING) return
+        if (!train.move(direction)) release()
+        else if (train.head == board.dock) deliver()
     }
 
     fun release() {
         if (steering) settle()
     }
 
-    fun deliver() {
-        if (!canDeliver) return
+    private fun deliver() {
         val delivery = Delivery(train.trail.mapNotNull { it.pickup }, run.current.answer)
         submitted = delivery
         if (!assisted) outcome = run.answer(delivery.total)
