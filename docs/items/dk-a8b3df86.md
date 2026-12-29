@@ -2,8 +2,8 @@
 id: dk-a8b3df86
 type: task
 created: 2026-12-25
-status: todo
-since: 2026-12-28
+status: done
+since: 2026-12-29
 area:
 priority: P3
 rank: y
@@ -34,3 +34,7 @@ What's left: Move the generated mockup exports into a subfolder (a large move of
 ### 2026-12-26T01:30:09.050Z · open · agent
 
 Sign-off P2 (2026-12-25): PlayerStore contract lives with the SQLite code but uses session types; move it to session/ and have storage implement it.
+
+### 2026-12-29T10:32:45.150Z · open · agent
+
+merged b50e30ba into origin/main; closed by prune

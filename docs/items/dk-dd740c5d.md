@@ -1,0 +1,33 @@
+---
+id: dk-dd740c5d
+type: feature
+created: 2026-12-29
+status: todo
+since: 2026-12-29
+area:
+priority: P1
+rank: zzzzn
+parent:
+fixes: []
+blocked_by: []
+relates: [dk-a4f80b90]
+---
+# Freight Snake: tap a square next to the truck to move it
+
+
+Owner play check of 0.1.27 (Mailbox, 2026-12-29), verbatim: "Make taping a square next to the truck also move it".
+
+Acceptance: tapping a board square directly up, down, left or right of the truck moves it there, exactly as a swipe in that direction would. Diagonal, distant and off-board taps do not move it. Swipe from anywhere and Pause are unchanged.
+
+## Validation
+
+Metric: share of legal squares next to the truck that move it when tapped, plus diagonal and distant taps, swipe, Pause tap, trace-back undo, delivery and score.
+Method: same driver on the baseline and candidate APK on an emulator, Motion ON.
+Target: every legal adjacent tap moves one step; diagonal and distant taps do nothing; the rest unchanged.
+Baseline: v0.1.27.
+
+## Owner asks (verbatim)
+
+| Owner words | Slice | Real-data check |
+| --- | --- | --- |
+| "Make taping a square next to the truck also move it" | Tap input in Freight Snake | Emulator compare v0.1.27 against the candidate |
