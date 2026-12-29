@@ -3,12 +3,12 @@ package com.dirtyredz.astromath.math
 import kotlin.random.Random
 
 class ProblemGenerator(private val random: Random = Random.Default) {
-    fun rankedPatrol(savedPatrols: Int): List<RankedProblem> {
+    fun rankedPatrol(savedPatrols: Int, nonnegative: Boolean = false): List<RankedProblem> {
         val slots = PatrolMix.forPatrol(savedPatrols)
         val related = introductoryFacts(slots)
         val used = related.values.mapTo(mutableSetOf()) { it.prompt }
         return slots.mapIndexed { index, slot ->
-            val expression = related[index] ?: unused(slot.band, used)
+            val expression = related[index] ?: unused(slot.band, used, nonnegative)
             used.add(expression.prompt)
             val range = when (slot.band) {
                 in 0..12 -> 0..Curriculum.limits[slot.band]
@@ -38,12 +38,13 @@ class ProblemGenerator(private val random: Random = Random.Default) {
         }
     }
 
-    private fun unused(band: Int, used: Set<String>): Expression {
+    private fun unused(band: Int, used: Set<String>, nonnegative: Boolean): Expression {
+        fun eligible(e: Expression) = (!nonnegative || e.answer >= 0) && e.prompt !in used
         repeat(8) {
             val candidate = Curriculum.candidate(band, Curriculum.indices.random(random))
-            if (candidate.prompt !in used) return candidate
+            if (eligible(candidate)) return candidate
         }
         return Curriculum.indices.asSequence().map { Curriculum.candidate(band, it) }
-            .first { it.prompt !in used }
+            .first(::eligible)
     }
 }
