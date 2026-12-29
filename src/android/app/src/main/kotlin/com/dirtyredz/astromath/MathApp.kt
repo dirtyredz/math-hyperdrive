@@ -52,9 +52,9 @@ internal fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTex
         val editing = vm.screen == Screen.ADD || vm.screen == Screen.EDIT
         val width = minOf(maxWidth, maxHeight * if (editing) 1f else .5625f)
         val height = minOf(maxHeight, width * 2.25f)
-        val flight = vm.game
+        val flight = if (vm.screen == Screen.FLIGHT) vm.game else null
         // Freight takes the whole area so swipes that start in the letterbox margins still steer.
-        if (vm.screen == Screen.FLIGHT && flight is FreightController) {
+        if (flight is FreightController) {
             FreightScreen(flight, vm, board, stage = DpSize(width, height))
         } else Box(Modifier.size(width, height)) {
             when (vm.screen) {
