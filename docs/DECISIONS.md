@@ -9,6 +9,7 @@ The [replacement plan](plans/2026-12-28-freight-snake.md#chosen-scope) keeps
 submits the load even during a drag. The dock finishes rejecting the
 whole load before teaching. An interrupted sixth can save quietly so Results
 waits for the player to complete the delivery.
+Swipes steer from anywhere on the play area, per the 0.1.26 owner play check (dk-a4f80b90).
 
 ## 2026-12-28 - Wrong cargo pod
 

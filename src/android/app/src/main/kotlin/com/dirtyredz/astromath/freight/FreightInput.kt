@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
 
@@ -98,13 +99,19 @@ internal class FreightInput(private val controller: FreightController, val token
 }
 
 // A drag from the resting engine traces a route; a swipe from anywhere else steers one square.
-// The play area is centred in the touch surface, which also covers its letterbox margins.
-internal fun Modifier.freightGestures(layout: FreightLayout, input: FreightInput, game: FreightEngine) =
+// The touch surface also covers the letterbox margins around the rendered stage.
+internal fun Modifier.freightGestures(
+    layout: FreightLayout,
+    input: FreightInput,
+    game: FreightEngine,
+    stage: () -> Rect,
+) =
     pointerInput(input, layout) {
         awaitEachGesture {
             val down = awaitFirstDown()
-            val scale = 1 / (layout.unit * density)
-            val corner = Offset(size.width - 720f / scale, size.height - layout.height / scale) / 2f
+            val bounds = stage()
+            val scale = FreightLayout.WIDTH / bounds.width
+            val corner = bounds.topLeft
             val origin = (down.position - corner) * scale
             val trace = layout.cell(origin) == game.train.head && !game.steering
             down.consume()

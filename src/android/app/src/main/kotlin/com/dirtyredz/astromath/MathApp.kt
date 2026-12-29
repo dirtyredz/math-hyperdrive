@@ -77,7 +77,7 @@ internal fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTex
                 Screen.PAUSE -> {
                     when (val game = vm.game) {
                         is FreightController -> {
-                            FreightScreen(game, vm, board, paused = true)
+                            FreightScreen(game, vm, board, stage = DpSize(width, height), paused = true)
                             StationPause(Station.FREIGHT.title, vm)
                         }
                         is MoonController -> {

@@ -6,9 +6,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.dirtyredz.astromath.drawing.Illustration
 import com.dirtyredz.astromath.session.GameViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -97,7 +100,7 @@ internal fun FreightScreen(
     vm: GameViewModel,
     board: Boolean,
     paused: Boolean = false,
-    stage: DpSize? = null,
+    stage: DpSize,
 ) {
     val active = vm.foreground && !paused
     val g = controller.engine
@@ -128,34 +131,31 @@ internal fun FreightScreen(
             }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val width = stage?.width ?: maxWidth
-        val height = stage?.height ?: maxHeight
-        val layout = remember(width, height, board, g.still) {
-            FreightLayout(width.value, height.value, board, g.still)
-        }
-        val driving = g.phase == FreightPhase.DRIVING
-        if (driving) controller.frame
-        val description = if (active && !g.done) g.description() else null
-        var surface = Modifier.fillMaxSize()
-        if (description != null) surface = surface.semantics {
-            contentDescription = description
-            liveRegion = LiveRegionMode.Polite
-        }
-        var touch = Modifier.fillMaxSize()
-        if (active && driving && !g.still) touch = touch.freightGestures(layout, input, g)
-        Box(touch, contentAlignment = Alignment.Center) {
-            Box(Modifier.size(width, height)) {
-                Illustration(surface, layout.height, 720f) {
-                    controller.frame
-                    if (input.token == g.token) {
-                        freightScene(layout, g, input)
-                        if (active && !painted.isCompleted) painted.complete(Unit)
-                    }
+    val layout = remember(stage, board, g.still) {
+        FreightLayout(stage.width.value, stage.height.value, board, g.still)
+    }
+    val driving = g.phase == FreightPhase.DRIVING
+    if (driving) controller.frame
+    val description = if (active && !g.done) g.description() else null
+    var surface = Modifier.fillMaxSize()
+    if (description != null) surface = surface.semantics {
+        contentDescription = description
+        liveRegion = LiveRegionMode.Polite
+    }
+    var stageBounds by remember { mutableStateOf(Rect.Zero) }
+    var touch = Modifier.fillMaxSize()
+    if (active && driving && !g.still) touch = touch.freightGestures(layout, input, g) { stageBounds }
+    Box(touch, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(stage).onPlaced { stageBounds = Rect(it.positionInParent(), it.size.toSize()) }) {
+            Illustration(surface, layout.height, FreightLayout.WIDTH) {
+                controller.frame
+                if (input.token == g.token) {
+                    freightScene(layout, g, input)
+                    if (active && !painted.isCompleted) painted.complete(Unit)
                 }
-                if (active && !g.done) key(input) {
-                    layout.Actions(controller, input.token, vm::pause)
-                }
+            }
+            if (active && !g.done) key(input) {
+                layout.Actions(controller, input.token, vm::pause)
             }
         }
     }
