@@ -50,7 +50,7 @@ internal class FreightEngine(
     val needsNext get() = still && (phase == FreightPhase.SPILL || phase == FreightPhase.BACK_OUT)
     val timed get() = phase.duration > 0 && !needsNext
     val reverseSteps get() = when (phase) {
-        FreightPhase.BACK_OUT -> if (still) 2f else elapsed.coerceAtMost(800L) / 400f
+        FreightPhase.BACK_OUT -> elapsed.coerceAtMost(800L) / 400f
         FreightPhase.LESSON -> 2f
         else -> 0f
     }
@@ -137,6 +137,7 @@ internal class FreightEngine(
     }
 
     override fun settle() {
+        if (still && phase == FreightPhase.BACK_OUT) elapsed = maxOf(elapsed, 800L)
         steering = false
         drawn = false
         token++
@@ -147,6 +148,5 @@ internal class FreightEngine(
         still = value
         settle()
         if (still && phase == FreightPhase.CHECK) showVerdict()
-        if (still && phase == FreightPhase.BACK_OUT) elapsed = maxOf(elapsed, 800L)
     }
 }
