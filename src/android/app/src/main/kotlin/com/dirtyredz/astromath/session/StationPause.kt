@@ -7,7 +7,7 @@ import com.dirtyredz.astromath.drawing.*
 import com.dirtyredz.astromath.players.*
 
 @Composable
-internal fun StationPause(title: String, vm: GameViewModel) {
+internal fun StationPause(title: String, vm: GameViewModel, leaveLabel: String = "Back to hub") {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = 412f * maxHeight.value / maxWidth.value
         val top = (height - 470f) / 2
@@ -25,6 +25,6 @@ internal fun StationPause(title: String, vm: GameViewModel) {
             vm.configure(settings.copy(reduced = !settings.reduced))
         }
         PilotButton(top + 296, "Resume", 51f, 310f, primary = true, action = vm::resume)
-        PilotButton(top + 371, "Back to hub", 51f, 310f, action = vm::hub)
+        PilotButton(top + 371, leaveLabel, 51f, 310f, action = vm::hub)
     }
 }

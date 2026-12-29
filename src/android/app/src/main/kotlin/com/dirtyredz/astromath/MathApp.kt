@@ -2,12 +2,6 @@ package com.dirtyredz.astromath
 
 import com.dirtyredz.astromath.drawing.*
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -15,7 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.astromath.board.BoardChrome
@@ -52,7 +45,7 @@ fun MathApp(exitBoard: (() -> Unit)?, onTextInput: () -> Unit) {
 }
 
 @Composable
-private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTextInput: () -> Unit) {
+internal fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTextInput: () -> Unit) {
     BoxWithConstraints(modifier,
         contentAlignment = Alignment.Center) {
         val editing = vm.screen == Screen.ADD || vm.screen == Screen.EDIT
@@ -95,7 +88,11 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
                             ReactorScreen(game, vm, paused = true)
                             StationPause("Reactor Repair", vm)
                         }
-                        else -> Pause(vm)
+                        is PatrolController -> {
+                            Illustration(Modifier.fillMaxSize()) { sky() }
+                            StationPause(Station.PATROL.title, vm, leaveLabel = "Leave patrol")
+                        }
+                        else -> error("Unknown game")
                     }
                 }
                 else -> Pending(vm)
@@ -105,43 +102,12 @@ private fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onText
 }
 
 @Composable
-fun BoxWithConstraintsScope.Control(x: Int, y: Int, w: Int, h: Int, name: String,
-                                   action: () -> Unit) {
-    val width = maxWidth * (w / 412f)
-    val height = maxHeight * (h / 915f)
-    val touch = maxOf(48.dp, height)
-    Box(Modifier.offset(maxWidth * (x / 412f), maxHeight * (y / 915f) - (touch - height) / 2)
-        .size(maxOf(width, 48.dp), touch)
-        .semantics { contentDescription = name }
-        .clickable(role = Role.Button, onClick = action))
-}
-
-@Composable
-private fun Pause(vm: GameViewModel) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        Illustration(Modifier.fillMaxSize()) {
-            sky()
-            box(20f, 200f, 372f, 530f, 24f, GLASS, STEEL, 3f, INK)
-            label("Flight paused", 206f, 272f, 33f, GOLD)
-            button(530f, "Resume", true)
-            button(625f, "Leave patrol")
-        }
-        Column(Modifier.align(Alignment.TopCenter).offset(y = maxHeight * (302f / 915f))
-            .size(maxWidth * (320f / 412f), maxHeight * (208f / 915f))
-            .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.SpaceEvenly) {
-            CadetSwitches(vm.settings, vm::configure)
-        }
-        Control(46, 530, 320, 58, "Resume", vm::resume)
-        Control(46, 625, 320, 58, "Leave patrol", vm::hub)
-    }
-}
-
-@Composable
 private fun Pending(vm: GameViewModel) {
     val saving = vm.screen == Screen.SAVING || vm.screen == Screen.FAILED
     val failed = vm.screen == Screen.LOAD_FAILED || vm.screen == Screen.FAILED
     val rush = saving && vm.game is RushController
     val pilot = if (rush) vm.player else if (saving) vm.pending.launch.player else vm.loadingPlayer
+    val identity = pilot?.let { vm.session.displayIdentity(it) }.orEmpty()
     val title = when (vm.screen) {
         Screen.SAVING -> if (rush) "Saving flight…" else "Saving score…"
         Screen.FAILED -> "Couldn’t save"
@@ -150,12 +116,12 @@ private fun Pending(vm: GameViewModel) {
     }
     val detail = if (rush) "Comet Rush · Flight complete" else if (saving) "${vm.pending.launch.station.title}  ·  ${vm.pending.score} points"
         else if (failed) "Try loading your pilot again." else "Getting your ship ready…"
-    PilotSheet(title, "$title. ${pilot?.identity.orEmpty()}. $detail") { y ->
+    PilotSheet(title, "$title. $identity. $detail") { y ->
         Illustration(place(0f, y, 412f, 620f), 620f) {
             panel(124f, 302f, if (failed) HOT else MINT)
             if (pilot != null) {
                 badge(pilot.picture, 206f, 216f, 1.85f)
-                label(pilot.identity, 206f, 320f, 25f, max = 334f)
+                label(identity, 206f, 320f, 25f, max = 334f)
             } else {
                 group(206f, 240f, 1.8f) { sidekick(Sidekick.TEMPO) }
             }

@@ -80,7 +80,7 @@ src/android/      Gradle setup, catalog and wrapper
         players/Player.kt            earned rank and saved patrol count per pilot
         session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, queued writes, quiet Freight saves, retries
                                      and the ActiveGame lifecycle for all five stations
-        session/StationController.kt, StationPause.kt  Freight, Moon and Reactor clocks, cues, settlement and pause controls
+        session/StationController.kt, StationPause.kt  Freight, Moon and Reactor clocks, cues and settlement, pause controls for all games
         session/PlayerSession.kt     roster, normalized bests, score text and raw history
         session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v4 schema, profiles, sessions and transactions

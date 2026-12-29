@@ -27,7 +27,7 @@ Pilot pictures and the mission label now live with their presentations. Score te
 
 Flight studies are grouped in docs/mockups/gallery/flight/ with their playback checks in playback.mjs, and PatrolStore builds its best-score reads and writes from one typed record key.
 
-What's left: Roster-aware pilot names on the pending and Customize screens and PilotButton on the Sum Patrol pause screen (both change what is shown), and moving the generated mockup exports into a subfolder (a large move of tracked files and links).
+What's left: Move the generated mockup exports into a subfolder (a large move of tracked files and links).
 
 ## Notes
 

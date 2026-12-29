@@ -11,6 +11,7 @@ import com.dirtyredz.astromath.session.GameViewModel
 @Composable
 fun Customize(vm: GameViewModel) {
     val pilot = vm.player
+    val identity = vm.session.displayIdentity(pilot)
     var draft by remember(pilot) { mutableStateOf(pilot.cadet) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val h = maxHeight.value * 412f / maxWidth.value
@@ -18,10 +19,10 @@ fun Customize(vm: GameViewModel) {
         val panelTop = if (wall) 290f else 218f + (h - 915) * .72f
         val rowY = if (wall) listOf(344f, 415f, 486f, 557f)
             else listOf(288f, 380f, 532f, 684f).map { it + (h - 915) * (.6f + it / 1940f) }
-        Illustration(Modifier.fillMaxSize().semantics { contentDescription = pilot.identity }, h) {
+        Illustration(Modifier.fillMaxSize().semantics { contentDescription = identity }, h) {
             sky()
             group(0f, h - 915f) { city() }
-            label(pilot.identity, 206f, 33f, 32f, GOLD, 350f)
+            label(identity, 206f, 33f, 32f, GOLD, 350f)
             group(206f, if (wall) 191f else (panelTop + 50) / 2,
                 if (wall) 2.38f else (panelTop - 58) / 72) {
                 dot(0f, 0f, 36f, 0xff111b53.toInt())

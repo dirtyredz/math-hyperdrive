@@ -4,7 +4,7 @@
 
 - MainActivity hosts MathApp. GameViewModel routes the hub, shop, locker, settings, all five games, pause, save and results.
   It owns GameAudio and enables playback only while foreground and unmuted.
-  Settings and Pause share the device Sound and Motion preferences.
+  All five games use StationPause. Settings and Pause share the device Sound and Motion preferences.
 - Play, Fly, the cargo hatch, the lunar airlock, the engine room and ranked replay use the same [ranked rules](plans/astro-math-ranks.md#chosen-scope).
   RunEngine keeps six ordered integer questions, attempts and points. A timeout counts as
   a missed attempt even without a wrong number. The correction card uses dots for small

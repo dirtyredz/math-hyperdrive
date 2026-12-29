@@ -20,10 +20,16 @@ data class PlayerSession(
     val bonusStars: Long = 0,
 ) {
     fun displayName(player: Player): String {
-        val matching = pilots.filter { it.nickname == player.nickname && it.picture == player.picture }
+        // Pending edits keep their roster slot. New pilots are appended on save.
+        val matching = pilots.filter {
+            it.id == player.id || (it.nickname == player.nickname && it.picture == player.picture)
+        }.toMutableList()
+        if (matching.none { it.id == player.id }) matching.add(player)
         if (matching.size < 2) return player.nickname
         return "${player.nickname} #${matching.indexOfFirst { it.id == player.id } + 1}"
     }
+
+    fun displayIdentity(player: Player) = "${displayName(player)} · ${player.picture.title}"
 
     fun best(player: Player): Int? = records[player.id]?.let(::displayBest)
 
