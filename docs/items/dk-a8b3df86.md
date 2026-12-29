@@ -2,7 +2,7 @@
 id: dk-a8b3df86
 type: task
 created: 2026-12-25
-status: done
+status: todo
 since: 2026-12-29
 area:
 priority: P3
