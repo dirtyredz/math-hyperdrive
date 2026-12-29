@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 class FreightSwipeTest {
     @get:Rule val compose = ComposeHost()
 
-    @Test fun swipesSteerFromMarginMapAndPadAndPauseStillTaps() {
+    @Test fun swipesSteerFromMarginMapPadAndPauseWhichStillTaps() {
         val vm = GameViewModel(GameViewModelTest.Guest(), { 0L }, Dispatchers.Unconfined,
             CoroutineScope(Dispatchers.Unconfined))
         vm.visibility(true)
@@ -66,7 +66,12 @@ class FreightSwipeTest {
         touch(inside(layout.pad.center.x, layout.pad.center.y), -100f)
         assertEquals("pad", next, g.train.head)
 
-        touch(inside(layout.pause.center.x, layout.pause.center.y), 0f)
+        val pause = inside(layout.pause.center.x, layout.pause.center.y)
+        touch(pause, 100f)
+        assertEquals("swipe from Pause", start, g.train.head)
+        assertEquals(Screen.FLIGHT, vm.screen)
+
+        touch(pause, 0f)
         assertEquals(Screen.PAUSE, vm.screen)
     }
 }
