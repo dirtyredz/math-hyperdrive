@@ -47,8 +47,8 @@
   FreightScreen acknowledges each presentation after drawing. FreightLayout maps the
   post-footer area to cells and controls. FreightInput queues crossed boundaries from
   a drag that starts on the resting engine, or one step from a swipe starting anywhere
-  else, including letterbox margins, with each car following the trail. Motion OFF and accessibility actions
-  step directly. After rejection, make-ten has its own lesson and other questions use
+  else, including letterbox margins, or from a tap on a square next to the engine, with each car following
+  the trail. Motion OFF and accessibility actions step directly. After rejection, make-ten has its own lesson and other questions use
   the shared correction card.
 - The hyperdrive opens RushController. RingCourse freezes eight trios at the launch level.
   RushEngine allows 4,400 ms to confirm Fly. Expiry clears steering and shows the

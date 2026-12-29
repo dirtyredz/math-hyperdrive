@@ -48,7 +48,7 @@ src/android/      Gradle setup, catalog and wrapper
         math/Problem.kt, Curriculum.kt  integer expressions, captioned steps and bounded rank bands
         freight/FreightBoard.kt, TrainRoute.kt  constructive warehouse and reversible pickups
         freight/FreightEngine.kt, FreightController.kt  automatic dock delivery, practice and interrupted score protection
-        freight/FreightScreen.kt, FreightLayout.kt, FreightInput.kt  safe-area projection, tracing, swipes and accessible steps
+        freight/FreightScreen.kt, FreightLayout.kt, FreightInput.kt  safe-area projection, tracing, swipes, taps and accessible steps
         freight/FreightScene.kt, WarehouseArt.kt, DockArt.kt, FreightLesson.kt  train, door entry, rejection and make-ten retry
         moon/MoonEngine.kt, MoonRoute.kt  landings, assistance, aim and arc geometry
         moon/MoonController.kt, MoonScreen.kt  gestures, tap confirmation and resumed frames

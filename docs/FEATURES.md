@@ -7,6 +7,7 @@
   On shorter screens the Freight Snake and Moon Hop icons sit beside their labels.
 - Tap the cargo hatch for **Freight Snake**. Drag from the engine to collect crates
   that add up to the answer. Lift to brake, or swipe anywhere else to steer one square.
+  Tapping the square next to the engine moves it there.
   Backtrack to put a crate back. Avoid shelves and your growing train.
   Reach the dock to unload automatically, even while dragging. There is no time limit.
   A wrong load jams at the door and spills. The engine backs out. Try the same board again.

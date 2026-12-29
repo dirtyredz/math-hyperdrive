@@ -35,6 +35,9 @@ internal fun swipe(delta: Offset, threshold: Float): Direction? = when {
     else -> if (delta.y > 0) Direction.DOWN else Direction.UP
 }
 
+internal fun tap(cell: Cell, head: Cell): Direction? =
+    Direction.entries.firstOrNull { head.adjacent(it) == cell && cell.column in 0..4 && cell.row in 0..6 }
+
 internal class FreightInput(private val controller: FreightController, val token: Long) {
     private val game get() = controller.engine
     private val queue = mutableStateListOf<Direction>()
@@ -99,7 +102,8 @@ internal class FreightInput(private val controller: FreightController, val token
     }
 }
 
-// A drag from the resting engine traces a route; a swipe from anywhere else steers one square.
+// A drag from the resting engine traces a route. From anywhere else, a swipe, or a tap on a square next to
+// the engine, steers one square.
 // The touch surface also covers the letterbox margins around the rendered stage. It sees events before
 // the buttons do and consumes only a swipe, so a tap still clicks and a swipe over a button steers.
 internal fun Modifier.freightGestures(
@@ -131,7 +135,11 @@ internal fun Modifier.freightGestures(
                     if (trace) layout.trace(last, point, input::append)
                     last = point
                     if (!change.pressed) {
-                        if (!trace) swipe(point - origin, slop)?.let(input::steer)
+                        if (!trace) {
+                            val direction = if (dragging) swipe(point - origin, slop)
+                                else tap(layout.cell(origin), game.train.head)
+                            direction?.let(input::steer)
+                        }
                         break
                     }
                 }
