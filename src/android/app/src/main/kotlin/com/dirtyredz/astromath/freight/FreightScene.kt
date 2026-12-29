@@ -2,6 +2,11 @@ package com.dirtyredz.astromath.freight
 
 import com.dirtyredz.astromath.drawing.Art
 import com.dirtyredz.astromath.game.Attempt
+import com.dirtyredz.astromath.game.RunEngine
+
+internal val FreightEngine.displayScore: Int
+    get() = if (phase == FreightPhase.CHECK && outcome == Attempt.FIRST) run.score - RunEngine.HIT_POINTS
+        else run.score
 
 internal fun FreightEngine.prompt() = run.current.display(
     assisted || phase == FreightPhase.LESSON || phase == FreightPhase.LOCKED)
@@ -12,7 +17,6 @@ internal fun FreightEngine.guidance() = when (phase) {
     FreightPhase.BACK_OUT -> verdict()
     FreightPhase.LOCKED -> if (outcome == Attempt.FIRST) "Delivered!   +10 pts" else "Delivered!"
     FreightPhase.DRIVING -> when {
-        train.head == board.dock -> loadLine()
         train.bumper != null -> "Blocked   •   Try another way"
         still -> "Tap a neighbour or an arrow"
         cars > 0 -> "$cars ${if (cars == 1) "car" else "cars"}   •   Mind your tail"
@@ -29,7 +33,7 @@ private fun Art.header(l: FreightLayout, g: FreightEngine, signal: Int) {
         box(47f + it * 45, l.bar + 65, 38f, 7f, 3f, if (it < g.cars) aqua else 0xff415973.toInt())
     }
     label("${g.run.index + 1} / 6", 382f, l.bar + 45, 30f, snow, 110f)
-    label("${g.run.score} pts", 509f, l.bar + 45, 32f, amber, 134f)
+    label("${g.displayScore} pts", 509f, l.bar + 45, 32f, amber, 134f)
     plate(604f, l.bar, 94f, 90f)
     for (x in listOf(635f, 657f)) box(x, l.bar + 27, 10f, 36f, 3f, snow)
 
@@ -65,21 +69,24 @@ private fun Art.controls(l: FreightLayout, g: FreightEngine, signal: Int) {
     }
     if (!g.still) label("SWIPE", 225f, pad.center.y, 18f, pale)
     val action = l.action
-    val ready = g.canDeliver || g.needsNext
-    val text = when {
-        g.needsNext -> "Next"
-        g.phase == FreightPhase.LOCKED -> "+1 car"
-        g.phase == FreightPhase.DRIVING -> "Deliver"
-        else -> "Checking"
+    if (g.needsNext) {
+        box(action.left, action.top, action.width, action.height, 18f, aqua, snow)
+        label("Next", action.center.x, action.center.y, 34f, night)
+    } else {
+        val status = when (g.phase) {
+            FreightPhase.DRIVING -> "Reach the dock"
+            FreightPhase.LOCKED -> "+1 car"
+            FreightPhase.SPILL -> g.verdict()
+            FreightPhase.BACK_OUT -> "Try again"
+            else -> "Checking"
+        }
+        label(status, action.center.x, action.center.y, 32f, signal, action.width - 12)
     }
-    if (ready) box(action.left, action.top, action.width, action.height, 18f, aqua, snow)
-    else plate(action.left, action.top, action.width, action.height, 0xff496477.toInt(), 18f)
-    label(text, action.center.x, action.center.y, 34f,
-        if (ready) night else if (g.phase == FreightPhase.LOCKED) aqua else pale, action.width - 12)
     if (l.hints && l.height - pad.bottom >= 88) {
         val hint = when {
             g.phase == FreightPhase.LOCKED -> "New car attached"
-            g.submitted != null -> "Dock scan"
+            g.submitted?.correct == true -> "Unloading"
+            g.submitted != null -> "Load doesn't fit"
             g.still -> "Step back to undo a pickup"
             g.train.trail.size == 1 -> "Swipe below the map to steer"
             else -> "Trace back to undo a pickup"

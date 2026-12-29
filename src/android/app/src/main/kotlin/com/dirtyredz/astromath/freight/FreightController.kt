@@ -40,14 +40,12 @@ internal class FreightController(
     }
 
     fun begin(token: Long) = input(token) { this.begin() }
-    fun move(direction: Direction, token: Long) = input(token) { this.move(direction) }
+    fun move(direction: Direction, token: Long) = input(token) {
+        if (phase != FreightPhase.DRIVING) return@input
+        this.move(direction)
+        if (assisted) submitted?.let { cue(if (it.correct) Cue.BOLT else Cue.KNOCK) }
+    }
     fun release(token: Long) = input(token) { this.release() }
     fun next(token: Long) = input(token) { this.next() }
     fun tryAgain(token: Long) = input(token) { this.tryAgain() }
-    fun deliver(token: Long) = input(token) {
-        if (canDeliver) {
-            this.deliver()
-            if (assisted) cue(if (checkNotNull(submitted).correct) Cue.BOLT else Cue.KNOCK)
-        }
-    }
 }

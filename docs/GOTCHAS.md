@@ -35,6 +35,7 @@
 - Freight accepts zero answers to keep four band-40 slots possible. Reversing into
   the first car undoes the actual pickup. A second miss resolves the ranked score
   but leaves the delivery unfinished. Keep the lesson and practice through pause.
+  Resolve points on arrival for quiet saves, show them after entry.
   Acknowledge each new presentation token after drawing, including on resume.
   On a resolved sixth, Pause and Home queue a quiet save and freeze the presentation.
   Reuse the receipt after delivery. FreightSessionTest interrupts check, spill and backup

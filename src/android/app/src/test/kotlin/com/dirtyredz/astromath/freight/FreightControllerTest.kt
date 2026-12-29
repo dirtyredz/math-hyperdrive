@@ -10,8 +10,8 @@ import org.junit.Test
 internal fun FreightController.submitRoute(wrong: Boolean = false) {
     val token = engine.token
     engine.board.path(wrong = wrong).forEach { move(it, token) }
-    assertTrue(engine.canDeliver)
-    deliver(token)
+    assertEquals(engine.board.dock, engine.train.head)
+    assertNotNull(engine.submitted)
 }
 
 class FreightControllerTest {
@@ -31,7 +31,7 @@ class FreightControllerTest {
         assertEquals(engine.board.start, engine.train.head)
         assertFalse(engine.steering)
         game.submitRoute(wrong = true)
-        game.deliver(engine.token)
+        game.move(Direction.DOWN, engine.token)
         assertEquals(listOf(Cue.START, Cue.KNOCK), cues)
         assertTrue(engine.run.canRetry)
     }
@@ -40,14 +40,12 @@ class FreightControllerTest {
         val token = engine.token
         game.begin(token)
         engine.board.path().forEach { game.move(it, token) }
-        game.deliver(token)
-        assertFalse(engine.canDeliver)
-        game.pause()
+        assertEquals(FreightPhase.CHECK, engine.phase)
         assertFalse(engine.steering)
+        game.pause()
         game.resume()
         game.move(Direction.DOWN, token)
-        assertTrue(engine.canDeliver)
-        game.deliver(engine.token)
+        assertEquals(engine.board.dock, engine.train.head)
         game.presented(engine.token)
         time += 60_000
         game.pause()
@@ -62,7 +60,7 @@ class FreightControllerTest {
             game.advanceFrame()
         }
         time += 50
-        game.deliver(engine.token)
+        game.advanceFrame()
         assertEquals(FreightPhase.LOCKED, engine.phase)
         assertEquals(listOf(Cue.START, Cue.BOLT), cues)
         assertTrue(quiet.isEmpty())

@@ -10,6 +10,49 @@ internal fun FreightEngine.verdict() = when (phase) {
     else -> ""
 }
 
+private fun Art.doorLoad(load: Delivery, phase: FreightPhase, elapsed: Long) {
+    val crates = load.crates.ifEmpty { listOf(0) }
+    val pitch = minOf(118f, 630f / crates.size)
+    val size = pitch / 118f
+    val tail = crates.lastIndex * pitch
+    val spill = phase == FreightPhase.SPILL
+    val progress = if (spill) 1f else elapsed / FreightPhase.CHECK.duration.toFloat()
+    val fall = if (spill) elapsed / FreightPhase.SPILL.duration.toFloat() else 0f
+    val impact = 6f + 50f * size
+    val front = when {
+        load.correct -> 126f - (230f + tail) * (progress / .94f).coerceAtMost(1f)
+        progress < .5f -> 126f + (impact - 126f) * progress * 2
+        progress < .65f -> impact
+        else -> impact + (126f - impact) * ((progress - .65f) / .35f).coerceAtMost(1f)
+    }
+
+    box(-68f, -58f, 136f, 24f, 3f, night)
+    stripes(-67f, -50f, 7)
+    group(0f, 0f) {
+        c.clipRect(-320f, -35f, 320f, 816f)
+        box(-68f, -35f, 136f, 222f + tail, 8f, night, alloy, 3f)
+        for (y in -20..(166 + tail).toInt() step 32) {
+            box(-59f, y.toFloat(), 118f, 20f, 6f, 0xff496477.toInt(), bottom = slate)
+        }
+        if (!load.correct) {
+            val opening = 68f - 47f * (progress * 3).coerceAtMost(1f)
+            for (x in listOf(-74f, opening)) {
+                box(x, -32f, 74f - opening, 38f, 4f, reject, night, 3f)
+                box(x, -3f, 74f - opening, 7f, 2f, snow)
+            }
+        }
+        crates.forEachIndexed { i, n ->
+            val side = if (i % 2 == 0) -1 else 1
+            val x = side * (150f + i * 12) * fall
+            val y = front + i * pitch - 85 * fall + 850 * fall * fall
+            group(x, y, size, side * fall * (95 + i * 21)) { crate(n, !load.correct) }
+        }
+    }
+    if (!load.correct && progress in 0.5f..0.75f) {
+        mirror(0f) { path("M60 15L98 6M59 32L95 50M51 48L70 79", amber, 7f) }
+    }
+}
+
 internal fun Art.dockFeedback(l: FreightLayout, g: FreightEngine, signal: Int) {
     if (g.phase == FreightPhase.BACK_OUT || g.phase == FreightPhase.LESSON) {
         group(360f, l.top, l.scale) {
@@ -20,7 +63,11 @@ internal fun Art.dockFeedback(l: FreightLayout, g: FreightEngine, signal: Int) {
     val load = g.submitted ?: return
     val win = g.phase == FreightPhase.LOCKED
     val spill = g.phase == FreightPhase.SPILL
-    val fall = if (!spill) 0f else if (g.still) .78f else g.elapsed / 1000f
+    if (!g.still && !win) {
+        group(360f, l.top, l.scale) { doorLoad(load, g.phase, g.elapsed) }
+        return
+    }
+    val fall = if (spill) .78f else 0f
     val y = l.top + l.pitch * 2.1f
     group(360f, y, minOf(1f, l.pitch / 103)) {
         c.translate(-360f, 0f)

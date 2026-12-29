@@ -85,6 +85,12 @@ internal class FreightInput(private val controller: FreightController, val token
         progress += ms.coerceIn(0f, 50f) * .003f
         if (progress < 1f) return
         controller.move(queue.removeAt(0), token)
+        if (token != game.token) {
+            queue.clear()
+            tracing = false
+            progress = 0f
+            return
+        }
         progress = if (moving) progress - 1 else 0f
         checkFront()
         if (!tracing && !moving) controller.release(token)
