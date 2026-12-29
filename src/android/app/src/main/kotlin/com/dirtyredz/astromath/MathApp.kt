@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.astromath.board.BoardChrome
@@ -51,7 +52,11 @@ internal fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTex
         val editing = vm.screen == Screen.ADD || vm.screen == Screen.EDIT
         val width = minOf(maxWidth, maxHeight * if (editing) 1f else .5625f)
         val height = minOf(maxHeight, width * 2.25f)
-        Box(Modifier.size(width, height)) {
+        val flight = vm.game
+        // Freight takes the whole area so swipes that start in the letterbox margins still steer.
+        if (vm.screen == Screen.FLIGHT && flight is FreightController) {
+            FreightScreen(flight, vm, board, stage = DpSize(width, height))
+        } else Box(Modifier.size(width, height)) {
             when (vm.screen) {
                 Screen.HUB -> ShipHub(vm)
                 Screen.SHOP -> ShopScreen(vm.session.shop, vm.shopFlow, vm::preview, vm::reviewPurchase,
@@ -60,7 +65,6 @@ internal fun Routes(modifier: Modifier, vm: GameViewModel, board: Boolean, onTex
                 Screen.SETTINGS -> SettingsScreen(vm, board)
                 Screen.FLIGHT -> when (val game = vm.game) {
                     is PatrolController -> CockpitScreen(game, vm.foreground, vm.session.shop.equipped, vm::pause)
-                    is FreightController -> FreightScreen(game, vm, board)
                     is MoonController -> MoonScreen(game, vm)
                     is RushController -> RushScreen(game, vm)
                     is ReactorController -> ReactorScreen(game, vm)
