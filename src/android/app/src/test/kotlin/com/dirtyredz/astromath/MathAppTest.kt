@@ -96,11 +96,13 @@ class MathAppTest {
             node.boundsInRoot.also { assertTrue("$title $it", it.width >= 48f && it.height >= 48f) }
         }
         assertTrue(bounds.zipWithNext().all { (a, b) -> a.bottom <= b.top })
-        fun click(title: String) {
-            assertTrue(nodes().getValue(title).config[SemanticsActions.OnClick].action!!.invoke())
+        fun click(title: String, controls: Map<String, SemanticsNode> = nodes()) {
+            assertTrue(controls.getValue(title).config[SemanticsActions.OnClick].action!!.invoke())
         }
-        click("Sound   OFF")
-        click("Motion   ON")
+        // Both taps can arrive before the next frame refreshes the callbacks.
+        click("Sound   OFF", buttons)
+        assertFalse(guest.device.muted)
+        click("Motion   ON", if (board) buttons else nodes())
         assertFalse(guest.device.muted)
         assertTrue(guest.device.reduced)
         assertTrue(nodes().keys.containsAll(listOf("Sound   ON", "Motion   OFF")))

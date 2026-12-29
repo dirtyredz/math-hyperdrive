@@ -19,10 +19,12 @@ internal fun StationPause(title: String, vm: GameViewModel, leaveLabel: String =
         }
         val settings = vm.settings
         PilotButton(top + 133, if (settings.muted) "Sound   OFF" else "Sound   ON", 51f, 310f) {
-            vm.configure(settings.copy(muted = !settings.muted))
+            val current = vm.settings
+            vm.configure(current.copy(muted = !current.muted))
         }
         PilotButton(top + 208, if (settings.reduced) "Motion   OFF" else "Motion   ON", 51f, 310f) {
-            vm.configure(settings.copy(reduced = !settings.reduced))
+            val current = vm.settings
+            vm.configure(current.copy(reduced = !current.reduced))
         }
         PilotButton(top + 296, "Resume", 51f, 310f, primary = true, action = vm::resume)
         PilotButton(top + 371, leaveLabel, 51f, 310f, action = vm::hub)
