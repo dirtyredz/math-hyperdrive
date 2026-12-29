@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
 
@@ -99,7 +100,8 @@ internal class FreightInput(private val controller: FreightController, val token
 }
 
 // A drag from the resting engine traces a route; a swipe from anywhere else steers one square.
-// The touch surface also covers the letterbox margins around the rendered stage.
+// The touch surface also covers the letterbox margins around the rendered stage. It sees events before
+// the buttons do and consumes only a swipe, so a tap still clicks and a swipe over a button steers.
 internal fun Modifier.freightGestures(
     layout: FreightLayout,
     input: FreightInput,
@@ -108,26 +110,28 @@ internal fun Modifier.freightGestures(
 ) =
     pointerInput(input, layout) {
         awaitEachGesture {
-            val down = awaitFirstDown()
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val bounds = stage()
             val scale = FreightLayout.WIDTH / bounds.width
             val corner = bounds.topLeft
             val origin = (down.position - corner) * scale
             val trace = layout.cell(origin) == game.train.head && !game.steering
-            down.consume()
             if (trace) input.start()
             var last = origin
+            var dragging = trace
             try {
                 while (true) {
-                    val event = awaitPointerEvent()
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.singleOrNull() ?: break
                     if (change.id != down.id || change.isConsumed || game.token != input.token) break
-                    change.consume()
                     val point = (change.position - corner) * scale
+                    val slop = viewConfiguration.touchSlop * scale
+                    dragging = dragging || swipe(point - origin, slop) != null
+                    if (dragging) change.consume()
                     if (trace) layout.trace(last, point, input::append)
                     last = point
                     if (!change.pressed) {
-                        if (!trace) swipe(point - origin, viewConfiguration.touchSlop * scale)?.let(input::steer)
+                        if (!trace) swipe(point - origin, slop)?.let(input::steer)
                         break
                     }
                 }
