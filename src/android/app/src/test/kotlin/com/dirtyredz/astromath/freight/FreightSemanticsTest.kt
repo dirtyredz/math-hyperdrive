@@ -3,28 +3,21 @@ package com.dirtyredz.astromath.freight
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import com.dirtyredz.astromath.ComposeHost
 import com.dirtyredz.astromath.math.spoken
 import com.dirtyredz.astromath.session.GameViewModel
 import com.dirtyredz.astromath.session.GameViewModelTest
 import com.dirtyredz.astromath.session.Screen
-import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -32,6 +25,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w360dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FreightSemanticsTest {
+    @get:Rule val compose = ComposeHost()
+
     @Test fun accessibleStepsPauseStillRejectionsAndWorkedRetryWithoutAnimation() {
         val store = GameViewModelTest.Guest().apply { device = device.withMotion(false) }
         val vm = GameViewModel(store, { 0L }, Dispatchers.Unconfined, CoroutineScope(Dispatchers.Unconfined))
@@ -39,21 +34,12 @@ class FreightSemanticsTest {
         vm.startFreight()
         val controller = vm.game as FreightController
         val g = controller.engine
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        activity.setContent { FreightScreen(controller, vm, board = false, paused = vm.screen == Screen.PAUSE) }
-        val looper = shadowOf(activity.mainLooper)
-        looper.idle()
-        val host = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
-        val view = host.getChildAt(0)
+        compose.show { FreightScreen(controller, vm, board = false, paused = vm.screen == Screen.PAUSE) }
+        val view = compose.view
         val provider = checkNotNull(view.accessibilityNodeProvider)
         val canvas = Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888))
         fun refresh(): Map<String, Int> {
-            Snapshot.sendApplyNotifications()
-            looper.idleFor(Duration.ofMillis(80))
-            view.draw(canvas)
-            looper.idleFor(Duration.ofMillis(40))
-            val nodes = (view as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
-            return nodes.mapNotNull { node ->
+            return compose.nodes { view.draw(canvas) }.mapNotNull { node ->
                 val title = node.config.getOrNull(SemanticsProperties.ContentDescription)?.singleOrNull()
                     ?: return@mapNotNull null
                 title to node.id

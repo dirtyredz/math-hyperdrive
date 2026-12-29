@@ -1,25 +1,18 @@
 package com.dirtyredz.astromath
 
-import android.view.ViewGroup
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.*
 import com.dirtyredz.astromath.board.BoardChrome
 import com.dirtyredz.astromath.session.*
 import com.dirtyredz.astromath.storage.PlayerStore
-import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -27,6 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w320dp-h640dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MathAppTest {
+    @get:Rule val compose = ComposeHost()
+
     private val guest = GameViewModelTest.Guest()
     private val store = object : PlayerStore by guest {
         override fun load(): PlayerSession {
@@ -35,10 +30,9 @@ class MathAppTest {
         }
     }
     private val vm = GameViewModel(store, { 0L }, Dispatchers.Unconfined, CoroutineScope(Dispatchers.Unconfined))
-    private val activity by lazy { Robolectric.buildActivity(ComponentActivity::class.java).setup().get() }
 
     private fun show(board: Boolean = false) {
-        activity.setContent {
+        compose.show {
             val full = Modifier.fillMaxSize()
             if (board) BoardChrome(full, {}) { Routes(full, vm, true) {} }
             else Routes(full, vm, false) {}
@@ -46,11 +40,7 @@ class MathAppTest {
     }
 
     private fun nodes(): Map<String, SemanticsNode> {
-        Snapshot.sendApplyNotifications()
-        shadowOf(activity.mainLooper).idleFor(Duration.ofMillis(80))
-        val host = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
-        val root = host.getChildAt(0) as RootForTest
-        return root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).mapNotNull { node ->
+        return compose.nodes().mapNotNull { node ->
             node.config.getOrNull(SemanticsProperties.ContentDescription)?.singleOrNull()?.let { it to node }
         }.toMap()
     }

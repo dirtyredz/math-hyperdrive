@@ -27,6 +27,8 @@
   A selected tab loses its redundant click action, so keep Fly through separate.
   Robolectric 4.16.1 can return empty provider nodes under legacy graphics. Follow
   RushSemanticsTest and use native graphics, checking descriptions, classes and bounds first.
+  For changes after input, use ComposeHost to advance a test-local Compose frame
+  before reading semantics. Idling the Android looper alone can leave the old labels in place.
 - **A finished write can outlive its screen** -> closing the database in `onCleared` breaks the
   transaction, and a new screen can load before the write lands -> never close the app's store,
   and send every load and write through GameViewModel's `stored` so they run in request order.
