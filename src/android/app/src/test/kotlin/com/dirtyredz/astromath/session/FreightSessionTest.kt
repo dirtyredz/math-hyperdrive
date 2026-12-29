@@ -130,6 +130,22 @@ class FreightSessionTest {
         store.writes.forEach { assertSame(vm.pending, it) }
     }
 
+    @Test fun failedQuietSaveHoldsHubUntilRetryCommitsTheReceiptOnce() = with(Round()) {
+        store.guest.unavailable = true
+        miss()
+        game.submitRoute(wrong = true)
+        vm.pause()
+        vm.hub()
+        assertEquals(Screen.FAILED, vm.screen)
+        assertTrue(store.guest.attempts.isEmpty())
+        store.guest.unavailable = false
+        vm.retry()
+        assertEquals(Screen.HUB, vm.screen)
+        assertEquals(6, vm.player.savedPatrols)
+        assertSame(store.writes.first(), store.guest.attempts.single())
+        store.writes.forEach { assertSame(store.writes.first(), it) }
+    }
+
     @Test fun delayedSuccessPrecedesHubReloadAndSurvivesScopeCancellation() {
         for (exit in listOf("hub", "clear", "finish")) with(Round(delayed = true)) {
             game.submitRoute()
