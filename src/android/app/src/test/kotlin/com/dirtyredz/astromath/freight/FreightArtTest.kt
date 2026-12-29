@@ -150,10 +150,16 @@ class FreightArtTest {
         draw(g, board)
         for (i in 1..5) {
             val p = board.point(g.train.behind(i))
-            val lights = bounds(aqua, p.x.toInt() - 39, p.y.toInt() - 39, 78, 78)
-            assertFalse(lights.isEmpty)
             val horizontal = g.train.behind(i).row == g.train.behind(i + 1).row
-            assertEquals(horizontal, lights.height() > lights.width())
+            // Probe both side lamps away from the mint rail through the centre.
+            for (side in listOf(-40, 40)) for (along in listOf(-20, 20)) {
+                fun pixel(x: Int, y: Int) = bitmap.getPixel(
+                    (p.x + x * board.scale).toInt(), (p.y + y * board.scale).toInt())
+                assertEquals("car $i side $side along $along", aqua,
+                    if (horizontal) pixel(along, side) else pixel(side, along))
+                assertNotEquals("car $i rotated", aqua,
+                    if (horizontal) pixel(side, along) else pixel(along, side))
+            }
         }
         g.board.path().drop(7).forEach { g.move(it) }
         g.deliver()
