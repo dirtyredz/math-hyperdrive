@@ -23,8 +23,12 @@ internal fun Art.stripes(x: Float, y: Float, count: Int) {
     repeat(count) { group(x + it * 20, y) { path("M0 12L7 0H17L10 12Z", amber) } }
 }
 
-private fun Art.lamp(x: Float, y: Float, w: Float, h: Float, color: Int) {
-    glow(x + w / 2, y + h / 2, maxOf(w, h) * .8f + 10, (color and 0xffffff) or 0x50000000)
+private fun Art.lamp(x: Float, y: Float, w: Float, h: Float, color: Int, blur: Float? = null) {
+    val radius = maxOf(w, h) * .8f + 10
+    group(x + w / 2, y + h / 2) {
+        if (blur != null) c.scale(w / 2 + blur, h / 2 + blur) else c.scale(radius, radius)
+        glow(0f, 0f, 1f, (color and 0xffffff) or 0x50000000)
+    }
     box(x, y, w, h, 3f, color)
 }
 
@@ -101,7 +105,7 @@ private fun Art.car() {
     box(-37f, -45f, 74f, 90f, 7f, 0xff0c202b.toInt())
     box(-32f, -36f, 64f, 72f, 5f, 0xff6be5df.toInt(), bottom = 0xff0c4356.toInt())
     repeat(5) { box(-25f, -23f + it * 11, 50f, 7f, 1f, 0xff8bdddb.toInt(), bottom = 0xff155365.toInt()) }
-    for (x in listOf(-44f, 36f)) lamp(x, -32f, 8f, 64f, aqua)
+    for (x in listOf(-44f, 36f)) lamp(x, -32f, 8f, 64f, aqua, blur = 8f)
 }
 
 private fun Art.locomotive() {
@@ -118,7 +122,7 @@ private fun Art.locomotive() {
     plate(-32f, 17f, 64f, 28f, radius = 4f)
     repeat(4) { box(-25f, 21f + it * 7, 50f, 3f, 1f, 0xff688099.toInt()) }
     for (x in listOf(-28f, 12f)) lamp(x, -50f, 16f, 9f, 0xffffffc8.toInt())
-    lamp(-33f, 49f, 66f, 6f, amber)
+    lamp(-33f, 49f, 66f, 6f, amber, blur = 16f)
 }
 
 internal fun Art.train(l: FreightLayout, g: FreightEngine, input: FreightInput?) {
