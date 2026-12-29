@@ -4,7 +4,7 @@
 
 [Cargo Catch and Comet Rush · 0.1.23](catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs` and `node docs/mockups/catch-restyle/sprites.mjs`.
 
-[Freight Snake](freight-snake/index.html) is a proposed replacement for Cargo Catch. Open the page offline for the animated run. Regenerate the phone and wall frames with `node docs/mockups/freight-snake/export.mjs`.
+[Freight Snake](freight-snake/index.html) is a proposed replacement for Cargo Catch. The review page needs only the adjacent PNGs and looping WebP. The publisher disables scripts. With FFmpeg on PATH, regenerate the preview and phone and wall frames from `scene.js` with `node docs/mockups/freight-snake/export.mjs`.
 
 ## Comet Rush · S2d proposal
 

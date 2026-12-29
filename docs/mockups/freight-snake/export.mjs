@@ -1,38 +1,32 @@
-import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
-import { capture } from "../capture.mjs";
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs'
+import { capture } from '../capture.mjs'
 
-process.chdir(import.meta.dirname);
-const page = readFileSync("index.html", "utf8");
-const frames = new Map();
-try {
-  for (const id of ["open","draw","long","dock","tip","back","teach","ready","win","board-long","board-tip"]) {
-    const board = id.startsWith("board-");
-    const name = board ? id : "phone-" + id;
-    writeFileSync(name+".html",page.replace("<body>",'<body data-frame="'+name+'">'),{flag:"wx"});
-    frames.set(name, board ? [1080,1920] : [720,1600]);
+process.chdir(import.meta.dirname)
+const page = readFileSync('index.html', 'utf8')
+const frames = new Map()
+
+async function exportPreview({ evaluate }) {
+  const fps = 20
+  const samples = []
+  for (let i = 0; i < 15 * fps; i++) {
+    const png = await evaluate(`previewFrame(${i / fps})`)
+    samples.push(Buffer.from(png, 'base64'))
   }
-  await capture(frames,{ready:"window.painted",
-    async checkPlayback({navigate,evaluate}){
-      await navigate("index.html");
-      const result=await evaluate(`(async()=>{
-        const wait=ms=>new Promise(r=>setTimeout(r,ms))
-        for(let i=0;i<100&&!window.painted;i++)await wait(30)
-        const play=document.querySelector("#play")
-        const snapshot=()=>document.querySelector("#preview").toDataURL()
-        const initial=snapshot()
-        play.click()
-        await wait(1200)
-        play.click()
-        const paused=snapshot()
-        await wait(200)
-        if (initial===paused||paused!==snapshot()||play.textContent!=="Resume preview") return "pause failed"
-        play.click()
-        for(let i=0;i<180&&play.textContent==="Pause preview";i++)await wait(100)
-        return play.textContent
-      })()`,{awaitPromise:true})
-      if(result!=="Replay preview")throw Error(result)
-    }
-  });
+  execFileSync('ffmpeg', [
+    '-loglevel', 'error', '-y', '-framerate', String(fps), '-f', 'image2pipe', '-i', 'pipe:0',
+    '-vf', 'scale=504:1120', '-c:v', 'libwebp_anim', '-quality', '85', '-loop', '0', 'preview.webp',
+  ], { input: Buffer.concat(samples), windowsHide: true })
+}
+
+try {
+  for (const [, name] of page.matchAll(/<img src="\.\/((?:phone|board)-[a-z]+)\.png"/g)) {
+    const html = `<!doctype html><meta charset="utf-8"><body style="margin:0" data-frame="${name}">
+      <canvas style="display:block"></canvas><script src="./scene.js"></script>`
+    writeFileSync(name + '.html', html, { flag: 'wx' })
+    frames.set(name, name.startsWith('board-') ? [1080, 1920] : [720, 1600])
+  }
+  await capture(frames, { ready: 'window.painted', checkPlayback: exportPreview })
 } finally {
-  for (const name of frames.keys()) unlinkSync(name+".html");
+  for (const name of frames.keys()) unlinkSync(name + '.html')
 }

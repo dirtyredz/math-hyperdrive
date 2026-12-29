@@ -5,7 +5,7 @@
     "docs/mockups/catch/export.mjs",
     "docs/mockups/catch-restyle/{export,sprites}.mjs",
     "docs/mockups/console/export.mjs",
-    "docs/mockups/freight-snake/export.mjs",
+    "docs/mockups/freight-snake/{export.mjs,scene.js,review.test.mjs}",
     "docs/mockups/moon/export.mjs",
     "docs/mockups/reactor/export.mjs",
     "docs/mockups/reactor-meltdown/{export,sprites}.mjs",
@@ -14,6 +14,7 @@
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs"
   ],
+  "ignoreBinaries": ["ffmpeg"],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     "src/script-run/script-run.mjs": ["exports"]
