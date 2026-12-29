@@ -24,7 +24,7 @@ Acceptance: tapping a board square directly up, down, left or right of the truck
 Metric: share of legal squares next to the truck that move it when tapped, plus diagonal and distant taps, swipe, Pause tap, trace-back undo, delivery and score.
 Method: same driver on the baseline and candidate APK on an emulator, Motion ON.
 Target: every legal adjacent tap moves one step; diagonal and distant taps do nothing; the rest unchanged.
-Baseline: v0.1.27.
+Baseline: v0.1.27 (measured 2026-12-29, three runs): 0 of 7 adjacent taps move the truck; diagonal, distant and off-board taps do nothing; swipe 6/6 start points; Pause and trace-back undo work; score 60 (.tmp/validate-dd740c5d/measured.json).
 
 ## Owner asks (verbatim)
 
