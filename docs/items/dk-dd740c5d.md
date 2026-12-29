@@ -33,6 +33,7 @@ Baseline: v0.1.27 (measured 2026-12-29, three runs): 0 of 7 adjacent taps move t
 | "Make taping a square next to the truck also move it" | Tap input in Freight Snake | Emulator compare v0.1.27 against the candidate |
 
 Built: ANU fastCheck and androidDebug passed on 8982785. Validator compare PASS (bf2a3b8 vs 8982785, Folkvangr): adjacent taps 0/21 before, 21/21 after; invalid taps, swipe, Pause, undo, delivery and score unchanged.
+Sign-off found a double-tap overshoot, fixed in fd81421. Validator compare PASS again (bf2a3b8 vs fd81421, Folkvangr): adjacent taps 0/21 before, 21/21 after; double tap stops on the tapped square with no delivery.
 
 ## Notes
 
