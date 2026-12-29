@@ -43,6 +43,7 @@ class GameViewModel(
         private set
     var loadingPlayer by mutableStateOf<Player?>(null)
         private set
+    private var afterSave = Screen.RESULTS
     internal lateinit var game: ActiveGame
         private set
 
@@ -121,7 +122,9 @@ class GameViewModel(
         }
         if (destination !in allowed) return
         if (screen == Screen.PAUSE && (game as? FreightController)?.engine?.finalResolved == true) {
-            load(null, Screen.HUB, store::load)
+            // The quiet save may have failed, so stay on the receipt until it commits.
+            afterSave = Screen.HUB
+            save(Screen.LOADING)
             return
         }
         if (destination == Screen.SHOP) shopFlow.enter(session.shop)
@@ -186,6 +189,7 @@ class GameViewModel(
     }
 
     private fun protect(receipt: RunCommit) {
+        pending = receipt
         viewModelScope.launch {
             val saved = finished { store.complete(receipt) }
             if (saved != null) current = saved.session
@@ -193,6 +197,7 @@ class GameViewModel(
     }
 
     private fun begin(station: Station) {
+        afterSave = Screen.RESULTS
         val complete: (RunCommit) -> Unit = { receipt ->
             pending = receipt
             save()
@@ -231,8 +236,8 @@ class GameViewModel(
         return saved
     }
 
-    private fun save() {
-        screen = Screen.SAVING
+    private fun save(waiting: Screen = Screen.SAVING) {
+        screen = waiting
         val rush = game as? RushController
         if (rush != null) {
             viewModelScope.launch {
@@ -256,7 +261,7 @@ class GameViewModel(
             }
             result = saved
             current = saved.session
-            screen = Screen.RESULTS
+            screen = afterSave
             game.saveSucceeded()
         }
     }

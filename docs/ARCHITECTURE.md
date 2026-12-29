@@ -41,7 +41,7 @@
   write through GameViewModel if the sixth answer has resolved. Results waits for delivery.
   The normal save resends that receipt after the last locked load.
   PatrolStore recognizes the retry, so only one receipt earns credit.
-  Leaving Pause for the hub reloads the session behind the queued write.
+  Leaving Pause for the hub resends the receipt and opens the hub only after it commits.
   FreightScreen acknowledges each presentation after drawing. FreightLayout maps the
   post-footer area to cells and controls. FreightInput queues crossed boundaries or
   swipe steps, with each car following the trail. Motion OFF and accessibility actions
