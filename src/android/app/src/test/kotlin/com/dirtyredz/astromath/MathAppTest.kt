@@ -45,21 +45,40 @@ class MathAppTest {
         }.toMap()
     }
 
-    @Test fun customizeAndPendingKeepTheSameRosterNumberAndPicture() {
+    private fun openCustomize() {
         vm.navigate(Screen.LOCKER)
         vm.navigate(Screen.CUSTOMIZE)
+        assertEquals(Screen.CUSTOMIZE, vm.screen)
+    }
+
+    @Test fun customizeShowsRosterNumberAndPicture() {
+        openCustomize()
         show()
         assertTrue("Guest #2 · Ship" in nodes())
+    }
+
+    @Test fun pendingSaveKeepsRosterNumberAndPicture() {
+        openCustomize()
         assertTrue(store.queue.tryLock())
         try {
             guest.loadFailed = true
             vm.savePilot(vm.player)
+            assertEquals(Screen.LOADING, vm.screen)
+            show()
             assertTrue(nodes().keys.any { it.startsWith("Loading pilot. Guest #2 · Ship.") })
         } finally {
             store.queue.unlock()
         }
         assertEquals(Screen.LOAD_FAILED, vm.screen)
-        assertTrue(nodes().keys.any { it.contains("Guest #2 · Ship") })
+    }
+
+    @Test fun failedSaveKeepsRosterNumberAndPicture() {
+        openCustomize()
+        guest.loadFailed = true
+        vm.savePilot(vm.player)
+        assertEquals(Screen.LOAD_FAILED, vm.screen)
+        show()
+        assertTrue(nodes().keys.any { it.startsWith("Couldn’t load pilot. Guest #2 · Ship.") })
     }
 
     @Test fun pendingAddsAndEditsUseTheIncomingRosterOrder() {
