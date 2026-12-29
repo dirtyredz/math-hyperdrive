@@ -4,15 +4,16 @@
 
 - Open the last pilot's portrait hub (Guest on first launch). Tap Play for a six-question
   Sum Patrol, or tap Switch and then Fly beside another pilot.
-  On shorter screens the Cargo Catch and Moon Hop icons sit beside their labels.
-- Tap the cargo hatch for **Cargo Catch**. Slide along the bottom strip to catch the
-  numbered cargo pod that solves the question. Three pods parachute down together over 6.3 seconds.
-  A wrong pod settles in the net, gets a red X and splits apart over 1.2 seconds.
-  If the net misses, all three pods burst on the deck. With Motion OFF, take your time choosing a lane
-  and tap **Catch** to submit. Wrong catches go straight to the lesson in this mode.
-  First catches earn 10 points each. A wrong catch or
-  empty net shows the working and offers a retry. A second miss highlights the answer. Finish six to save and see your Catch
-  best for that grade. Play again opens the same game at the earned rank.
+  On shorter screens the Freight Snake and Moon Hop icons sit beside their labels.
+- Tap the cargo hatch for **Freight Snake**. Drag from the engine to collect crates
+  that add up to the answer. Lift to brake or swipe the pad to steer one square.
+  Backtrack to put a crate back. Avoid shelves and your growing train.
+  Stop at the dock and tap **Deliver**. There is no time limit.
+  A wrong load spills and the engine backs out. Try the same board again.
+  After a second miss, follow the worked example and practise until you deliver the right load.
+  With Motion OFF, tap adjacent squares or arrows and use **Next** to step through a rejection.
+  Each delivery adds a car. First tries earn 10 points each. Finish six to see your
+  grade best, including earlier Cargo Catch scores, and replay at your earned rank.
 - Tap the lunar airlock for **Moon Hop**. Drag from the boots and release to jump to
   the highlighted answer. Return to the boots to cancel. With Motion OFF, tap a rock
   and confirm with **Hop**. A miss bounces you back for a worked example and retry.
@@ -76,7 +77,7 @@
   share Sound and Motion switches. Sound controls effects only. The sky keeps
   moving through misses and retries until you pause. Motion OFF cuts
   between planetary views and keeps targets at rest with the same deadline.
-- Each saved Sum Patrol, Cargo Catch, Moon Hop or Reactor Repair score earns the same number of shop points. Open **Shop**
+- Each saved Sum Patrol, Freight Snake, Moon Hop or Reactor Repair score earns the same number of shop points. Open **Shop**
   beside Play to preview the seven sidekicks. Tempo starts equipped. Confirm the price
   and remaining balance to unlock Ripple (140), Purl (160), Fizz (180), Bud (200),
   Prism (220) or Nimbus (240). Tap **Equip** to fly with an owned sidekick for free.

@@ -15,7 +15,7 @@
   Count rules-2 receipts per pilot. A failed count must fail loading.
   Keep receipts append-only. Duplicate validation counts earlier rows for the pilot
   in insertion order so a late retry can recover its original promotion.
-- The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Planet Catch, Moon Hop and Reactor Repair receipts
+- The shop counts rules-1 and rules-2 Sum Patrol receipts and rules-2 Freight Snake, Moon Hop and Reactor Repair receipts
   for mission `six`. Ranks count rules 2 across the four ranked games. Keep Device bests on Sum Patrol.
   Always subtract the price paid. A pilot edit must preserve the equipped companion.
   Load the shop outside the optional leaderboard fallback so a failed read cannot show
@@ -34,9 +34,12 @@
   the first car undoes the actual pickup. A second miss resolves the ranked score
   but leaves the delivery unfinished. Keep the lesson and practice through pause.
   Acknowledge each new presentation token after drawing, including on resume.
+  On a resolved sixth, Pause and Home queue a quiet save and freeze the presentation.
+  Reuse the receipt after delivery. FreightSessionTest interrupts check, spill and backup
+  to catch premature Results and double credit.
 - Reactor ticks before input, so expiry wins a tie with Submit.
   Explosion is never done. Only six repairs can settle a ranked receipt.
-- A second miss resolves the question before Continue. Catch, Moon and Reactor must settle
+- A second miss resolves the question before Continue. Moon and Reactor must settle
   the sixth answer on pause or background, including a landing at the pause timestamp.
   Reactor must check the entire row. A correct total with a wrong sign is a miss.
   Keep the submitted row for teaching even while showing the fitted solution.

@@ -25,18 +25,23 @@
 - GameViewModel starts the ranked station frozen in PatrolLaunch on replay, using the
   refreshed pilot. ActiveGame shares pause, resume and save completion. MathApp
   routes the concrete controller to its screen.
-- StationController shares resumed time, cues and receipt delivery across Catch, Moon and Reactor.
-  Pause ticks to the event time and settles a resolved sixth before navigation changes.
+- StationController shares resumed time, cues and receipt delivery across Freight, Moon and Reactor.
+  For Moon and Reactor, Pause ticks to the event time and settles a resolved sixth before navigation changes.
   The lunar airlock opens MoonController. MoonRoute supplies aim and jump geometry.
   MoonEngine submits once at touchdown, bounces on misses and guides a revealed
   answer without another attempt. Motion OFF cuts committed jumps to landing.
-  MoonScreen shares the correction card, pause panel and station results with Catch.
-- Freight Snake is staged for the cargo hatch. Only tests launch it so far.
-  Its ranked generator filters for nonnegative answers within each slot. Both warehouse
-  aisles share a final pickup. The longer aisle splits the other pickup across two crates.
-  FreightController freezes the presentation on pause. A resolved sixth queues a quiet
-  write through GameViewModel. The normal save resends that receipt after the last
-  locked load. Leaving Pause for the hub reloads the session behind the queued write.
+  MoonScreen shares the correction card, pause panel and station results with Freight.
+- The cargo hatch opens Freight Snake. Its activity stays `planet-catch` for bests and earnings.
+  Its ranked generator filters for nonnegative answers within each slot. Each warehouse
+  layout and its reflection reserve a route through two pickups that sum to the answer.
+  The longer aisle splits the first pickup across two crates. Reversing restores pickups.
+  Feedback timers start after drawing and pause in the background. A wrong load goes through check, spill and backup
+  before retry or teaching. A correct load locks and adds a car before advancing.
+  On Pause or Home, FreightController freezes the presentation and queues a quiet
+  write through GameViewModel if the sixth answer has resolved. Results waits for delivery.
+  The normal save resends that receipt after the last locked load.
+  PatrolStore recognizes the retry, so only one receipt earns credit.
+  Leaving Pause for the hub reloads the session behind the queued write.
   FreightScreen acknowledges each presentation after drawing. FreightLayout maps the
   post-footer area to cells and controls. FreightInput queues crossed boundaries or
   swipe steps, with each car following the trail. Motion OFF and accessibility actions
@@ -66,15 +71,6 @@
   across pause and retry. Only Submit calls RunEngine.answer. A false row passes null
   and supplies its own correction heading. On reveal, the solution replaces the draft
   on the board while the card still shows the submitted row.
-- The cargo hatch opens CatchController. CatchEngine drops one row over 6,300 ms
-  of resumed time. Before applying new input it samples the opening once at the rim.
-  An empty net submits null before a 450 ms burst. A wrong pod submits at contact,
-  settles for 180 ms, shows a red X for 500 ms and splits for 520 ms. Only then
-  can the card show the working and, on a second miss, the answer pod.
-  Motion OFF skips the impact. Try again repeats the row. Catch and Rush reuse remembered bitmaps.
-  Motion OFF waits for lane selection and explicit submission in both Catch and Rush.
-  CatchScreen draws from CatchField and shares the correction card with flight.
-  Once the sixth question resolves, a pause or background finishes the round and saves it.
 - Play, Fly and Sum Patrol replay each create a PatrolController with a frozen launch and a private CockpitEngine.
   CockpitScreen sends it gestures, frame ticks and presentation reports. The controller tracks
   resumed time, publishes frames and selects cues. Once the sixth question resolves with a
@@ -134,7 +130,7 @@
   SQLiteOpenHelper migrates bests and seeds Tempo atomically. Sound and Motion remain
   device preferences.
 - ShopStore subtracts recorded costs from the earnings PatrolStore totals across grades
-  for rules 1 and 2 of Sum Patrol and rules 2 of Cargo Catch, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
+  for rules 1 and 2 of Sum Patrol and rules 2 of Freight Snake, Moon Hop and Reactor Repair. Each purchase row grants ownership. Equipment references
   an owned item for the same pilot. Confirm and Equip each check the selected pilot,
   apply the change and reload PlayerSession in one transaction. ShopFlow owns the preview, review,
   saving and failure states. It checks actions against the current session and locks
@@ -149,7 +145,8 @@
   Ordinary loads can omit unavailable records and history but require counts and shop data.
   A profile edit or switch refreshes the roster and records before navigation resumes.
 - PatrolLaunch freezes the pilot, saved count, grade, activity, mission, rules and run ID.
-  DONE attaches the score. Inside GameDatabase’s transaction, PatrolStore checks the starting
+  Freight can attach its final score on interruption. Other ranked games wait for DONE.
+  Inside GameDatabase’s transaction, PatrolStore checks the starting
   count, inserts the receipt and updates the launch-grade best if improved. GameDatabase
   requires a full session refresh including records on both saves and retries. CommittedRun exposes
   the original before/after ranks, grade change and first ladder completion. An exact

@@ -2,7 +2,8 @@
 
 ## 2026-12-28 - Freight Snake
 
-The owner approved the [warehouse study](mockups/freight-snake/) at 6c5e8dc.
+The owner approved the [warehouse study](mockups/freight-snake/) at 6c5e8dc
+to replace Cargo Catch with Freight Snake.
 The [replacement plan](plans/2026-12-28-freight-snake.md#chosen-scope) keeps
 `planet-catch` for historical scores and credit. The dock finishes rejecting the
 whole load before teaching. An interrupted sixth can save quietly so Results

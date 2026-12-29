@@ -19,7 +19,7 @@ docs/mockups/     static portrait review sheets, SVG sources and headless PNG ex
 docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
-docs/mockups/catch-restyle/  approved recovery and tunnel study, scene.mjs and sprites.mjs Android exporter
+docs/mockups/catch-restyle/  archived recovery and tunnel study, shared sprite exporter (dk-42241b1c)
 docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
 docs/mockups/freight-snake/  approved cargo train, script-free review page, scene.js and PNG and WebP exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
@@ -39,16 +39,13 @@ src/android/      Gradle setup, catalog and wrapper
         hub/ShipHub.kt               active pilot, cargo hatch, lunar airlock, engine room, hyperdrive and six-round rank meter
         results/Results.kt, StationResults.kt  station bests, shop earnings and promotions
         drawing/Art.kt, Scenery.kt   canvas adapter, palette, Compose host, buttons and shared scenery
-        drawing/StationPanels.kt, StationSprites.kt  steel panels and filtered bitmap drawing for Catch and Rush
+        drawing/StationPanels.kt, StationSprites.kt  steel panels and filtered bitmap drawing for Comet Rush
         shop/                        sidekick catalog, shared art and gallery
         shop/ShopFlow.kt             selection, review, pending action, failure and Back
         math/, game/                 curriculum and run rules
         game/RankCatalog.kt          earned levels, grade titles, patrol size and ranked approach duration
         math/PatrolMix.kt            six ordered review and progression slots
         math/Problem.kt, Curriculum.kt  integer expressions, captioned steps and bounded rank bands
-        catching/CatchEngine.kt      single drop, empty-net and wrong-pod timing, rim geometry, lane selection and resolutions
-        catching/CatchController.kt  basket and lane input
-        catching/CatchScreen.kt, CatchScene.kt, CargoArt.kt  touch, pause, pods and recovery net
         freight/FreightBoard.kt, TrainRoute.kt  constructive warehouse and reversible pickups
         freight/FreightEngine.kt, FreightController.kt  delivery, practice and interrupted score protection
         freight/FreightScreen.kt, FreightLayout.kt, FreightInput.kt  safe-area projection, tracing, swipes and accessible steps
@@ -81,9 +78,9 @@ src/android/      Gradle setup, catalog and wrapper
         players/PilotPictureArt.kt   pilot picture badges
         players/BeforeRanks.kt       device mission label and historical standings
         players/Player.kt            earned rank and saved patrol count per pilot
-        session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, queued writes, retries
+        session/GameViewModel.kt     screen transitions, pilot session, settings, audio lifetime, queued writes, quiet Freight saves, retries
                                      and the ActiveGame lifecycle for all five stations
-        session/StationController.kt, StationPause.kt  Catch, Moon and Reactor clocks, cues, settlement and pause controls
+        session/StationController.kt, StationPause.kt  Freight, Moon and Reactor clocks, cues, settlement and pause controls
         session/PlayerSession.kt     roster, normalized bests, score text and raw history
         session/                     launch receipts, promotion results and session refresh
         storage/GameDatabase.kt      SQLite v4 schema, profiles, sessions and transactions
@@ -116,7 +113,7 @@ src/script-run/   Node script wrapper (copied template)
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
 - Board integration: [Family HQ handoff](docs/family-hq-handoff.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
-- Cargo Catch: [S2a plan](docs/plans/math-hyperdrive-planet-catch.md), [0.1.23 restyle with Comet Rush](docs/plans/2026-12-28-catch-restyle.md)
+- Freight Snake: [approved study](docs/mockups/freight-snake/), [0.1.25 replacement plan](docs/plans/2026-12-28-freight-snake.md#chosen-scope)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), [meltdown redesign](docs/plans/2026-12-28-reactor-meltdown.md) in 0.1.22, installed check pending
 - Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
