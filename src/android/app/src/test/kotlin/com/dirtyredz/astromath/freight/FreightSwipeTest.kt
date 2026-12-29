@@ -12,6 +12,7 @@ import com.dirtyredz.astromath.session.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +27,18 @@ import org.robolectric.annotation.GraphicsMode
 class FreightSwipeTest {
     @get:Rule val compose = ComposeHost()
 
-    @Test fun swipesSteerFromMarginMapPadAndPauseWhichStillTaps() {
+    @Test fun onlySquaresOnTheBoardNextToTheEngineAreTapTargets() {
+        val head = Cell(2, 6)
+        assertEquals(Direction.UP, tap(Cell(2, 5), head))
+        assertEquals(Direction.LEFT, tap(Cell(1, 6), head))
+        assertEquals(Direction.RIGHT, tap(Cell(3, 6), head))
+        assertEquals(Direction.DOWN, tap(Cell(2, 1), Cell(2, 0)))
+        for (cell in listOf(head, Cell(1, 5), Cell(2, 4), Cell(2, 7))) assertNull("$cell", tap(cell, head))
+        assertNull(tap(Cell(-1, 3), Cell(0, 3)))
+        assertNull(tap(Cell(5, 3), Cell(4, 3)))
+    }
+
+    @Test fun swipesAndTapsSteerAndPauseStillTaps() {
         val vm = GameViewModel(GameViewModelTest.Guest(), { 0L }, Dispatchers.Unconfined,
             CoroutineScope(Dispatchers.Unconfined))
         vm.visibility(true)
@@ -65,6 +77,17 @@ class FreightSwipeTest {
 
         touch(inside(layout.pad.center.x, layout.pad.center.y), -100f)
         assertEquals("pad", next, g.train.head)
+
+        fun tapSquare(square: Cell) = layout.point(square).let { touch(inside(it.x, it.y), 0f) }
+
+        tapSquare(next)
+        assertEquals("tap next square", next, g.train.head)
+
+        tapSquare(start.adjacent(Direction.LEFT))
+        assertEquals("diagonal tap", next, g.train.head)
+
+        tapSquare(start)
+        assertEquals("tap, tracing back", start, g.train.head)
 
         val pause = inside(layout.pause.center.x, layout.pause.center.y)
         touch(pause, 100f)
