@@ -8,8 +8,8 @@
 - Tap the cargo hatch for **Freight Snake**. Drag from the engine to collect crates
   that add up to the answer. Lift to brake or swipe the pad to steer one square.
   Backtrack to put a crate back. Avoid shelves and your growing train.
-  Stop at the dock and tap **Deliver**. There is no time limit.
-  A wrong load spills and the engine backs out. Try the same board again.
+  Reach the dock to unload automatically, even while dragging. There is no time limit.
+  A wrong load jams at the door and spills. The engine backs out. Try the same board again.
   After a second miss, follow the worked example and practise until you deliver the right load.
   With Motion OFF, tap adjacent squares or arrows and use **Next** to step through a rejection.
   Each delivery adds a car. First tries earn 10 points each. Finish six to see your

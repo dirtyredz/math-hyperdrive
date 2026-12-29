@@ -35,8 +35,10 @@
   Its ranked generator filters for nonnegative answers within each slot. Each warehouse
   layout and its reflection reserve a route through two pickups that sum to the answer.
   The longer aisle splits the first pickup across two crates. Reversing restores pickups.
-  Feedback timers start after drawing and pause in the background. A wrong load goes through check, spill and backup
-  before retry or teaching. A correct load locks and adds a car before advancing.
+  The step onto the dock submits once and invalidates the rest of the gesture.
+  Feedback timers start after drawing and pause in the background. During CHECK,
+  crates enter the door or hit the closing gate and recoil. Rejected loads spill
+  and back out before retry or teaching. Accepted loads lock and add a car before advancing.
   On Pause or Home, FreightController freezes the presentation and queues a quiet
   write through GameViewModel if the sixth answer has resolved. Results waits for delivery.
   The normal save resends that receipt after the last locked load.
