@@ -88,7 +88,7 @@ private fun Art.controls(l: FreightLayout, g: FreightEngine, signal: Int) {
             g.submitted?.correct == true -> "Unloading"
             g.submitted != null -> "Load doesn't fit"
             g.still -> "Step back to undo a pickup"
-            g.train.trail.size == 1 -> "Swipe below the map to steer"
+            g.train.trail.size == 1 -> "Swipe anywhere to steer"
             else -> "Trace back to undo a pickup"
         }
         label(hint, 360f, pad.bottom + (l.height - pad.bottom) * .42f, 28f, pale, 670f)

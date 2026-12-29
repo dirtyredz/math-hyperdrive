@@ -97,16 +97,18 @@ internal class FreightInput(private val controller: FreightController, val token
     }
 }
 
+// A drag from the resting engine traces a route; a swipe from anywhere else steers one square.
+// The play area is centred in the touch surface, which also covers its letterbox margins.
 internal fun Modifier.freightGestures(layout: FreightLayout, input: FreightInput, game: FreightEngine) =
     pointerInput(input, layout) {
         awaitEachGesture {
             val down = awaitFirstDown()
-            val scale = 720f / size.width
-            val origin = down.position * scale
-            val pad = origin in layout.pad
-            if (!pad && (layout.cell(origin) != game.train.head || game.steering)) return@awaitEachGesture
+            val scale = 1 / (layout.unit * density)
+            val corner = Offset(size.width - 720f / scale, size.height - layout.height / scale) / 2f
+            val origin = (down.position - corner) * scale
+            val trace = layout.cell(origin) == game.train.head && !game.steering
             down.consume()
-            if (!pad) input.start()
+            if (trace) input.start()
             var last = origin
             try {
                 while (true) {
@@ -114,16 +116,16 @@ internal fun Modifier.freightGestures(layout: FreightLayout, input: FreightInput
                     val change = event.changes.singleOrNull() ?: break
                     if (change.id != down.id || change.isConsumed || game.token != input.token) break
                     change.consume()
-                    val point = change.position * scale
-                    if (!pad) layout.trace(last, point, input::append)
+                    val point = (change.position - corner) * scale
+                    if (trace) layout.trace(last, point, input::append)
                     last = point
                     if (!change.pressed) {
-                        if (pad) swipe(point - origin, viewConfiguration.touchSlop * scale)?.let(input::steer)
+                        if (!trace) swipe(point - origin, viewConfiguration.touchSlop * scale)?.let(input::steer)
                         break
                     }
                 }
             } finally {
-                if (!pad) input.lift()
+                if (trace) input.lift()
             }
         }
     }
