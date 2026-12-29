@@ -19,7 +19,7 @@ docs/mockups/     static portrait review sheets, SVG sources and headless PNG ex
 docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
 docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
-docs/mockups/catch-restyle/  archived recovery and tunnel study, shared sprite exporter (dk-42241b1c)
+docs/mockups/catch-restyle/  archived recovery and tunnel study, Android Rush sprite exporter
 docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
 docs/mockups/freight-snake/  approved cargo train, script-free review page, scene.js and PNG and WebP exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter

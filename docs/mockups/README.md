@@ -2,7 +2,7 @@
 
 [Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
-[Cargo Catch and Comet Rush · 0.1.23](catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs`. Only Rush sprites ship from this study. The Android exporter `sprites.mjs` still recreates removed Catch resources. Trim it before rerunning (dk-42241b1c).
+[Cargo Catch and Comet Rush · 0.1.23](catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs`. Run `node docs/mockups/catch-restyle/sprites.mjs` to regenerate only the four Android Rush sprites.
 
 [Freight Snake](freight-snake/index.html) is the approved replacement for Cargo Catch in 0.1.25. The review page needs only the adjacent PNGs and looping WebP. The publisher disables scripts. With FFmpeg on PATH, regenerate the preview and phone and wall frames from `scene.js` with `node docs/mockups/freight-snake/export.mjs`.
 

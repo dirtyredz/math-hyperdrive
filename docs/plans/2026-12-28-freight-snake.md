@@ -14,7 +14,7 @@ Lead, 2026-12-28, after plan-trimmer. Where this differs from the body below, th
 | Board solvability test | replay every template's route through the production movement rules; no separate solver | enough |
 | Motion OFF | stills and Next for wrong deliveries as mocked; a correct delivery keeps a timed hold, no extra Next | matches the mockup rule |
 | Large totals | filled-space slots up to 20, above that the number only | no mock for more |
-| catch-restyle sprites.mjs edit | deferred (Docket) | only matters if rerun |
+| catch-restyle sprites.mjs edit | complete (dk-42241b1c) | exports only Android Rush sprites |
 | Validation | keep upgrade-install best/credit baseline, candidate recordings, Q6 Pause and Home on both devices; cut baseline interruption repro, baseline timing runs and the 180 s idle wait | narrower |
 | Android builds | folkvangr MCP, project math-hyperdrive (not "astro-math") | mapped there |
 | Slices | S1+S2 (model and engine), then S3, then S4+S5 | each well under 250k |
