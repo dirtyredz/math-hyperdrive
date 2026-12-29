@@ -31,7 +31,7 @@ strong{color:white;display:block;margin:.8em 0 .25em}
 <p>Think of tracing a landing path in Flight Control and threading a line through a tight gap in Flow Free. Aim for the satisfaction of swinging a long train around a shelf and watching its last car just clear the corner.</p>
 <p>Drive over crates to make the answer. Bring them home to the striped dock. Each delivery adds a car behind the engine.</p>
 <button id="play">Play preview</button>
-<p>Watch a pickup, a spill and a second trip to the dock.</p>
+<p>Watch the dock reject the first miss, then see the driver try again.</p>
 </div>
 <canvas id="preview" aria-label="Animated freight run"></canvas>
 </header>
@@ -39,8 +39,8 @@ strong{color:white;display:block;margin:.8em 0 .25em}
 <div class="rules">
 <div><strong>Draw and stop</strong>Drag from the engine along the aisles. It follows each turn, one square at a time. Lift to brake. Start again from the engine or swipe on the low steering pad with either thumb. Lift and swipe again for a longer run.</div>
 <div><strong>Back up</strong>Trace the last step backwards to rewind, even through the car behind you. Back off a pickup to put it back. A shelf or any other part of your train blocks the turn. The bumper lights up and you keep your load.</div>
-<div><strong>Unload</strong>Stop in the dock and tap Deliver below the map. An extra crate tips off. A short load lights the empty spaces. The engine backs out before help appears, even on the last question.</div>
-<div><strong>Motion OFF</strong>Tap adjacent squares or the pad arrows to step. The dock shows a still count with extras set aside or gaps outlined. Tap Next to see the train back outside, then the lesson. No rolling, flashing or timed input.</div>
+<div><strong>Unload</strong>Stop in the dock and tap Deliver below the map. A wrong load tumbles off. The engine backs out before a retry on the first miss or a lesson on the second, even on the last question.</div>
+<div><strong>Motion OFF</strong>Tap adjacent squares or the pad arrows to step. The dock shows the rejected load in a still frame. Tap Next to see the train back outside, then retry or see the lesson. No rolling, flashing or timed input.</div>
 </div>
 <h2>One run on the phone</h2>
 <section id="run"></section>
@@ -57,19 +57,19 @@ const frames = [
  ["run","open","Start at the engine","Find a way to make 6 + 7. Head left for 10 or go right for two 5s."],
  ["run","draw","Turn past the shelf","The 10 is aboard. The bright ring shows the finger leading the engine toward 3."],
  ["run","long","Leave room for the tail","Five deliveries later, the cars fill the aisle below. Go up for 3 instead."],
- ["spill","dock","Check the load","The driver picked up a 2 on the way in. The dock checks all 15 units against 13 spaces."],
- ["spill","tip","Two too many","The extra 2 slips off the end of the belt. The other crates stay in place."],
- ["spill","back","Back out","The engine rolls back down the arrival path. The load stays visible until the lesson."],
- ["result","teach","Make ten first","Split 7 into 4 and 3. Use 4 to fill the first row and count the remaining 3."],
+ ["spill","dock","Check the load","First miss. The dock checks all 15 units together."],
+ ["spill","tip","Too much","First miss. The whole load tumbles off the belt."],
+ ["spill","back","Back out","First miss. The engine rolls back down the arrival path for another try."],
+ ["result","teach","Make ten first","Second miss. Split 7 into 4 and 3. Use 4 to fill the first row and count the remaining 3."],
  ["result","ready","Take the short way","This time the driver goes straight up after 3. Lift in the dock to enable Deliver."],
  ["result","win","Couple a new car","The dock locks in 13 and adds a carriage. A clean first trip earns ten points, as shown here."],
  ["board","long","Steer from below","Short swipes steer through the upper aisles. The Family HQ exit stays separate."],
- ["board","tip","See the spill from across the room","The dock brings the count forward while the train stays at the gate."]
+ ["board","tip","See the spill from across the room","First miss. The whole load tumbles while the train stays at the gate."]
 ]
 const route=[[2,6],[2,5],[1,5],[0,5],[0,4],[0,3],[1,3],[2,3],[2,2],[3,2],[3,1],[2,1],[2,0]]
 const direct=route.slice(0,9).concat(route.slice(-2))
 const freight=[[1,5,10],[2,2,3],[3,1,2],[4,5,5],[4,3,5],[0,1,8],[4,0,7]]
-function draw(canvas,state,board=false,step,fall=0,retry=false){
+function draw(canvas,state,board=false,step,fall,retry=false){
  const h=board?1280:1600, scale=board?1.5:1
  canvas.width=720*scale
  canvas.height=h*scale
@@ -133,7 +133,7 @@ function draw(canvas,state,board=false,step,fall=0,retry=false){
  const eq=board?155:211
  box(-5,eq-27,730,54,0,steel)
  box(30,eq- (board?47:67),660,board?94:134,16,panel,"#6d87a2")
- label(wrong||win?"6 + 7 = 13":"6 + 7 = ?",213,eq,60)
+ label(state==="teach"||win?"6 + 7 = 13":"6 + 7 = ?",213,eq,60)
  box(386,eq-32,2,64,0,"#475975")
  label("LOAD",453,eq,23,pale)
  label(load,585,eq,67,wrong?red:mint)
@@ -239,7 +239,7 @@ function draw(canvas,state,board=false,step,fall=0,retry=false){
      c.fillStyle="#c6ffff42";c.fill();c.strokeStyle=ice;c.lineWidth=4;c.stroke()
    }
  }
- const msg={open:"Drag the engine to collect crates",draw:"Load "+load+"   •   Keep drawing",long:"5 cars   •   Mind your tail",ready:"10 + 3 = 13",submit:"10 + 3 + 2 = 15",win:retry?"Delivered!":"Delivered!   +10 pts",dock:"10 + 3 + 2 = 15",tip:"2 too many",back:"Backing out",teach:""}[state]
+ const msg={open:"Drag the engine to collect crates",draw:"Load "+load+"   •   Keep drawing",long:"5 cars   •   Mind your tail",ready:"10 + 3 = 13",submit:"10 + 3 + 2 = 15",win:retry?"Delivered!":"Delivered!   +10 pts",dock:"10 + 3 + 2 = 15",tip:"Try again",back:"Backing out",teach:""}[state]
  label(msg,360,foot-35,board?29:33,signal)
  const compact=board?94:136
  box(25,foot+6,402,compact,18,panel,"#62829e")
@@ -265,20 +265,25 @@ function draw(canvas,state,board=false,step,fall=0,retry=false){
    const y=top+pitch*2.1
    box(21,y,678,404,22,steel,ink,6)
    box(33,y+12,654,380,16,panel,signal,3)
-   label(win?"LOAD LOCKED":state==="tip"?"2 TOO MANY":"15 ON BOARD",360,y+68,48,signal)
-   for(let i=0;i<13;i++){
-     const x=65+i*45
-     box(x,y+123,39,63,5,["#bafff6","#2cb7b8","#125465"],ink)
-     box(x+6,y+131,27,13,2,"#165c69")
+   const tip=state==="tip"
+   label(win?"LOAD LOCKED":tip?"TOO MUCH":"15 ON BOARD",360,y+68,48,signal)
+   if(win){
+     for(let i=0;i<13;i++){
+       const x=65+i*45
+       box(x,y+123,39,63,5,["#bafff6","#2cb7b8","#125465"],ink)
+       box(x+6,y+131,27,13,2,"#165c69")
+     }
+     label("13 spaces filled",360,y+224,31)
    }
-   label("13 spaces filled",360,y+224,31)
-   box(66,y+344,474,28,6,steel)
-   for(let x=76;x<530;x+=26)box(x,y+348,18,19,8,panel)
-   for(const [x,n] of [[156,10],[284,3]])local(x,y+298,()=>crate(n),0,.9)
-   if(!win){
-     const f=state==="tip"?fall||.78:0
-     local(439+217*f,y+298-90*f+255*f*f,()=>crate(2,true),f*1.7,.9)
-   }else label("✓",449,y+295,72,mint)
+   const belt=y+(win?344:220)
+   box(66,belt,474,28,6,steel)
+   for(let x=76;x<530;x+=26)box(x,belt+4,18,19,8,panel)
+   const f=tip?fall??.78:0
+   for(const [x,n,spin] of [[156,10,-1.3],[284,3,1],[439,2,1.7]]){
+     if(win&&n===2)continue
+     local(x+180*f,belt-46-90*f+355*f*f,()=>crate(n,tip),f*spin,.9)
+   }
+   if(win)label("✓",449,y+295,72,mint)
  }
  if(state==="teach"){
    box(0,0,720,h,0,"#010810c9")
@@ -320,9 +325,8 @@ if(single){
    else if(t<6.4)draw(preview,"dock")
    else if(t<7.4)draw(preview,"tip",false,12,t-6.4)
    else if(t<8.6)draw(preview,"back",false,12-Math.min(2,(t-7.4)*2.5))
-   else if(t<11)draw(preview,"teach")
-   else if(t<15)draw(preview,"draw",false,(t-11)*2.5,0,true)
-   else if(t<16)draw(preview,"ready")
+   else if(t<12.6)draw(preview,"draw",false,(t-8.6)*2.5,0,true)
+   else if(t<13.6)draw(preview,"ready")
    else{
      draw(preview,"win",false,10,0,true)
      play.textContent="Replay preview";request=null;elapsed=0;return
