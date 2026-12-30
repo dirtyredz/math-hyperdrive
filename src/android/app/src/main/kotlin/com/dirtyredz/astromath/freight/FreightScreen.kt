@@ -24,7 +24,7 @@ internal fun FreightEngine.destination(d: Direction): String {
     val detail = when {
         cell == train.predecessor -> "undo" + (train.trail.last().pickup?.let { " pickup $it" } ?: "")
         cell in board.shelves -> "shelf"
-        cell.column !in 0..4 || cell.row !in 0..6 -> "wall"
+        !FreightBoard.inBounds(cell) -> "wall"
         !train.canMove(d) -> "car"
         cell == board.dock -> "dock, unload automatically"
         crate != null -> "pick up $crate"

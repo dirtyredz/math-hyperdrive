@@ -22,7 +22,7 @@ internal class TrainRoute(val board: FreightBoard, private val cars: Int) {
 
     fun canMove(direction: Direction): Boolean {
         val next = head.adjacent(direction)
-        return next == predecessor || (next.column in 0..4 && next.row in 0..6 &&
+        return next == predecessor || (FreightBoard.inBounds(next) &&
             next !in board.shelves && (1..cars).none { behind(it) == next })
     }
 

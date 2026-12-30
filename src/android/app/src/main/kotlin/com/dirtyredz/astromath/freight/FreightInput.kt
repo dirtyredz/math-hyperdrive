@@ -36,7 +36,7 @@ internal fun swipe(delta: Offset, threshold: Float): Direction? = when {
 }
 
 internal fun tap(cell: Cell, head: Cell): Direction? =
-    Direction.entries.firstOrNull { head.adjacent(it) == cell && cell.column in 0..4 && cell.row in 0..6 }
+    Direction.entries.firstOrNull { head.adjacent(it) == cell && FreightBoard.inBounds(cell) }
 
 internal class FreightInput(private val controller: FreightController, val token: Long) {
     private val game get() = controller.engine

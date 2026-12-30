@@ -14,6 +14,10 @@ internal class FreightBoard(
     val reflected: Boolean = false,
     variant: Int = 0,
 ) {
+    companion object {
+        fun inBounds(cell: Cell) = cell.column in 0..4 && cell.row in 0..6
+    }
+
     val start = Cell(2, 6)
     val dock = Cell(2, 0)
     private fun cell(x: Int, y: Int) = Cell(if (reflected) 4 - x else x, y)
