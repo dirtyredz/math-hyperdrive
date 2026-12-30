@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-12-29 - Share a disposable signer across debug builds
+
+ANU isolates Android homes by work directory. Their generated keys differed, so Android
+rejected in-place upgrades during validator comparisons (dk-3b479ee6). The debug build
+of `.dev` now uses [validator.keystore](../src/android/app/validator.keystore) with
+the standard public Android debug credentials. Anyone can sign a development update.
+Use this identity only on test devices.
+
+This fresh key is unrelated to the retired 0.1.2 signer and the release lineage.
+Release builds remain unsigned in Gradle and the vault broker signs them separately.
+
 ## 2026-12-28 - Freight Snake
 
 The owner approved the [warehouse study](mockups/exports/freight-snake/) at 6c5e8dc

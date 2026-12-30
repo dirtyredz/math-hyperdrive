@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { repo, signed } from "../releases/contract.mjs";
@@ -47,8 +48,16 @@ test("API 28 releases keep the published package and debug installs separately",
   }
 });
 
-test("no build type configures a committed signer", () => {
-  assert.doesNotMatch(gradle, /signingConfig|storeFile/);
+test("only debug uses the shared validator keystore", () => {
+  const debug = /signingConfigs\.getByName\("debug"\)\s*\{[^}]*\}/;
+  const config = debug.exec(gradle)?.[0];
+  assert.ok(config, "missing shared debug signing config");
+  assert.match(config, /storeFile = file\("validator\.keystore"\)/);
+  assert.doesNotMatch(gradle.replace(debug, ""), /signingConfig|storeFile/);
+  assert.equal(
+    createHash("sha256").update(app("validator.keystore")).digest("hex"),
+    "ab8f4b75481720b5e174cae7553a8418f7e174a12571a90c3686ae58da3bd096",
+  );
 });
 
 test("in-app updates match the publisher and share only their cache", () => {

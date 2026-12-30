@@ -69,8 +69,9 @@
   `8fa7ea2a18666f3eb362709ac4064a1d2ec79652d1944ad6205a4bc44506a8db`.
   Anyone can sign competing updates for unmigrated installs with that public debug key.
   It is gone from the tree but stays in git history. Never use it again.
-- Debug builds use the machine's default Android debug key. A `.dev` install signed with a
-  different key must be uninstalled first, which deletes its local saves.
+- Debug builds share the public `app/validator.keystore` across ANU work directories.
+  Replacing a machine-signed `.dev` install requires a one-time uninstall that deletes
+  local saves. Only install trusted test APKs because anyone can use this debug key.
 - `signing.lineage` cannot be recreated without the removed debug key. Retain it on
   every release and keep rotation at API 28. Only legacy `vX.Y.Z-sN` tags skip signed
   history checks. Verify an in-place update with saved cadet and grade bests on owner

@@ -185,7 +185,7 @@ newer release. Leaving Settings cancels pending work.
 
 On a `v*` tag push, the Windows `math-hyperdrive-ci` runner checks the tag, main ancestry and
 version, runs fastCheck and builds an unsigned APK. The Actions artifact and GitHub draft
-carry the same APK and run-specific provenance. The runner receives no signing key.
+carry the same APK and run-specific provenance. The runner receives no release signing key.
 
 After reviewing the tagged publisher and successful run, the supervisor invokes
 `sign_android_release_profile` with `profile=astro-math`, the tag and numeric `runId`.

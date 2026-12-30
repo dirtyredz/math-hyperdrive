@@ -16,6 +16,7 @@ build/
 local.properties
 *.jks
 *.keystore
+!/src/android/app/validator.keystore
 *.p12
 *.apk
 docs/plans/*.jsonl
