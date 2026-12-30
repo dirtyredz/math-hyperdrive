@@ -26,8 +26,8 @@ From [earned ranks](astro-math-ranks.md). The asteroid speed request applies to 
 
 ## Chosen scope
 
-**Owner approved** the redrawn [phone storyboard](../mockups/catch/overview.png),
-[board](../mockups/catch/board-play.png), [compact](../mockups/catch/compact-play.png)
+**Owner approved** the redrawn [phone storyboard](../mockups/exports/catch/overview.png),
+[board](../mockups/exports/catch/board-play.png), [compact](../mockups/exports/catch/compact-play.png)
 and rules A, B and C below. Mailbox answer 2026-12-27, operation
 `f0d23550-4ca8-4ca5-8bcc-2e667b3e2a69`. One offline, six-question mission for the active pilot.
 Open Planet Catch directly from the cargo hatch. Keep Play and Switch → Fly on Sum Patrol.

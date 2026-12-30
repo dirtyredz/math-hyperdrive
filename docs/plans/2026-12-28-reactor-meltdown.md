@@ -51,7 +51,7 @@ Integrate both mockup commits `5a004dd` and `f21114e` onto `3814605`, retaining 
 
 | Path | Responsibility |
 |---|---|
-| `docs/mockups/reactor-meltdown/{index.html,stage-1.png…stage-6.png,countdown.png,meltdown.png,before-after.png,combustion.mjs,metal.mjs}` | Bring across the approved references and original drawing sources unchanged. |
+| `docs/mockups/exports/reactor-meltdown/{index.html,stage-1.png…stage-6.png,countdown.png,meltdown.png,before-after.png}`, `docs/mockups/reactor-meltdown/{combustion.mjs,metal.mjs}` | Bring across the approved references and original drawing sources unchanged. |
 | `docs/mockups/reactor-meltdown/chamber.mjs` | Extract the chamber, core, backing and effect composition from `export.mjs`. Expose independently renderable layers sharing the approved geometry and ordering. |
 | `docs/mockups/reactor-meltdown/export.mjs` | Retain the review-sheet exporter, consuming the extracted chamber composition. |
 | `docs/mockups/reactor-meltdown/sprites.mjs` | New offline, deterministic Android artwork exporter using the existing browser capture infrastructure and transparent canvas output. Keep it independent of the historical comparison exporter and its `git show` dependency. |

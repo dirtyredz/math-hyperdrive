@@ -15,13 +15,14 @@ Nested Android packages and files illustrate responsibilities within the enforce
 docs/             living docs, plans and Docket items
 docs/plans/       product and implementation plans
 docs/handoffs/    release and lead handoffs
-docs/mockups/     static portrait review sheets, SVG sources and headless PNG exporters sharing capture.mjs
+docs/mockups/     SVG sources and headless PNG exporters sharing capture.mjs
+docs/mockups/exports/  offline review pages and generated HTML, PNG and WebP files by study
 docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
-docs/mockups/{catch,console,moon,ranks,reactor,rush,settings,shop}/  study sources and review pages
+docs/mockups/{catch,console,moon,ranks,reactor,rush,shop}/  study sources
 docs/mockups/catch-restyle/  archived recovery and tunnel study, Android Rush sprite exporter
 docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
-docs/mockups/freight-snake/  approved cargo train, script-free review page, scene.js and PNG and WebP exporter
+docs/mockups/freight-snake/  scene.js and PNG and WebP exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
 knip.json         unused-code check configuration
@@ -113,7 +114,7 @@ src/script-run/   Node script wrapper (copied template)
 - Product plan: [docs/plans/astro-math-mvp.md](docs/plans/astro-math-mvp.md)
 - Board integration: [Family HQ handoff](docs/family-hq-handoff.md)
 - Space arcade design: [action plan](docs/plans/astro-math-action.md) and [mockup review](docs/mockups/README.md)
-- Freight Snake: [approved study](docs/mockups/freight-snake/), [0.1.25 replacement plan](docs/plans/2026-12-28-freight-snake.md#chosen-scope), [0.1.26 dock door delivery](docs/plans/2026-12-28-freight-door.md), 0.1.27 swipe-anywhere steering (dk-a4f80b90), 0.1.28 tap-to-move (dk-dd740c5d)
+- Freight Snake: [approved study](docs/mockups/exports/freight-snake/), [0.1.25 replacement plan](docs/plans/2026-12-28-freight-snake.md#chosen-scope), [0.1.26 dock door delivery](docs/plans/2026-12-28-freight-door.md), 0.1.27 swipe-anywhere steering (dk-a4f80b90), 0.1.28 tap-to-move (dk-dd740c5d)
 - Moon Hop: [S2b plan](docs/plans/math-hyperdrive-moon-hop.md)
 - Reactor Repair: [S2c plan](docs/plans/math-hyperdrive-reactor-repair.md), [meltdown redesign](docs/plans/2026-12-28-reactor-meltdown.md) in 0.1.22, installed check pending
 - Comet Rush: [S2d plan](docs/plans/math-hyperdrive-comet-rush.md), implemented for 0.1.17, installed validation passed
@@ -129,6 +130,6 @@ Keep the feature packages flat. Grouping hub, players and settings under ship or
 would change tested paths without removing dependencies. Game and math own shared rules.
 Cockpit, learning and results own presentation. Cockpit drawing stays beside its geometry
 and engine. The shared drawing package removes the shop dependency on cockpit.
-See the [tidy batch](docs/plans/2026-12-28-tidy-batch.md) and dk-a8b3df86 for remaining work.
+See the [tidy batch](docs/plans/2026-12-28-tidy-batch.md) for the refactoring history.
 
 _Living doc - refresh with /project-docs when it drifts._

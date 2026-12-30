@@ -136,7 +136,7 @@ If Star Sling's lead cannot support this contract, continue the local and signed
 |---|---|
 | `STRUCTURE.md`, `CLAUDE.md`, `README.md` | Enforced homes, developer gates, installation and handoff instructions. |
 | `docs/plans/astro-math-mvp.md`, `docs/shared-service.md`, `docs/family-hq-handoff.md`, `docs/privacy.md` | Product specification, service contract, board contract and reviewed data lifecycle. |
-| `docs/mockups/{index,phone-*,board-*}.html`, corresponding PNGs and `README.md` | Original static design reviews with approval records, separate from production rendering. |
+| `docs/mockups/exports/{index,phone-*,board-*}.html`, corresponding PNGs and `README.md` | Original static design reviews with approval records, separate from production rendering. |
 | `src/android/{settings.gradle.kts,build.gradle.kts,gradle.properties,gradlew,gradlew.bat}`, `src/android/gradle/{libs.versions.toml,wrapper/*}` | Pinned Android toolchain, wrapper and aggregate headless check. |
 | `src/android/app/{build.gradle.kts,version.properties}`, `src/android/app/src/main/AndroidManifest.xml` | Application identity, variants, minimum SDK, versions and minimal permissions. |
 | `A/{MainActivity,MathApp}.kt` | Activity lifecycle and Compose navigation only. |

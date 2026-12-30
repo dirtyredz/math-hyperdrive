@@ -1,52 +1,52 @@
 ﻿# Math Hyperdrive · Ship arcade
 
-[Open the gallery](index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
+[Open the gallery](exports/index.html) locally. Select a frame for scalable SVG or its PNG link for native pixels. Revision 05 has 30 phone frames at 412 × 915 and 24 wall frames at 1080 × 1920. Names and scores are examples.
 
-[Cargo Catch and Comet Rush · 0.1.23](catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs`. Run `node docs/mockups/catch-restyle/sprites.mjs` to regenerate only the four Android Rush sprites.
+[Cargo Catch and Comet Rush · 0.1.23](exports/catch-restyle/index.html) uses rescue and rush frames. Regenerate with `node docs/mockups/catch-restyle/export.mjs`. Run `node docs/mockups/catch-restyle/sprites.mjs` to regenerate only the four Android Rush sprites.
 
-[Freight Snake](freight-snake/index.html) is the approved replacement for Cargo Catch in 0.1.25. The review page needs only the adjacent PNGs and looping WebP. The publisher disables scripts. With FFmpeg on PATH, regenerate the preview and phone and wall frames from `scene.js` with `node docs/mockups/freight-snake/export.mjs`.
+[Freight Snake](exports/freight-snake/index.html) is the approved replacement for Cargo Catch in 0.1.25. The review page needs only the adjacent PNGs and looping WebP. The publisher disables scripts. With FFmpeg on PATH, regenerate the preview and phone and wall frames from `scene.js` with `node docs/mockups/freight-snake/export.mjs`.
 
 ## Comet Rush · S2d proposal
 
-[Read the plan](../plans/math-hyperdrive-comet-rush.md) and [open the storyboard](rush/overview.html)
-or [download the sheet](rush/overview.png). Compare [phone](rush/phone-play.html),
-[compact](rush/compact-play.html) and [board](rush/board-play.html) steering.
-[Level 52](rush/phone-high.html) shows the exponent rule.
+[Read the plan](../plans/math-hyperdrive-comet-rush.md) and [open the storyboard](exports/rush/overview.html)
+or [download the sheet](exports/rush/overview.png). Compare [phone](exports/rush/phone-play.html),
+[compact](exports/rush/compact-play.html) and [board](exports/rush/board-play.html) steering.
+[Level 52](exports/rush/phone-high.html) shows the exponent rule.
 
 Run `node docs/mockups/rush/export.mjs` from the repo root to regenerate the drawings and PNGs.
 
 ## Reactor Repair · S2c proposal
 
-[Read the plan](../plans/math-hyperdrive-reactor-repair.md) and [open the phone storyboard](reactor/overview.html)
-or [download the sheet](reactor/overview.png). Select any state for scalable artwork.
-Compare the circuit on [phone](reactor/phone-play.html), [board](reactor/board-play.html)
-and [compact](reactor/compact-play.html). See [Level 44](reactor/phone-high.html) for the proposed function controls.
+[Read the plan](../plans/math-hyperdrive-reactor-repair.md) and [open the phone storyboard](exports/reactor/overview.html)
+or [download the sheet](exports/reactor/overview.png). Select any state for scalable artwork.
+Compare the circuit on [phone](exports/reactor/phone-play.html), [board](exports/reactor/board-play.html)
+and [compact](exports/reactor/compact-play.html). See [Level 44](exports/reactor/phone-high.html) for the proposed function controls.
 The earlier build-nine study below predates earned ranks.
 Run `node docs/mockups/reactor/export.mjs` from the repo root to regenerate the drawings and PNGs.
 
 ## Moon Hop · S2b approved screens
 
-[Read the plan](../plans/math-hyperdrive-moon-hop.md) and [open the phone storyboard](moon/overview.html)
-or [download the sheet](moon/overview.png). Select any state for scalable artwork.
-Compare the numbered rocks on [phone](moon/phone-play.html), [board](moon/board-play.html)
-and [compact](moon/compact-play.html). The early equation concept below predates earned ranks.
+[Read the plan](../plans/math-hyperdrive-moon-hop.md) and [open the phone storyboard](exports/moon/overview.html)
+or [download the sheet](exports/moon/overview.png). Select any state for scalable artwork.
+Compare the numbered rocks on [phone](exports/moon/phone-play.html), [board](exports/moon/board-play.html)
+and [compact](exports/moon/compact-play.html). The early equation concept below predates earned ranks.
 Run `node docs/mockups/moon/export.mjs` from the repo root to regenerate the drawings and PNGs.
 
 ## Planet Catch · S2a proposal
 
-[Review the plan](../plans/math-hyperdrive-planet-catch.md) and [open the phone storyboard](catch/overview.html)
-or [download the sheet](catch/overview.png). Choose a frame for its scalable drawing.
-Compare play on [phone](catch/phone-play.html), [board](catch/board-play.html) and [compact](catch/compact-play.html).
+[Review the plan](../plans/math-hyperdrive-planet-catch.md) and [open the phone storyboard](exports/catch/overview.html)
+or [download the sheet](exports/catch/overview.png). Choose a frame for its scalable drawing.
+Compare play on [phone](exports/catch/phone-play.html), [board](exports/catch/board-play.html) and [compact](exports/catch/compact-play.html).
 Each drawing has a matching PNG. Run `node docs/mockups/catch/export.mjs` from the repo root to regenerate them.
 
 ## Cockpit and K–12 ranks · Review 07
 
-[Play the flight](flight.html) or [compare stills](index.html#s15). The ringed planet passes out of view as a blue planet and moons approach. After the solved sum, the next targets grow from a distant point. Answers unlock and the full timer starts at 1,100 ms. Motion OFF holds the reward for 360 ms and cuts to the settled field. Drag the slider to pause at either boundary. The preview loops after a hold.
+[Play the flight](exports/flight.html) or [compare stills](exports/index.html#s15). The ringed planet passes out of view as a blue planet and moons approach. After the solved sum, the next targets grow from a distant point. Answers unlock and the full timer starts at 1,100 ms. Motion OFF holds the reward for 360 ms and cuts to the settled field. Drag the slider to pause at either boundary. The preview loops after a hold.
 
-- [Miss](phone-flight-miss.png) → [impact](phone-flight-hit.png). The beam passes between targets. The 3 hits the ship and costs one shield.
-- [Compact prompt](compact-flight-long.png) → [worked correction](board-ranks-steps.png). Star Marshal IV gets 21.1 seconds. The console holds both lines and the signed targets remain separate.
-- [Review six rank states](index.html#s14) against the [chosen scope](../plans/astro-math-ranks.md#chosen-scope). A new Cadet earns one of six segments per saved patrol, including corrected answers. At 144 questions the last Kindergarten score stays with Kindergarten and the next patrol starts at Scout I. After 1,872 questions Fleet Admiral IV can keep playing for bests.
-- [Try the locker](phone-ranks-customize.html). Appearance choices update the helmet. Grade follows rank. [Before ranks](board-ranks-history.png) keeps prior scores in one list.
+- [Miss](exports/phone-flight-miss.png) → [impact](exports/phone-flight-hit.png). The beam passes between targets. The 3 hits the ship and costs one shield.
+- [Compact prompt](exports/compact-flight-long.png) → [worked correction](exports/board-ranks-steps.png). Star Marshal IV gets 21.1 seconds. The console holds both lines and the signed targets remain separate.
+- [Review six rank states](exports/index.html#s14) against the [chosen scope](../plans/astro-math-ranks.md#chosen-scope). A new Cadet earns one of six segments per saved patrol, including corrected answers. At 144 questions the last Kindergarten score stays with Kindergarten and the next patrol starts at Scout I. After 1,872 questions Fleet Admiral IV can keep playing for bests.
+- [Try the locker](exports/phone-ranks-customize.html). Appearance choices update the helmet. Grade follows rank. [Before ranks](exports/board-ranks-history.png) keeps prior scores in one list.
 
 Run `node docs/mockups/export.mjs --review` for the 31 PNG/HTML pairs, player, gallery and standalone upload in `.tmp/review-cockpit-ranks/`. [flight.mjs](gallery/flight/flight.mjs) draws the shared console, storyboard and player. [ranks.mjs](ranks/ranks.mjs) supplies the rank screens. Older studies below retain their original controls and timing.
 
@@ -54,39 +54,39 @@ Run `node docs/mockups/export.mjs --review` for the 31 PNG/HTML pairs, player, g
 
 Open either standalone preview locally. Pause or scrub to compare with the 412 × 915 phone and 1080 × 1920 board frames. Both previews start with Motion OFF if the system requests reduced motion.
 
-- [Play between waves](motion-jump.html) · [Storyboard](index.html#s12). Score and energy land with the burst at 0 ms. Fragments clear by 400 ms. Streaks expand from 180–800 ms, the dashboard changes from 600–880 ms and the next rocks settle from 880–1,100 ms. Enable answers and start the full 25 s approach **only at 1,100 ms**. Motion OFF holds the solved sum and +10 for 360 ms, then cuts directly to the ready wave with all 25 s. The preview loops after a short hold.
-- [Tap Tempo](motion-idle.html) · [Key frames](index.html#s13). One 4,000 ms loop lifts Tempo at 1,000 ms, blinks for 160 ms around 2,000 ms and dips at 3,000 ms. The rock drifts and two stars alternate brightness. Tap for a 720 ms hop and heart eyes while the loop continues. Motion OFF keeps the hub still and swaps only the eyes on tap.
+- [Play between waves](exports/motion-jump.html) · [Storyboard](exports/index.html#s12). Score and energy land with the burst at 0 ms. Fragments clear by 400 ms. Streaks expand from 180–800 ms, the dashboard changes from 600–880 ms and the next rocks settle from 880–1,100 ms. Enable answers and start the full 25 s approach **only at 1,100 ms**. Motion OFF holds the solved sum and +10 for 360 ms, then cuts directly to the ready wave with all 25 s. The preview loops after a short hold.
+- [Tap Tempo](exports/motion-idle.html) · [Key frames](exports/index.html#s13). One 4,000 ms loop lifts Tempo at 1,000 ms, blinks for 160 ms around 2,000 ms and dips at 3,000 ms. The rock drifts and two stars alternate brightness. Tap for a 720 ms hop and heart eyes while the loop continues. Motion OFF keeps the hub still and swaps only the eyes on tap.
 
 Run `node docs/mockups/export.mjs --motion` to regenerate both players, the 24 HTML/PNG pairs and the gallery. [motion.mjs](gallery/flight/motion.mjs) drives both the players and the stills.
 
 ## Revision 06 · S2-P local pilots
 
-[Review the local pilots gallery](index.html#s11). The owner [approved the S2-P screens as shown](../plans/astro-math-s2.md#chosen-scope-overrides-everything-below). Each of the 13 views has a 412 × 915 phone, a 1080 × 1920 portrait board and a 360 × 800 compact phone export. Revision 05 studies remain available for reference.
+[Review the local pilots gallery](exports/index.html#s11). The owner [approved the S2-P screens as shown](../plans/astro-math-s2.md#chosen-scope-overrides-everything-below). Each of the 13 views has a 412 × 915 phone, a 1080 × 1920 portrait board and a 360 × 800 compact phone export. Revision 05 studies remain available for reference.
 
-- [Guest](phone-s2-guest.png) and [returning pilot](phone-s2-hub.png) open directly in the hub. Play starts Sum Patrol in one tap. For another recent pilot, tap Switch and then Fly. Tapping just their picture in [Recent pilots](compact-s2-recent.png) switches to their hub after [loading](board-s2-loading.png).
-- The [locker](board-s2-locker.png) separates personal choices from shared Sound and Motion. Compare [Add](compact-s2-add.png) and [Edit](compact-s2-edit.png) with the keyboard up. The two Mayas use Sun and Moon from the [picture picker](phone-s2-picture.png).
-- Try [grade and appearance](compact-s2-customize.html). The helmet preview matches Maya’s [cockpit portrait](board-s2-cockpit.png) at the initial settings. Only preview choices respond to input. Navigation, typing, play and saving are illustrated.
-- A [failed save](phone-s2-error.png) keeps the pilot and score together for retry. [Personal results](phone-s2-results.png) and [device bests](board-s2-bests.png) show completed saves for the same grade and six-question patrol.
+- [Guest](exports/phone-s2-guest.png) and [returning pilot](exports/phone-s2-hub.png) open directly in the hub. Play starts Sum Patrol in one tap. For another recent pilot, tap Switch and then Fly. Tapping just their picture in [Recent pilots](exports/compact-s2-recent.png) switches to their hub after [loading](exports/board-s2-loading.png).
+- The [locker](exports/board-s2-locker.png) separates personal choices from shared Sound and Motion. Compare [Add](exports/compact-s2-add.png) and [Edit](exports/compact-s2-edit.png) with the keyboard up. The two Mayas use Sun and Moon from the [picture picker](exports/phone-s2-picture.png).
+- Try [grade and appearance](exports/compact-s2-customize.html). The helmet preview matches Maya’s [cockpit portrait](exports/board-s2-cockpit.png) at the initial settings. Only preview choices respond to input. Navigation, typing, play and saving are illustrated.
+- A [failed save](exports/phone-s2-error.png) keeps the pilot and score together for retry. [Personal results](exports/phone-s2-results.png) and [device bests](exports/board-s2-bests.png) show completed saves for the same grade and six-question patrol.
 
 [players.mjs](gallery/players.mjs) draws these views. Run `node docs/mockups/export.mjs --players` for just these 39 frames and the index. Files use `{phone,board,compact}-s2-<view>.{html,png}`.
 
 ## Sum Patrol approach study
 
-Open the [portrait storyboard](approach.html) or [overview PNG](approach.png). The first three phones show the same flight at 0, 12 and 24 seconds. The last two show alternate outcomes. Tapping 7 clears all three rocks. A wrong tap or 25 seconds without an answer costs one shield.
+Open the [portrait storyboard](exports/approach.html) or [overview PNG](exports/approach.png). The first three phones show the same flight at 0, 12 and 24 seconds. The last two show alternate outcomes. Tapping 7 clears all three rocks. A wrong tap or 25 seconds without an answer costs one shield.
 
 ## Cockpit grip study
 
-Compare the [enlarged grips](hands.png) or open the 412 × 915 phone views for [1 · Twin handles](hand-1.png), [2 · Center yoke](hand-2.png) and [3 · Compact grips](hand-3.png). All three show tap-to-fire. The earlier cockpit screens preserve the original control study.
+Compare the [enlarged grips](exports/hands.png) or open the 412 × 915 phone views for [1 · Twin handles](exports/hand-1.png), [2 · Center yoke](exports/hand-2.png) and [3 · Compact grips](exports/hand-3.png). All three show tap-to-fire. The earlier cockpit screens preserve the original control study.
 
 Run `node docs/mockups/export.mjs --hands` to regenerate just these four frames and the gallery index. [hands.mjs](gallery/hands.mjs) draws the gloves and controls.
 
 ## Sidekicks and player setup
 
-Start with the [seven sidekicks](sidekicks.png). Each numbered sheet pairs a large portrait with crops from the phone hub and cockpit. [Tempo](sidekick-7.png) starts on every crew. Unlock Ripple, Purl, Fizz, Bud, Prism and Nimbus with points.
+Start with the [seven sidekicks](exports/sidekicks.png). Each numbered sheet pairs a large portrait with crops from the phone hub and cockpit. [Tempo](exports/sidekick-7.png) starts on every crew. Unlock Ripple, Purl, Fizz, Bud, Prism and Nimbus with points.
 
-Open [phone setup](phone-customize.html) or [wall setup](board-customize.html) to try hair, skin tone, emoji eyes and a grade from K through 5. The HTML updates the preview in place. Save and navigation are visual only. Reloading resets the choices.
+Open [phone setup](exports/phone-customize.html) or [wall setup](exports/board-customize.html) to try hair, skin tone, emoji eyes and a grade from K through 5. The HTML updates the preview in place. Save and navigation are visual only. Reloading resets the choices.
 
-The [phone shop](phone-shop.png) and [wall shop](board-shop.png) show Ripple selected, with Tempo already owned. The cadet models glasses, hoop earrings and a cap on the helmet. Balances and prices are examples. Purchases are visual only.
+The [phone shop](exports/phone-shop.png) and [wall shop](exports/board-shop.png) show Ripple selected, with Tempo already owned. The cadet models glasses, hoop earrings and a cap on the helmet. Balances and prices are examples. Purchases are visual only.
 
 The gallery is a design snapshot. See [current features](../FEATURES.md) for the playable game.
 
@@ -115,6 +115,6 @@ With Node 22 and local Chrome or Edge on Windows, run from the repository root
 node docs/mockups/export.mjs
 ```
 
-The exporter creates the index, standalone HTML and PNGs with a temporary headless browser profile. It checks text bounds and image dimensions. Inspect every PNG for overlap after export.
+Review pages and their assets live together under `exports/`. Keep the hand-authored pages there when refreshing frames. The exporter creates the index, standalone HTML and PNGs with a temporary headless browser profile. It checks text bounds and image dimensions. Inspect every PNG for overlap after export.
 
 [sidekicks.mjs](gallery/sidekicks.mjs) draws the comparison sheets. [customize.mjs](gallery/customize.mjs) draws the shared cadet and setup controls. [shop.mjs](shop/shop.mjs) draws the points shop. [art.mjs](gallery/art.mjs) draws the cast, scenery and pixel digits. [bridge.mjs](gallery/bridge.mjs) draws the hub and cockpit. [arcade.mjs](gallery/arcade.mjs) draws the four previews. [screens.mjs](gallery/screens.mjs) owns the title, supporting screens and wall return control.

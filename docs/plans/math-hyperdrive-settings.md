@@ -6,7 +6,7 @@ Draft by Astra, 2026-12-26. Second owner ask, same day, relayed by Skippy (verba
 
 **Validation amended before measuring** (Skippy, 2026-12-26): where the target says Settings is one tap from the hub, read "reached from the Locker's Settings & updates, as approved in the mockups". The in-app upgrade is INCONCLUSIVE until a release later than v0.1.9 exists.
 
-**Mockups APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 95d210a4): `docs/mockups/settings/` at commit 20edd78 on `work/dk-6381d76f/smock`. Entry is the Locker's "Settings & updates" button. Version numbers in them are examples.
+**Mockups APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 95d210a4): `docs/mockups/exports/settings/` at commit 20edd78 on `work/dk-6381d76f/smock`. Entry is the Locker's "Settings & updates" button. Version numbers in them are examples.
 
 Ships in **v0.1.9 with console F**, the asteroid change (dk-b280af28) and ranks (dk-f987fad0): owner, verbatim, "Bulk menu page and tanks into the next release aswell". It no longer ships on its own. Build on a branch from console F. Take the version number from the merged tree.
 
@@ -78,7 +78,7 @@ Diagnosis: none (new feature, never shipped in earlier versions).
 | `src/android/app/src/main/res/xml/update_paths.xml` | Expose only the private `cache/updates/` directory. |
 | `src/android/app/{version.properties,packaging.test.mjs}` | Advance the release version and floor after F. Guard the update packaging contract. |
 | `T/settings/SettingsRouteTest.kt`, `T/updates/{ReleaseUpdater,GitHubTransport,PackageInspector,UpdateController,UpdateInstaller}Test.kt` | JVM and Robolectric coverage mirroring the new responsibilities. |
-| `docs/mockups/settings/` | Phone, compact phone and portrait-board review sheets and their source. |
+| `docs/mockups/exports/settings/` | Phone, compact phone and portrait-board review sheets and their source. |
 | `STRUCTURE.md`, `README.md`, `docs/{ARCHITECTURE,FEATURES,DECISIONS,GOTCHAS}.md` | Document the new layout, interaction and release constraints. |
 
 Reuse `players/CadetSwitches.kt`, `players/Cadet.kt`, `GameViewModel.configure` and `GameDatabase.configure` in place. Preserve Locker's installed-version lookup and its packaging assertion. Settings can display BuildConfig's name and code as Star Sling does.

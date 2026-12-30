@@ -6,7 +6,7 @@ Mission unlocks and adaptation remain separate future work.
 
 **S2-S screens APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 34e19f98): `docs/mockups/shop/` at commit 8d46cdb on `work/dk-9425576c/sshopmock`. Build for the release after v0.1.9; nothing from it merges into v0.1.9.
 
-**Owner approval (2026-12-25 5:38 PM CT, Mailbox, answer 53437efc):** S2-P screens approved as shown (`docs/mockups/index.html#s11`). Yes to all three calls: streaks, assists and boss move after the five games; 12-question missions get six non-recharging shields; one shop point per score point, glasses 60, piercings 80, hat 100, companions 140 to 240.
+**Owner approval (2026-12-25 5:38 PM CT, Mailbox, answer 53437efc):** S2-P screens approved as shown (`docs/mockups/exports/index.html#s11`). Yes to all three calls: streaks, assists and boss move after the five games; 12-question missions get six non-recharging shields; one shop point per score point, glasses 60, piercings 80, hat 100, companions 140 to 240.
 
 Trimmed 2026-12-25. Nothing in the Owner asks table is cut. Each visual slice needs owner-approved mockups (phone and board; compact only for crowded sheets) before building.
 
@@ -110,7 +110,7 @@ Keep the existing sibling game-package layout. Moving `cockpit/`, `learning/` an
 |---|---|
 | `docs/mockups/export.mjs`, `docs/mockups/shop/shop.mjs`, `docs/mockups/gallery/{screens,customize,sidekicks,arcade,bridge}.mjs` | Register S2 sheets, reuse original artwork and preserve earlier studies. |
 | `docs/mockups/gallery/{players,missions,progression,shop-states,catch,moon,reactor,rush}.mjs` | Dedicated S2 review drawings. Extract each activity’s expanded storyboard from the single-frame arcade overview. |
-| `docs/mockups/{index.html,README.md}`, `docs/mockups/{phone,board,compact}-s2-*.{html,png}` | Gallery, reviewed revision and approval record, generated review artifacts. |
+| `docs/mockups/{README.md,exports/index.html}`, `docs/mockups/exports/{phone,board,compact}-s2-*.{html,png}` | Gallery, reviewed revision and approval record, generated review artifacts. |
 | `src/android/{gradle/libs.versions.toml,app/build.gradle.kts}` | Add a pinned test-only Android SQLite test environment for migration and transactional tests. Keep production dependencies unchanged. |
 | `src/android/app/{version.properties,packaging.test.mjs}` | Advance version and published-code floor at actual release boundaries under the separate signing process. |
 | `STRUCTURE.md`, `README.md`, `docs/{ARCHITECTURE,DECISIONS,FEATURES,GOTCHAS,ROADMAP}.md`, `docs/plans/astro-math-action.md` | Living layout, current behaviour, accepted decisions and scope corrections described below. |

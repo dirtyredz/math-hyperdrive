@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { combustion } from "./combustion.mjs";
 import { materials } from "./metal.mjs";
 import { writeFileSync, unlinkSync } from "node:fs";
-import { capture } from "../capture.mjs";
+import { capture, enterExports } from "../capture.mjs";
 import {
   defs,
   box,
@@ -21,7 +21,7 @@ import {
 } from "../gallery/art.mjs";
 
 import { chamber, pair } from "./chamber.mjs";
-process.chdir(import.meta.dirname);
+enterExports("reactor-meltdown");
 const glass = "url(#glass)",
   steel = "#667aca";
 const center = (y, t, size, c = ice) => txt(206, y, t, size, c);

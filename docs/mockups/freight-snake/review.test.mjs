@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const read = name => readFileSync(new URL(name, import.meta.url))
+const read = name => readFileSync(new URL('../exports/freight-snake/' + name, import.meta.url))
 
 test('Freight Snake shows the complete run without scripts', () => {
   const page = read('index.html').toString()

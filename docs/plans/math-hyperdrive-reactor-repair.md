@@ -20,8 +20,8 @@ The pilot moves numbers and operators to build an equation. The engine room, par
 ## Chosen scope
 
 **Owner approved** (Needs You mh-reactor-repair-review-1227, 2026-12-27 9:10 PM CT, relayed by
-Skippy): mockups and build depth, for 0.1.16. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/reactor/overview.png),
-[22-inch portrait board](../mockups/reactor/board-play.png) and [compact phone](../mockups/reactor/compact-play.png).
+Skippy): mockups and build depth, for 0.1.16. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/exports/reactor/overview.png),
+[22-inch portrait board](../mockups/exports/reactor/board-play.png) and [compact phone](../mockups/exports/reactor/compact-play.png).
 Tap **Reactor Repair** under the ship’s two hatches. Play offline at any earned rank.
 Keep Play and Switch → Fly on Sum Patrol, with the rank meter, Shop, Locker and Device bests intact.
 Close six circuits to light the ship’s reactor. Each repair lights one segment above the equation.
@@ -29,7 +29,7 @@ Close six circuits to light the ship’s reactor. Each repair lights one segment
 ### Build depth (decided)
 
 **How much the pilot builds:** three sockets for arithmetic and
-[one answer socket](../mockups/reactor/phone-high.png) for every other expression.
+[one answer socket](../mockups/exports/reactor/phone-high.png) for every other expression.
 Moving the units, function definition or exponent base could change the question.
 Keeping them fixed lets a pilot read both lines and solve the exact ranked problem.
 

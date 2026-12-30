@@ -44,7 +44,7 @@ Paths below use `K` for `src/android/app/src/main/kotlin/com/dirtyredz/astromath
 
 | Path | Responsibility |
 |---|---|
-| `docs/mockups/catch-restyle/` | Bring the complete approved study from `work/restyle-mock` at `5ebfca2` into main, including its review page, reference PNGs, `export.mjs`, `scene.mjs` and `atmosphere.mjs`. |
+| `docs/mockups/catch-restyle/`, `docs/mockups/exports/catch-restyle/` | Bring the complete approved study from `work/restyle-mock` at `5ebfca2` into main, including its review page, reference PNGs, `export.mjs`, `scene.mjs` and `atmosphere.mjs`. |
 | `docs/mockups/catch-restyle/layers.mjs` | Extract reusable material, scenery and object painters from `scene.mjs`. Keep review composition and example content in `scene.mjs`. |
 | `docs/mockups/catch-restyle/sprites.mjs` | Export the approved text-free layers through existing `docs/mockups/capture.mjs`, following Reactor's exporter. |
 | `knip.json` | Register `docs/mockups/catch-restyle/{export,sprites}.mjs` alongside existing entries. |

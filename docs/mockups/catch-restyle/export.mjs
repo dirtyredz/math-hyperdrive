@@ -1,9 +1,9 @@
 import { writeFileSync, unlinkSync } from "node:fs";
-import { capture } from "../capture.mjs";
+import { capture, enterExports } from "../capture.mjs";
 import { paint } from "./scene.mjs";
 import { landscape } from "./atmosphere.mjs";
 
-process.chdir(import.meta.dirname);
+enterExports("catch-restyle");
 const frames = new Map();
 try {
   for (const theme of ["cell", "ore", "rescue", "rush"]) {

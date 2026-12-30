@@ -105,7 +105,7 @@ No game or server implementation exists yet. `A/` means `src/android/app/src/mai
 | Path | Responsibility |
 |---|---|
 | `docs/plans/astro-math-action.md` | The complete game design and delivery sequence. |
-| `docs/mockups/{index,phone-*,board-*}.html`, PNG exports and `README.md` | Static review sheets, revisions and approval record. |
+| `docs/mockups/exports/{index,phone-*,board-*}.html`, PNG exports and `README.md` | Static review sheets, revisions and approval record. |
 | `src/android/`, `src/android/app/`, `anu.commands.json` | Kotlin/Compose build, wrapper, app manifest, resources and ANU gates following the [MVP engineering plan](astro-math-mvp.md). |
 | `A/{MainActivity,MathApp}.kt`, `A/hub/{ShipHub,StationCatalog,ShipArt}.kt` | Activity lifecycle, navigation, available stations and original ship interior. |
 | `A/game/{RunEngine,RunRules,RunScore,LevelCatalog}.kt` | Shared question lifecycle, attempt rules, bounded scoring and progression. Keep individual game movement out of this package. |

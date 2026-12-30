@@ -1,11 +1,10 @@
 import { flightSheets, flightScreen, flightPreview } from './gallery/flight/flight.mjs'
 import { comparison, grips } from './gallery/hands.mjs'
 import { cockpit } from './gallery/bridge.mjs'
-import { capture } from './capture.mjs'
+import { capture, enterExports } from './capture.mjs'
 import { checkFlightPlayback, checkMotionPlayback } from './gallery/flight/playback.mjs'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { cadetDefs } from './gallery/customize.mjs'
 import { names, sheet, tempoDef } from './gallery/sidekicks.mjs'
 import { defs } from './gallery/art.mjs'
@@ -14,7 +13,7 @@ import { pilotSheets, pilotScreen } from './gallery/players.mjs'
 import { rankSheets, rankScreen } from './ranks/ranks.mjs'
 import { stories, motionFrame, preview } from './gallery/flight/motion.mjs'
 
-process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+enterExports()
 const handsOnly = process.argv.includes('--hands')
 const playersOnly = process.argv.includes('--players')
 const motionOnly = process.argv.includes('--motion')
@@ -177,7 +176,7 @@ if (legacyMotion && !motionOnly) {
 await capture(frames, { checkFrame, checkPlayback })
 
 if (reviewOnly) {
-  const folder = resolve('../../.tmp/review-cockpit-ranks')
+  const folder = resolve('../../../.tmp/review-cockpit-ranks')
   mkdirSync(folder, { recursive: true })
   const index = header + '</header>' + gallery.slice(-2).reverse().join('') + '</html>'
   for (const [, file] of index.matchAll(/(?:href|src)="([^#"]+)"/g))

@@ -1,9 +1,15 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
+
+export function enterExports(study = '') {
+  const folder = resolve(import.meta.dirname, 'exports', study)
+  mkdirSync(folder, { recursive: true })
+  process.chdir(folder)
+}
 
 export async function capture(frames, { ready = 'true', checkFrame, checkPlayback, transparent = false } = {}) {
   const browser = [

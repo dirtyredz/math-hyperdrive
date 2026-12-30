@@ -1,6 +1,5 @@
 ﻿import { writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { capture } from '../capture.mjs'
+import { capture, enterExports } from '../capture.mjs'
 import {
   defs,
   sky,
@@ -23,7 +22,7 @@ import { tempoDef } from '../gallery/sidekicks.mjs'
 import { button, title } from '../gallery/screens.mjs'
 import { badge } from '../gallery/players.mjs'
 
-process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+enterExports('catch')
 const glass = 'url(#glass)',
   brass = 'url(#brass)',
   aqua = 'url(#aqua)',

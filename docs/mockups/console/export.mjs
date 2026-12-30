@@ -2,11 +2,10 @@ import { deck } from './deck.mjs'
 import { panel } from './panels.mjs'
 import { cockpit } from './round3/cockpit.mjs'
 import { raisedCockpit } from './round4/cockpit.mjs'
-import { capture } from '../capture.mjs'
+import { capture, enterExports } from '../capture.mjs'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 
-process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+enterExports('console')
 const round4 = process.argv.includes('--round4')
 const round3 = !round4 && process.argv.includes('--round3')
 const reviewRound = round4 || round3

@@ -28,7 +28,7 @@ Lead, 2026-12-28, after plan-trimmer. Where this differs from the body below, th
 |---|---|---|---|---|
 | 1 | "like reactor game it feels like a different game then the sum patrol. this still feels the same as it." (Mailbox 2026-12-28) | S1–S4 | Play a generated six-question round on the installed APK. Draw routes, collect multiple crates, reverse pickups and negotiate the growing train. No falling answer choices or approach deadline. | kept |
 | 2 | "A: Freight Snake" (Mailbox pick) | S1–S4 | Enter Freight Snake through the cargo hatch, complete a delivery, grow the train and replay from Results on both devices. | kept |
-| 3 | "Approve as shown" (mockup approval) | S1–S5 | Compare installed gameplay against all eleven approved PNGs and the looping WebP at `docs/mockups/freight-snake/`, including the five-car board, spill, backup, lesson and successful retry. | kept |
+| 3 | "Approve as shown" (mockup approval) | S1–S5 | Compare installed gameplay against all eleven approved PNGs and the looping WebP at `docs/mockups/exports/freight-snake/`, including the five-car board, spill, backup, lesson and successful retry. | kept |
 | 4 | "i don't like how a wrong catch works/looks it just instantly jumps to the wrong popup" (Mailbox 2026-12-28) | S2–S4 | Submit an incorrect collected load. Watch the complete dock check, tumble and backup before retry or teaching. Confirm the first miss keeps the answer hidden. | kept |
 | 5 | "the end screen still appeared before destruction" (Mailbox 2026-12-28) | S2–S4 | Interrupt the second wrong delivery on question 6 with Pause and separately with Home. Resume, finish the rejection and lesson, then verify one saved result and one credit. | kept |
 

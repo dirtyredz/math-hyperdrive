@@ -13,7 +13,7 @@ animations are player-visible outcomes, so they get an independent before-and-af
 
 ## Chosen scope
 
-- Build both owner-approved motion studies: `docs/mockups/motion-jump.html` and `motion-idle.html`,
+- Build both owner-approved motion studies: `docs/mockups/exports/motion-jump.html` and `motion-idle.html`,
   with the timings in `docs/mockups/README.md`, including the Motion OFF variants.
 - Out: gameplay rules, scoring, the 25 s approach, new features.
 

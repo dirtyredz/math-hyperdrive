@@ -2,7 +2,7 @@
 
 ## 2026-12-28 - Freight Snake
 
-The owner approved the [warehouse study](mockups/freight-snake/) at 6c5e8dc
+The owner approved the [warehouse study](mockups/exports/freight-snake/) at 6c5e8dc
 to replace Cargo Catch with Freight Snake.
 The [replacement plan](plans/2026-12-28-freight-snake.md#chosen-scope) keeps
 `planet-catch` for historical scores and credit. [Dock arrival](plans/2026-12-28-freight-door.md#chosen-scope)
@@ -13,13 +13,13 @@ Swipes steer from anywhere on the play area, per the 0.1.26 owner play check (dk
 
 ## 2026-12-28 - Wrong cargo pod
 
-The owner chose [option A](mockups/wrong-catch/index.html) so the player can see which
+The owner chose [option A](mockups/exports/wrong-catch/index.html) so the player can see which
 pod they caught before the lesson opens. Keep the number readable under the red X,
 then split just that pod. The 1.2 seconds delay teaching only. The attempt still counts at contact.
 
 ## 2026-12-28 - Cargo Catch and Comet Rush
 
-The owner selected [concept C and the Rush study](mockups/catch-restyle/index.html) and named the station Cargo Catch.
+The owner selected [concept C and the Rush study](mockups/exports/catch-restyle/index.html) and named the station Cargo Catch.
 Use the study’s text-free layers for detailed machinery while keeping questions and answers live.
 Keep `planet-catch` so historical receipts, bests and earnings still belong to the same station.
 
@@ -91,7 +91,7 @@ best appears on Results and Device bests stays on Sum Patrol.
 
 ## 2026-12-26 - Companion shop
 
-The [approved screens](mockups/shop/index.html) separate buying from equipping.
+The [approved screens](mockups/exports/shop/index.html) separate buying from equipping.
 Confirming a purchase keeps the current companion flying. The selected companion
 appears beside the cadet and opposite Pause. The [S2 scope](plans/astro-math-s2.md)
 credits one point per saved score point, including earlier completed patrols.
@@ -111,12 +111,12 @@ The project, folder and repository are Math Hyperdrive. These old names are deli
 
 ## 2026-12-26 - Locker settings and updates
 
-The [approved settings entry](mockups/settings/index.html) replaces the Locker switches.
+The [approved settings entry](mockups/exports/settings/index.html) replaces the Locker switches.
 Keep Pause shortcuts so changing Sound or Motion never requires leaving a patrol.
 Updates follow the sibling apps' manual check and Android confirmation flow. The active
 release signer must match the pin because the predecessor key is public.
 
-The [rank screens](mockups/ranks/index.html) use the earned title in Locker and the
+The [rank screens](mockups/exports/ranks/index.html) use the earned title in Locker and the
 level on Aurora's right tower. This supersedes the earlier grade counter.
 
 ## 2026-12-26 - Earned grades
@@ -129,9 +129,9 @@ Rules 2 separates earned play from selectable-grade records within SQLite v2.
 
 ## 2026-12-26 - Aurora console
 
-The owner chose [round four F](mockups/console/round4/phone-f.png) for its rounded,
+The owner chose [round four F](mockups/exports/console/round4/phone-f.png) for its rounded,
 layered finish. It supersedes the Review 07 frame and instruments on both
-phone and [board](mockups/console/round4/board-f.png). One shield bank leaves room for
+phone and [board](mockups/exports/console/round4/board-f.png). One shield bank leaves room for
 score and grade on the right and a higher, two-line question display in the centre.
 
 ## 2026-12-25 - Review 07 cockpit

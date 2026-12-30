@@ -19,8 +19,8 @@ The [chosen scope](astro-math-s2.md#chosen-scope-overrides-everything-below) sup
 ## Chosen scope
 
 **Owner approved** (Mailbox mh-comet-rush-review-1227, 2026-12-27 10:21 PM CT): mockups, grade-band
-rules and 8 cosmetic stars per finished flight, for 0.1.17. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/rush/overview.png),
-[22-inch portrait board](../mockups/rush/board-play.png) and [compact phone](../mockups/rush/compact-play.png).
+rules and 8 cosmetic stars per finished flight, for 0.1.17. Implementation is tracked in dk-32ca5b8d. See the [phone storyboard](../mockups/exports/rush/overview.png),
+[22-inch portrait board](../mockups/exports/rush/board-play.png) and [compact phone](../mockups/exports/rush/compact-play.png).
 Tap **Comet Rush** at the hyperdrive beside Reactor Repair. Keep both hatches, rank meter,
 Shop, Locker and Device bests. Play and Switch → Fly still launch Sum Patrol.
 Every pilot can fly offline. The banner previews the rule before **Start flight**.

@@ -20,7 +20,7 @@ This amendment was made **after** V3 had failed by video and after the diagnosis
 
 The hold is lifted. The owner picked **F: Aurora** from round 4 (Mailbox operation `71e7cb20`). The visual
 authority for the console, window frame, side towers and top status strip is now
-`docs/mockups/console/round4/` (phone-f.png, board-f.png and their source). It replaces the Review 07 console
+`docs/mockups/exports/console/round4/` (phone-f.png and board-f.png) and their source in `docs/mockups/console/round4/`. It replaces the Review 07 console
 everywhere below. Asteroids, arrival, flight, scenery and the background fix (dk-cddaaf5d) stay as planned.
 
 This ships as **v0.1.9 (code 10)**, after v0.1.8. The baseline is the v0.1.8 SHA.
@@ -114,7 +114,7 @@ These are experiential references. Retain Math Hyperdrive's original artwork, co
 
 `A/` denotes `src/android/app/src/main/kotlin/com/dirtyredz/astromath/`. `T/` denotes the matching package under `src/android/app/src/test/kotlin/`.
 
-The visual authority is [flight.html](../mockups/flight.html), [flight.mjs](../mockups/gallery/flight/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
+The visual authority is [flight.html](../mockups/exports/flight.html), [flight.mjs](../mockups/gallery/flight/flight.mjs) and the Review 07 phone, board and compact renders. `bridge.mjs` contains the earlier grip-based cockpit and remains historical reference. Leave the approved mockups unchanged.
 
 ### Production
 

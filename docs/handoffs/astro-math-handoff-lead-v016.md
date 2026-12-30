@@ -24,7 +24,7 @@
   earned-play checks in the ranks plan stand.
 - Mockups: https://dirtyredz.com/review/astro-math/20261226T040809300Z-review-cockpit-ranks/ ; source branch
   `work/dk-f987fad0/smock` (`75956c1`), approved and merged into local `main`. The animated preview is
-  `docs/mockups/flight.html`; its temporary LAN server is stopped.
+  `docs/mockups/exports/flight.html`; its temporary LAN server is stopped.
 
 ## Build order (Large work: each slice gets its plan first)
 

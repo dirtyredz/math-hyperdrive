@@ -20,8 +20,8 @@ from Planet Catch, including gradual review through Grade 12. Asteroid timing ap
 operation c85fe1a9-df7f-4108-8caf-0731d338069a. This supersedes the paired equation
 platforms in S2b. Implementation and installed checks are tracked in dk-fd4c0f5c.
 
-Open the [phone storyboard](../mockups/moon/overview.png)
-and compare [board](../mockups/moon/board-play.png) and [compact](../mockups/moon/compact-play.png).
+Open the [phone storyboard](../mockups/exports/moon/overview.png)
+and compare [board](../mockups/exports/moon/board-play.png) and [compact](../mockups/exports/moon/compact-play.png).
 Enter through the lunar airlock beside the cargo hatch. Take the active pilot, suit and
 sidekick outside for six low-gravity hops. Keep Play and Switch → Fly on Sum Patrol.
 Leave the rank meter, Shop, Locker and Device bests in place. Play offline at any rank.
