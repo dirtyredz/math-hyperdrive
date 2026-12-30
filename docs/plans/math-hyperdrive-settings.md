@@ -78,7 +78,7 @@ Diagnosis: none (new feature, never shipped in earlier versions).
 | `src/android/app/src/main/res/xml/update_paths.xml` | Expose only the private `cache/updates/` directory. |
 | `src/android/app/{version.properties,packaging.test.mjs}` | Advance the release version and floor after F. Guard the update packaging contract. |
 | `T/settings/SettingsRouteTest.kt`, `T/updates/{ReleaseUpdater,GitHubTransport,PackageInspector,UpdateController,UpdateInstaller}Test.kt` | JVM and Robolectric coverage mirroring the new responsibilities. |
-| `docs/mockups/exports/settings/` | Phone, compact phone and portrait-board review sheets and their source. |
+| `docs/mockups/exports/settings/` | Phone and portrait-board review page and sheets. |
 | `STRUCTURE.md`, `README.md`, `docs/{ARCHITECTURE,FEATURES,DECISIONS,GOTCHAS}.md` | Document the new layout, interaction and release constraints. |
 
 Reuse `players/CadetSwitches.kt`, `players/Cadet.kt`, `GameViewModel.configure` and `GameDatabase.configure` in place. Preserve Locker's installed-version lookup and its packaging assertion. Settings can display BuildConfig's name and code as Star Sling does.
