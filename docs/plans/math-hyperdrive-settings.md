@@ -6,7 +6,7 @@ Draft by Astra, 2026-12-26. Second owner ask, same day, relayed by Skippy (verba
 
 **Validation amended before measuring** (Skippy, 2026-12-26): where the target says Settings is one tap from the hub, read "reached from the Locker's Settings & updates, as approved in the mockups". The in-app upgrade is INCONCLUSIVE until a release later than v0.1.9 exists.
 
-**Mockups APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 95d210a4): `docs/mockups/exports/settings/` at commit 20edd78 on `work/dk-6381d76f/smock`. Entry is the Locker's "Settings & updates" button. Version numbers in them are examples.
+**Mockups APPROVED as shown** (owner Mailbox answer 2026-12-26, operation 95d210a4): `docs/mockups/settings/` at commit 20edd78 on `work/dk-6381d76f/smock` (now under `docs/mockups/exports/settings/`). Entry is the Locker's "Settings & updates" button. Version numbers in them are examples.
 
 Ships in **v0.1.9 with console F**, the asteroid change (dk-b280af28) and ranks (dk-f987fad0): owner, verbatim, "Bulk menu page and tanks into the next release aswell". It no longer ships on its own. Build on a branch from console F. Take the version number from the merged tree.
 

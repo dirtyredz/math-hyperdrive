@@ -21,7 +21,7 @@ docs/mockups/gallery/  shared SVG artwork and gallery sources
 docs/mockups/gallery/flight/  approach, flight and motion studies with their playback checks
 docs/mockups/{catch,console,moon,ranks,reactor,rush,shop}/  study sources
 docs/mockups/catch-restyle/  archived recovery and tunnel study, Android Rush sprite exporter
-docs/mockups/wrong-catch/  Cargo Catch reaction study, standalone comparison and phone frame exporter
+docs/mockups/wrong-catch/  Cargo Catch reaction study and phone frame exporter; its comparison is in exports/wrong-catch/
 docs/mockups/freight-snake/  scene.js and PNG and WebP exporter
 docs/mockups/reactor-meltdown/  approved study, chamber.mjs layers and sprites.mjs Android exporter
 anu.commands.json ANU Android gates
